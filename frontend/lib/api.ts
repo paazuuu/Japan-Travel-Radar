@@ -33,6 +33,16 @@ export interface Spot {
   trend_score?: number | null;
 }
 
+/** What a map marker needs; from /spots/pins. */
+export interface SpotPin {
+  id: string;
+  name: string;
+  category?: string | null;
+  lat: number;
+  lng: number;
+  trend_score?: number | null;
+}
+
 export interface RankingItem {
   id: string;
   name: string;
@@ -88,9 +98,13 @@ export interface EventItem {
   source_url?: string | null;
 }
 
-async function getJSON<T>(url: string, headers?: Record<string, string>): Promise<T | null> {
+// Public data is the same for every visitor, so the Next.js server reuses each
+// response for a minute instead of asking the backend on every page view.
+const PUBLIC_TTL = 60;
+
+async function getJSON<T>(url: string, init: RequestInit): Promise<T | null> {
   try {
-    const res = await fetch(url, { cache: "no-store", headers });
+    const res = await fetch(url, init);
     if (!res.ok) return null;
     return (await res.json()) as T;
   } catch {
@@ -98,31 +112,49 @@ async function getJSON<T>(url: string, headers?: Record<string, string>): Promis
   }
 }
 
+// Identifies this server to the backend's rate limiter, which would otherwise
+// count all visitors' pages as one client. Server-side only.
+const internalHeaders = (): Record<string, string> => {
+  const key = process.env.INTERNAL_API_KEY;
+  return key ? { "X-Internal-Key": key } : {};
+};
+
+const getPublic = <T>(path: string) =>
+  getJSON<T>(`${serverBase()}/api/v1/${path}`, {
+    headers: internalHeaders(),
+    next: { revalidate: PUBLIC_TTL },
+  });
+
 // Admin key is server-side only (never exposed to the browser).
-const adminHeaders = () => {
+const getAdmin = <T>(path: string) => {
   const key = process.env.ADMIN_API_KEY;
-  return key ? { "X-Admin-Key": key } : undefined;
+  return getJSON<T>(`${serverBase()}/api/v1/admin/${path}`, {
+    headers: { ...internalHeaders(), ...(key ? { "X-Admin-Key": key } : {}) },
+    cache: "no-store",
+  });
 };
 
 // ---- server-side fetchers ----
 export const api = {
-  rankings: (kind: string, params = "") =>
-    getJSON<RankingItem[]>(`${serverBase()}/api/v1/rankings/${kind}?limit=12${params}`),
-  spots: (params = "") => getJSON<Spot[]>(`${serverBase()}/api/v1/spots?${params}`),
-  spot: (id: string) => getJSON<Spot>(`${serverBase()}/api/v1/spots/${id}`),
+  rankings: (kind: string, category = "") =>
+    getPublic<RankingItem[]>(`rankings/${kind}?limit=12${category ? `&category=${category}` : ""}`),
+  spot: (id: string) => getPublic<Spot>(`spots/${encodeURIComponent(id)}`),
   similarSpots: (id: string, limit = 6) =>
-    getJSON<Spot[]>(`${serverBase()}/api/v1/spots/${id}/similar?limit=${limit}`),
-  search: (q: string, category = "") =>
+    getPublic<Spot[]>(`spots/${encodeURIComponent(id)}/similar?limit=${limit}`),
+  // Free text would grow the cache without bound, and it is driven directly by
+  // one visitor, so it is not cached and counts against that visitor's limit.
+  search: (q: string, category: string, visitorIp: string | null) =>
     getJSON<Spot[]>(
-      `${serverBase()}/api/v1/search?q=${encodeURIComponent(q)}${category ? `&category=${encodeURIComponent(category)}` : ""}`
+      `${serverBase()}/api/v1/search?q=${encodeURIComponent(q)}${category ? `&category=${encodeURIComponent(category)}` : ""}`,
+      { cache: "no-store", headers: visitorIp ? { "X-Forwarded-For": visitorIp } : {} }
     ),
-  nearbySpots: (lat: number, lng: number, radius = 8000) =>
-    getJSON<Spot[]>(`${serverBase()}/api/v1/spots/nearby?lat=${lat}&lng=${lng}&radius=${radius}`),
+  nearbySpots: (lat: number, lng: number, radius = 8000, limit = 7) =>
+    getPublic<Spot[]>(`spots/nearby?lat=${lat}&lng=${lng}&radius=${radius}&limit=${limit}`),
   nearbyRestaurants: (lat: number, lng: number, extra = "") =>
-    getJSON<Restaurant[]>(`${serverBase()}/api/v1/restaurants/nearby?lat=${lat}&lng=${lng}${extra}`),
-  restaurants: (params = "") => getJSON<Restaurant[]>(`${serverBase()}/api/v1/restaurants?${params}`),
-  events: (params = "") => getJSON<EventItem[]>(`${serverBase()}/api/v1/events?${params}`),
-  admin: <T>(path: string) => getJSON<T>(`${serverBase()}/api/v1/admin/${path}`, adminHeaders()),
+    getPublic<Restaurant[]>(`restaurants/nearby?lat=${lat}&lng=${lng}&limit=6${extra}`),
+  restaurants: (params = "") => getPublic<Restaurant[]>(`restaurants?${params}`),
+  events: (params = "") => getPublic<EventItem[]>(`events?${params}`),
+  admin: getAdmin,
 };
 
 export const yen = (n?: number | null) => (n == null ? "—" : `¥${n.toLocaleString()}`);

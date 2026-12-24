@@ -153,3 +153,21 @@ docker compose up -d --build
 CI/サンドボックスによっては egress ポリシーで Overpass/Wikidata 等が 403 になる場合がある。
 その場合ネットワークソースは自動的に degrade（`collection_errors` に記録）し、fixture ソース
 だけで日次ジョブは成功する。実データ取得は通常の Docker 実行環境（外部到達可）で行うこと。
+
+## 天気予報（スポット詳細）
+
+[Open-Meteo](https://github.com/open-meteo/open-meteo) の予報APIを使用（APIキー不要、データは CC BY 4.0、画面に出典リンクを表示）。
+
+- **公式ホストAPIの無料利用は非商用のみ**（1日1万回未満）。商用にする場合は自前ホストのURLを `WEATHER_API_URL` に指定するか、`off` で無効化する。
+- 取得はサーバー側で1時間キャッシュ。座標は約1km単位に丸めて送る。利用者の情報は送らない。取得できないときは欄ごと表示しない。
+
+## 採用したOSS
+
+| OSS | ライセンス | 用途 |
+|---|---|---|
+| [Leaflet](https://github.com/Leaflet/Leaflet) 1.9.4 | BSD-2-Clause | 地図（CDNから同梱に変更） |
+| [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster) 1.5.3 | MIT | 地図の多数ピンをまとめて表示 |
+| [RapidFuzz](https://github.com/rapidfuzz/RapidFuzz) 3.14 | MIT | 収集時、同じ公式URLを持つスポットの名前比較 |
+| [Open-Meteo](https://github.com/open-meteo/open-meteo) | API利用（データ CC BY 4.0） | 天気予報 |
+
+見送り: pykakasi（GPL-3.0）、[PGroonga](https://pgroonga.github.io/) / [pg_bigm](https://github.com/pgbigm/pg_bigm)（2文字の日本語検索がさらに速くなるが、DBイメージの差し替えが必要）。

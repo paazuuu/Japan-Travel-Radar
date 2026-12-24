@@ -1,17 +1,8 @@
+import { headers } from "next/headers";
+import Link from "next/link";
 import { api } from "../../lib/api";
+import { CATEGORIES } from "../../lib/categories";
 import { SpotCard } from "../../components/SpotCard";
-
-export const dynamic = "force-dynamic";
-
-const CATEGORIES: [string, string][] = [
-  ["", "すべて"],
-  ["sightseeing", "観光"],
-  ["nature", "自然"],
-  ["onsen", "温泉"],
-  ["culture", "文化"],
-  ["event", "イベント"],
-  ["gourmet", "グルメ"],
-];
 
 export default async function SearchPage({
   searchParams,
@@ -21,7 +12,8 @@ export default async function SearchPage({
   const sp = await searchParams;
   const q = (sp.q ?? "").trim();
   const category = sp.category ?? "";
-  const results = q ? await api.search(q, category) : null;
+  const visitorIp = (await headers()).get("x-forwarded-for");
+  const results = q ? await api.search(q, category, visitorIp) : null;
   const href = (c: string) => `/search?q=${encodeURIComponent(q)}${c ? `&category=${c}` : ""}`;
 
   return (
@@ -42,7 +34,7 @@ export default async function SearchPage({
       {q && (
         <div className="tabs">
           {CATEGORIES.map(([c, label]) => (
-            <a key={c || "all"} href={href(c)} className={c === category ? "active" : ""}>{label}</a>
+            <Link key={c || "all"} href={href(c)} className={c === category ? "active" : ""}>{label}</Link>
           ))}
         </div>
       )}

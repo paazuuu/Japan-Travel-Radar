@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { RankingItem, Spot } from "../lib/api";
 import { yen } from "../lib/api";
 
@@ -32,7 +33,7 @@ export function Tags({ tags }: { tags?: string[] }) {
 
 export function SpotCard({ spot }: { spot: Spot }) {
   return (
-    <a href={`/spots/${spot.id}`} className="card">
+    <Link href={`/spots/${spot.id}`} className="card">
       <Thumb src={spot.image_url} alt={spot.name} />
       <div className="section-head">
         <span className="title clamp-2">{spot.name}</span>
@@ -51,13 +52,13 @@ export function SpotCard({ spot }: { spot: Spot }) {
       )}
       <div className="meta">予算 {yen(spot.estimated_budget_min)}–{yen(spot.estimated_budget_max)}</div>
       <Tags tags={spot.tags} />
-    </a>
+    </Link>
   );
 }
 
 export function RankingCard({ item, rank }: { item: RankingItem; rank: number }) {
   return (
-    <a href={`/spots/${item.id}`} className="card">
+    <Link href={`/spots/${item.id}`} className="card">
       <Thumb src={item.image_url} alt={item.name} />
       <div className="section-head">
         <span className="title clamp-2">{rank}. {item.name}</span>
@@ -67,6 +68,6 @@ export function RankingCard({ item, rank }: { item: RankingItem; rank: number })
       {item.ai_summary && <div className="small muted clamp-3">{item.ai_summary}</div>}
       <div className="small muted">成長 {item.growth_score.toFixed(0)} · 季節 {item.seasonality_score.toFixed(0)} · 新規 {item.novelty_score.toFixed(0)}</div>
       <div className="bar"><span style={{ width: `${Math.min(100, item.trend_score)}%` }} /></div>
-    </a>
+    </Link>
   );
 }

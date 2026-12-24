@@ -1,7 +1,6 @@
+import Link from "next/link";
 import { api, yen } from "../../lib/api";
 import { Thumb } from "../../components/SpotCard";
-
-export const dynamic = "force-dynamic";
 
 function attrs(r: {
   fish: boolean; meat: boolean; vegetarian: boolean; vegan: boolean; local_specialty: boolean;
@@ -28,8 +27,8 @@ export default async function FoodPage({
     <main>
       <h1>グルメ</h1>
       <div className="tabs">
-        <a href="/food" className={!sp.fish ? "active" : ""}>すべて</a>
-        <a href="/food?fish=true" className={sp.fish === "true" ? "active" : ""}>魚・海鮮</a>
+        <Link href="/food" className={!sp.fish ? "active" : ""}>すべて</Link>
+        <Link href="/food?fish=true" className={sp.fish === "true" ? "active" : ""}>魚・海鮮</Link>
       </div>
       <div className="grid">
         {(restaurants ?? []).map((r) => (

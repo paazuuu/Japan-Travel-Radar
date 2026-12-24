@@ -77,6 +77,13 @@ MVP0→MVP8 まで全て完了・push済み。仕様書セットの計画（Stag
 - [x] frontend build 成功(9 routes)
 - **Status:** complete
 
+### Phase: 高速化とOSS採用
+- [x] 検索・ランキング・収集・ページ表示の実測と高速化
+- [x] 地図クラスタ / 天気予報 / 重複判定 / 経路の改善
+- [x] Next.js の脆弱性対応
+- [ ] Open-Meteo 実APIでの表示確認（要ネットワーク）
+- **Status:** complete（実APIの確認を除く）
+
 ## Key Questions
 1. seed データはどこまで実データを入れるか？（MVP1では代表的な少数の実在スポットで十分）
 2. スキーマは全国展開を妨げないか？（prefecture_id / region_id を保持すること）

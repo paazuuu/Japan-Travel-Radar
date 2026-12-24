@@ -1,7 +1,6 @@
+import Link from "next/link";
 import { api, type EventItem } from "../../lib/api";
 import { Thumb } from "../../components/SpotCard";
-
-export const dynamic = "force-dynamic";
 
 function EventCard({ e }: { e: EventItem }) {
   const period = e.start_at ? `${e.start_at}${e.end_at && e.end_at !== e.start_at ? ` 〜 ${e.end_at}` : ""}` : "日程未定";
@@ -31,8 +30,8 @@ export default async function EventsPage({
     <main>
       <h1>イベント・祭り</h1>
       <div className="tabs">
-        <a href="/events" className={!upcoming ? "active" : ""}>すべて</a>
-        <a href="/events?upcoming=true" className={upcoming ? "active" : ""}>開催中・近日</a>
+        <Link href="/events" className={!upcoming ? "active" : ""}>すべて</Link>
+        <Link href="/events?upcoming=true" className={upcoming ? "active" : ""}>開催中・近日</Link>
       </div>
       <div className="grid">
         {(events ?? []).map((e) => <EventCard key={e.id} e={e} />)}

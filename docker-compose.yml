@@ -55,15 +55,21 @@ services:
       - private
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        # browser-side (client components / map) reaches backend via the host.
+        # Compiled into the bundle: rebuild after changing it.
+        NEXT_PUBLIC_BACKEND_URL: ${NEXT_PUBLIC_BACKEND_URL:-http://localhost:8000}
     restart: unless-stopped
     environment:
       # server-side (SSR) reaches backend over the docker network
       BACKEND_URL: http://backend:8000
-      # browser-side (client components / map) reaches backend via the host
-      NEXT_PUBLIC_BACKEND_URL: ${NEXT_PUBLIC_BACKEND_URL}
       # admin key stays server-side (SSR only), never shipped to the browser
       ADMIN_API_KEY: ${ADMIN_API_KEY}
+      # exempts page rendering from the per-visitor API rate limit
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-}
+      WEATHER_API_URL: ${WEATHER_API_URL:-}
     depends_on:
       - backend
     ports:

@@ -60,8 +60,8 @@ export default function LoginPage() {
     <main style={{ maxWidth: 420 }}>
       <h1>ログイン / 登録</h1>
       <div className="tabs">
-        <a onClick={() => setMode("login")} className={mode === "login" ? "active" : ""} style={{ cursor: "pointer" }}>ログイン</a>
-        <a onClick={() => setMode("register")} className={mode === "register" ? "active" : ""} style={{ cursor: "pointer" }}>新規登録</a>
+        <button type="button" aria-pressed={mode === "login"} onClick={() => setMode("login")} className={mode === "login" ? "active" : ""}>ログイン</button>
+        <button type="button" aria-pressed={mode === "register"} onClick={() => setMode("register")} className={mode === "register" ? "active" : ""}>新規登録</button>
       </div>
       <div className="card" style={{ gap: "0.6rem" }}>
         <input placeholder="メールアドレス" value={email} onChange={(e) => setEmail(e.target.value)} style={inp} />

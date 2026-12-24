@@ -1,7 +1,7 @@
-import { api } from "../lib/api";
-import { RankingCard, SpotCard } from "../components/SpotCard";
-
-export const dynamic = "force-dynamic";
+import Link from "next/link";
+import { connection } from "next/server";
+import { api, yen } from "../lib/api";
+import { RankingCard, SpotCard, Thumb } from "../components/SpotCard";
 
 // Osaka (Umeda) as the default day-trip origin for MVP.
 const OSAKA = { lat: 34.7025, lng: 135.4959 };
@@ -11,7 +11,7 @@ function Section({ title, children, href }: { title: string; children: React.Rea
     <section>
       <div className="section-head">
         <h2>{title}</h2>
-        {href && <a className="small muted" href={href}>もっと見る →</a>}
+        {href && <Link className="small muted" href={href}>もっと見る →</Link>}
       </div>
       {children}
     </section>
@@ -19,13 +19,15 @@ function Section({ title, children, href }: { title: string; children: React.Rea
 }
 
 export default async function Home() {
-  const [rising, trending, seasonal, food, dayTrip, events] = await Promise.all([
+  await connection(); // render per request: the backend is not running at build time
+  const [rising, trending, seasonal, food, dayTrip, events, restaurants] = await Promise.all([
     api.rankings("rising"),
     api.rankings("trending"),
     api.rankings("seasonal"),
     api.rankings("food"),
-    api.nearbySpots(OSAKA.lat, OSAKA.lng, 60000),
+    api.nearbySpots(OSAKA.lat, OSAKA.lng, 60000, 6),
     api.events("upcoming=true&limit=6"),
+    api.restaurants("limit=6"),
   ]);
 
   const empty = !rising && !trending && !dayTrip;
@@ -67,18 +69,26 @@ export default async function Home() {
 
       <Section title="🍣 人気グルメ" href="/food">
         <div className="grid">
-          {(food ?? []).slice(0, 6).map((it, i) => <RankingCard key={it.id} item={it} rank={i + 1} />)}
+          {food?.length
+            ? food.slice(0, 6).map((it, i) => <RankingCard key={it.id} item={it} rank={i + 1} />)
+            : (restaurants ?? []).map((r) => (
+                <Link key={r.id} href="/food" className="card">
+                  <Thumb src={r.image_url} alt={r.name} emoji="🍽" />
+                  <div className="title clamp-2">{r.name}</div>
+                  <div className="meta">{r.category ?? "—"} · {yen(r.price_min)}–{yen(r.price_max)}</div>
+                </Link>
+              ))}
         </div>
       </Section>
 
       <Section title="🎆 開催中・近日のイベント" href="/events">
         <div className="grid">
           {(events ?? []).slice(0, 6).map((e) => (
-            <a key={e.id} href="/events" className="card">
+            <Link key={e.id} href="/events" className="card">
               <div className="title clamp-2">{e.name}</div>
               <div className="meta">📅 {e.start_at ?? "日程未定"}{e.subcategory ? ` · ${e.subcategory}` : ""}</div>
               {e.description && <div className="small muted clamp-3">{e.description}</div>}
-            </a>
+            </Link>
           ))}
         </div>
       </Section>
