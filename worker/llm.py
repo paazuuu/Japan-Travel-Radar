@@ -42,6 +42,10 @@ def _client():
         return None
 
 
+def llm_available() -> bool:
+    return _client() is not None
+
+
 def _strip_fence(text: str) -> str:
     t = text.strip()
     if t.startswith("```"):
@@ -116,4 +120,4 @@ def analyze_best(name: str, description: str | None, category: str | None) -> An
     return analyze_llm(name, description, category) or analyze(name, description, category)
 
 
-__all__ = ["complete_json", "analyze_llm", "analyze_best", "MODEL_ID"]
+__all__ = ["complete_json", "llm_available", "analyze_llm", "analyze_best", "MODEL_ID"]

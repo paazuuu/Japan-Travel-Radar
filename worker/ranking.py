@@ -23,7 +23,9 @@ def _features_sql() -> str:
         ORDER BY entity_id, observed_at DESC
     ),
     prev_obs AS (
-        SELECT o.entity_id, o.value AS previous_val
+        -- DISTINCT ON: with 3+ observations a plain join returns one row per
+        -- older observation, and an arbitrary one would set the growth score.
+        SELECT DISTINCT ON (o.entity_id) o.entity_id, o.value AS previous_val
         FROM observations o
         JOIN latest_obs l ON l.entity_id = o.entity_id AND o.observed_at < l.observed_at
         WHERE o.entity_type = 'spot' AND o.metric = 'social_mentions'
@@ -35,10 +37,9 @@ def _features_sql() -> str:
         GROUP BY entity_id
     ),
     src_div AS (
-        SELECT s.id AS spot_id,
-               (SELECT count(DISTINCT r.source_key) FROM raw_items r
-                 WHERE r.external_id = s.external_id) + 1 AS source_count
-        FROM spots s
+        SELECT external_id, count(DISTINCT source_key) + 1 AS source_count
+        FROM raw_items WHERE external_id IS NOT NULL
+        GROUP BY external_id
     )
     SELECT
         s.id,
@@ -56,7 +57,7 @@ def _features_sql() -> str:
     LEFT JOIN latest_obs lo ON lo.entity_id = s.id
     LEFT JOIN prev_obs po ON po.entity_id = s.id
     LEFT JOIN obs_count oc ON oc.entity_id = s.id
-    LEFT JOIN src_div sd ON sd.spot_id = s.id
+    LEFT JOIN src_div sd ON sd.external_id = s.external_id
     WHERE s.status = 'published'
     """
 
@@ -65,7 +66,7 @@ def run_ranking_once() -> int:
     conn = dbmod.connect()
     today = date.today()
     month = today.month
-    updated = 0
+    scores: list[tuple] = []
     try:
         with conn.cursor() as cur:
             cur.execute(_features_sql())
@@ -92,18 +93,19 @@ def run_ranking_once() -> int:
                 "confidence": float(r["confidence"]) if r["confidence"] is not None else 0.0,
                 "sample_size": int(r["sample_size"] or 0),
             })
-            _upsert_trend(conn, r["id"], today, breakdown)
-            updated += 1
+            scores.append((r["id"], today, breakdown))
+        _upsert_trends(conn, scores)
         conn.commit()
-        print(f"[worker] ranking done. scored={updated}", flush=True)
-        return updated
+        print(f"[worker] ranking done. scored={len(scores)}", flush=True)
+        return len(scores)
     finally:
         conn.close()
 
 
-def _upsert_trend(conn, spot_id, score_date, b) -> None:
+def _upsert_trends(conn, scores: list[tuple]) -> None:
+    """Upsert (spot_id, score_date, breakdown) rows; executemany batches them."""
     with conn.cursor() as cur:
-        cur.execute(
+        cur.executemany(
             """
             INSERT INTO trend_scores
               (spot_id, score_date, trend_score, growth_score, engagement_score,
@@ -122,7 +124,10 @@ def _upsert_trend(conn, spot_id, score_date, b) -> None:
               sample_size = EXCLUDED.sample_size,
               is_reference = EXCLUDED.is_reference
             """,
-            (spot_id, score_date, b.trend_score, b.growth_score, b.engagement_score,
-             b.recency_score, b.seasonality_score, b.source_diversity_score,
-             b.novelty_score, b.data_confidence_score, b.sample_size, b.is_reference),
+            [
+                (spot_id, score_date, b.trend_score, b.growth_score, b.engagement_score,
+                 b.recency_score, b.seasonality_score, b.source_diversity_score,
+                 b.novelty_score, b.data_confidence_score, b.sample_size, b.is_reference)
+                for spot_id, score_date, b in scores
+            ],
         )

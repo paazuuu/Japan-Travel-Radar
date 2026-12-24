@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
+from itertools import permutations
 
 # transport -> (km/h, yen per km, cost_is_per_person)
 TRANSPORT = {
@@ -68,6 +69,29 @@ def order_by_nearest(origin: tuple[float, float], candidates: list[Candidate]) -
         remaining.remove(nxt)
         cur = (nxt.lat, nxt.lng)
     return ordered
+
+
+def order_shortest_loop(origin: tuple[float, float], candidates: list[Candidate]) -> list[Candidate]:
+    """Visiting order with the shortest total trip, including the way back.
+
+    Tries every order, which is exact and instant for the handful of stops a day
+    trip has (7! = 5040); larger inputs fall back to nearest-neighbour.
+    """
+    if len(candidates) > 7:
+        return order_by_nearest(origin, candidates)
+
+    points = [origin] + [(c.lat, c.lng) for c in candidates]
+    dist = [[haversine_m(*a, *b) for b in points] for a in points]
+
+    def length(order: tuple[int, ...]) -> float:
+        stops = (0, *order, 0)
+        return sum(dist[a][b] for a, b in zip(stops, stops[1:]))
+
+    best = min(permutations(range(1, len(points))), key=length)
+    # A loop is equally long both ways round; start with the closer end.
+    if best and dist[0][best[-1]] < dist[0][best[0]]:
+        best = best[::-1]
+    return [candidates[i - 1] for i in best]
 
 
 def _add_minutes(hhmm: str, minutes: int) -> str:

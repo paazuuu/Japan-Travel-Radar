@@ -38,6 +38,17 @@ class SpotOut(BaseModel):
     trend_score: float | None = None
 
 
+class SpotPin(BaseModel):
+    """Minimal spot for map markers."""
+
+    id: uuid.UUID
+    name: str
+    category: str | None = None
+    lat: float
+    lng: float
+    trend_score: float | None = None
+
+
 class AnalysisOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

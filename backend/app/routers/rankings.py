@@ -56,7 +56,7 @@ def _query(order_col, db: Session, category: str | None, prefecture_id, limit: i
         stmt = stmt.where(Spot.prefecture_id == prefecture_id)
     if food_only:
         stmt = stmt.where(func.jsonb_array_length(_A.food_tags) > 0)
-    stmt = stmt.order_by(order_col.desc()).limit(limit)
+    stmt = stmt.order_by(order_col.desc(), _TS.trend_score.desc(), Spot.id).limit(limit)
     return db.execute(stmt).all()
 
 

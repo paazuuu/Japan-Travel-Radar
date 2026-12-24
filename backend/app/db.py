@@ -19,6 +19,11 @@ def make_engine() -> Engine:
     return create_engine(
         _normalized_url(settings.database_url),
         pool_pre_ping=True,
+        # Sync endpoints run in a ~40-thread pool; the default 5+10 connections
+        # would make them queue. Postgres allows 100 by default.
+        pool_size=10,
+        max_overflow=20,
+        pool_recycle=1800,
         future=True,
     )
 

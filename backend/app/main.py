@@ -1,9 +1,11 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from sqlalchemy import text
 
 from app.config import get_settings
 from app.db import engine
+from app.middleware import CacheHeadersMiddleware, RateLimiterMiddleware
 from app.routers import (
     admin, auth, content, events, me, planner, rankings, restaurants, search, spots,
 )
@@ -27,6 +29,11 @@ app.include_router(auth.router, prefix=API_PREFIX)
 app.include_router(me.router, prefix=API_PREFIX)
 app.include_router(admin.router, prefix=API_PREFIX)
 
+# Added innermost first: CORS stays outermost so that a 429 also carries CORS
+# headers and the browser can read it. RATE_LIMIT_PER_MIN=0 disables the limit.
+app.add_middleware(CacheHeadersMiddleware)
+app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=5)
+app.add_middleware(RateLimiterMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[settings.frontend_url],
@@ -34,11 +41,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# Rate limiting (API_SPEC). Configurable via RATE_LIMIT_PER_MIN; 0 disables.
-from app.middleware import RateLimiterMiddleware  # noqa: E402
-
-app.add_middleware(RateLimiterMiddleware)
 
 
 @app.get("/")

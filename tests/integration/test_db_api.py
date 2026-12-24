@@ -117,3 +117,56 @@ def test_similar_excludes_self_and_handles_missing(client):
     assert all(s["id"] != first["id"] for s in similar)  # never recommends itself
     # unknown spot id -> 404
     assert client.get(f"/api/v1/spots/{_uuid.uuid4()}/similar").status_code == 404
+
+
+def test_search_typo_tag_and_wildcards(client):
+    def names(q, **params):
+        return [s["name"] for s in client.get("/api/v1/search", params={"q": q, **params}).json()]
+
+    assert names("有馬温線")[0] == "有馬温泉"  # one wrong character
+    tagged = next(s for s in client.get("/api/v1/spots?limit=100").json() if s["tags"])
+    assert tagged["name"] in names(tagged["tags"][0], limit=200)
+    assert names("%") == []  # not a wildcard
+    assert names("　") == []  # blank after normalisation
+
+
+def test_pins_cover_every_located_spot(client):
+    pins = client.get("/api/v1/spots/pins").json()
+    located = [s for s in client.get("/api/v1/spots?limit=200").json() if s["lat"] is not None]
+    assert {p["id"] for p in pins} == {s["id"] for s in located}
+    assert any(p["trend_score"] is not None for p in pins)
+
+
+def test_growth_uses_the_previous_observation(client):
+    """With 3+ observations the baseline is the latest earlier one, once per spot."""
+    import importlib.util
+    from pathlib import Path
+
+    from sqlalchemy import text
+
+    from app.db import engine
+
+    worker = Path(__file__).resolve().parents[2] / "worker"
+    sys.path.insert(0, str(worker))
+    saved = {m: sys.modules.pop(m, None) for m in ("db", "scorer", "analyzer")}
+    try:
+        spec = importlib.util.spec_from_file_location("worker_ranking", worker / "ranking.py")
+        ranking = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(ranking)
+    finally:
+        sys.path.remove(str(worker))
+        for name, module in saved.items():
+            sys.modules.pop(name, None)
+            if module is not None:
+                sys.modules[name] = module
+
+    with engine.connect() as conn:  # rolled back on exit
+        sid = conn.execute(text("SELECT id FROM spots WHERE status = 'published' LIMIT 1")).scalar_one()
+        conn.execute(text("DELETE FROM observations WHERE entity_id = :i"), {"i": sid})
+        for days, value in ((30, 100), (7, 500), (0, 550)):
+            conn.execute(text(
+                "INSERT INTO observations (entity_type, entity_id, metric, value, observed_at) "
+                "VALUES ('spot', :i, 'social_mentions', :v, current_date - :d)"
+            ), {"i": sid, "v": value, "d": days})
+        rows = [r for r in conn.execute(text(ranking._features_sql())).mappings() if r["id"] == sid]
+    assert [(int(r["current_val"]), int(r["previous_val"])) for r in rows] == [(550, 500)]
