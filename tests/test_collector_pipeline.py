@@ -96,3 +96,36 @@ def test_events_source_is_event_writer_with_dates():
     withdates = [r for r in recs if r.start_at]
     assert len(withdates) >= 6
     assert all(r.category == "event" for r in recs)
+
+
+def _known() -> KnownKeys:
+    return KnownKeys(hashes=set(), urls=set(), name_points=[])
+
+
+def test_shared_municipal_url_does_not_drop_other_places():
+    known = _known()
+    url = "https://www.city.example.jp/"
+    register(normalize(_raw(name="第一公園", external_id="1", official_url=url), tier=1), known)
+    # same dataset, few hundred metres away, similar name: the source lists it separately
+    assert not is_duplicate(
+        normalize(_raw(name="第二公園", external_id="2", official_url=url, lat=34.704), tier=1), known)
+    # another source, far away
+    assert not is_duplicate(
+        normalize(_raw(source_key="t", name="第一公園", external_id="3", official_url=url, lat=34.9), tier=1), known)
+
+
+def test_same_url_nearby_similar_name_from_another_source_is_duplicate():
+    known = _known()
+    register(normalize(_raw(name="大阪城", external_id="1", official_url="http://o"), tier=1), known)
+    other = _raw(source_key="t", name="大阪城天守閣", external_id="9", official_url="http://o", lat=34.703)
+    assert is_duplicate(normalize(other, tier=1), known)
+    other.name = "国際会議場"
+    assert not is_duplicate(normalize(other, tier=1), known)
+
+
+def test_spacing_and_kana_variants_match_across_grid_cells():
+    known = _known()
+    # 34.7 and 135.5 lie on a cell boundary, so the pair falls in different cells
+    register(normalize(_raw(name="関ヶ原 古戦場", external_id="1", lat=34.69999, lng=135.49999), tier=1), known)
+    assert is_duplicate(
+        normalize(_raw(source_key="t", name="関ケ原古戦場", external_id="2", lat=34.70001, lng=135.50001), tier=1), known)

@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 
 import psycopg
 
-from deduplicator import KnownKeys
+from deduplicator import KnownKeys, UrlOwner
 from normalizer import normalize_name
 from records import NormalizedSpot
 
@@ -57,6 +57,7 @@ def load_known_keys(conn: psycopg.Connection) -> KnownKeys:
     urls: set[str] = set()
     name_points: list[tuple[str, float, float]] = []
     ext_ids: set[str] = set()
+    url_owners: dict[str, list[UrlOwner]] = {}
     with conn.cursor() as cur:
         cur.execute("SELECT content_hash FROM raw_items")
         hashes.update(h for (h,) in cur.fetchall() if h)
@@ -73,11 +74,15 @@ def load_known_keys(conn: psycopg.Connection) -> KnownKeys:
                 hashes.add(chash)
             if official_url:
                 urls.add(official_url)
+                url_owners.setdefault(official_url, []).append(
+                    UrlOwner(skey, normalize_name(name), lat, lng)
+                )
             if lat is not None and lng is not None:
                 name_points.append((normalize_name(name), float(lat), float(lng)))
             if skey and ext:
                 ext_ids.add(f"{skey}\x01{ext}")
-    return KnownKeys(hashes=hashes, urls=urls, name_points=name_points, ext_ids=ext_ids)
+    return KnownKeys(hashes=hashes, urls=urls, name_points=name_points,
+                     ext_ids=ext_ids, url_owners=url_owners)
 
 
 def start_run(conn: psycopg.Connection, source_id: str | None, source_key: str) -> str:
