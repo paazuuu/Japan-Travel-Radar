@@ -50,6 +50,16 @@ jobs:
           docker compose config -q
           rm -f .env
 
+  backup-restore:
+    name: Backup and restore
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Back up, damage and restore a real database
+        run: |
+          cp .env.example .env
+          ./tests/backup_restore.sh
+
   integration-db:
     name: Integration (Postgres/PostGIS)
     runs-on: ubuntu-latest

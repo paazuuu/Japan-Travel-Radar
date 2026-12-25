@@ -162,7 +162,8 @@ React Native/Expo等を検討。
 - [ ] 予算に合わせた候補選び（いまは超過の表示のみ）
 
 ### 運用・API
-- [ ] バックアップの自動実行（`scripts/backup.sh` は手動）
+- [x] バックアップの自動実行と復元の確認
+- [ ] バックアップを別の機器へ送る仕組み（いまは `BACKUP_DIR` の変更か手動のコピー）
 - [ ] `POST /spots`、`DELETE /spots/{id}`、`GET /admin/ai-jobs`
 
 ### 行わない

@@ -173,3 +173,5 @@ button.fav.on { border-color: var(--hot); color: var(--hot); }
   .filters .filter { flex: 1 1 calc(50% - 0.25rem); }
   .filter select { width: 100%; min-width: 0; font-size: 1rem; } /* 16px: iOS does not zoom in */
 }
+
+.alert { border: 1px solid var(--hot); color: var(--hot); border-radius: 8px; padding: 0.6rem 0.8rem; font-size: 0.9rem; }

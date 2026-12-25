@@ -303,3 +303,27 @@ def test_restaurant_pins(client):
     assert pins and all(p["lat"] and p["lng"] for p in pins)
     osaka = client.get("/api/v1/restaurants/pins?prefecture=27").json()
     assert 0 < len(osaka) < len(pins)
+
+
+def test_admin_sees_backup_state(client):
+    from sqlalchemy import text
+
+    from app.db import engine
+
+    key = {"X-Admin-Key": os.environ["ADMIN_API_KEY"]}
+    assert client.get("/api/v1/admin/backups").status_code == 401
+
+    def state(age, status):
+        with engine.begin() as conn:
+            conn.execute(text("DELETE FROM backup_runs"))
+            if age is not None:
+                conn.execute(text("INSERT INTO backup_runs (finished_at, status, file) "
+                                  "VALUES (now() - make_interval(hours => :h), :s, 'x.dump')"),
+                             {"h": age, "s": status})
+        return client.get("/api/v1/admin/backups", headers=key).json()
+
+    assert state(None, "")["overdue"] is True
+    assert state(1, "failed")["overdue"] is True  # only a success counts
+    assert state(72, "ok")["overdue"] is True
+    fresh = state(1, "ok")
+    assert fresh["overdue"] is False and fresh["runs"][0]["file"] == "x.dump"
