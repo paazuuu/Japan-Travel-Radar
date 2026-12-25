@@ -175,3 +175,35 @@ button.fav.on { border-color: var(--hot); color: var(--hot); }
 }
 
 .alert { border: 1px solid var(--hot); color: var(--hot); border-radius: 8px; padding: 0.6rem 0.8rem; font-size: 0.9rem; }
+
+/* ---- admin editing ---- */
+.filter input { font: inherit; font-size: 0.9rem; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 0.45rem 0.6rem; }
+.pager { display: flex; gap: 1rem; align-items: center; justify-content: center; margin: 1rem 0; }
+.pager a { color: var(--accent); }
+.edit { display: grid; gap: 1rem; max-width: 720px; }
+.edit fieldset { border: 1px solid var(--border); border-radius: 12px; padding: 1rem; display: grid; gap: 0.9rem; min-width: 0; }
+.edit legend { font-weight: 600; padding: 0 0.4rem; }
+.edit fieldset p { margin: 0; }
+.edit fieldset > label, .edit [role="group"] { display: grid; gap: 0.25rem; padding-left: 0.6rem; border-left: 3px solid transparent; }
+.edit .changed { border-left-color: var(--accent); }
+.edit-label { font-size: 0.8rem; color: var(--muted); }
+.edit input:not([type="checkbox"]), .edit select, .edit textarea {
+  font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 0.5rem 0.6rem; width: 100%; color-scheme: dark;
+}
+.check { display: inline-flex; gap: 0.35rem; align-items: center; margin-right: 0.75rem; }
+.edit-bar {
+  position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center;
+  background: var(--bg); border-top: 1px solid var(--border); padding: 0.75rem 0;
+}
+button.primary { padding: 0.6rem 1rem; background: var(--accent); color: #04121f; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+button.primary:disabled, button.fav:disabled { opacity: 0.5; cursor: default; }
+.saved { color: #4ade80; font-size: 0.9rem; }
+.draft { margin: 0.5rem 0; font-size: 0.85rem; }
+.draft dt { color: var(--muted); }
+.draft dd { margin: 0 0 0.5rem; }
+@media (max-width: 720px) {
+  .edit-bar { bottom: calc(55px + env(safe-area-inset-bottom)); } /* above the bottom menu */
+  .edit input, .edit select, .edit textarea { font-size: 1rem; }
+  table.admin { display: block; overflow-x: auto; }
+}

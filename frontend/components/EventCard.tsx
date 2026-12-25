@@ -1,16 +1,6 @@
 import type { EventItem } from "../lib/api";
+import { EVENT_KINDS } from "../lib/eventKinds";
 import { Thumb } from "./SpotCard";
-
-const KINDS: Record<string, [emoji: string, label: string]> = {
-  festival: ["🎆", "祭り・季節行事"],
-  illumination: ["✨", "イルミネーション"],
-  market: ["🛍", "マルシェ・市"],
-  music: ["🎵", "音楽・舞台"],
-  exhibition: ["🖼", "展示"],
-  nature: ["🌿", "自然"],
-  sports: ["🏃", "スポーツ"],
-  other: ["📍", "その他"],
-};
 
 const day = new Intl.DateTimeFormat("ja-JP", {
   year: "numeric", month: "numeric", day: "numeric", weekday: "short", timeZone: "UTC",
@@ -23,7 +13,7 @@ export function period({ start_at, end_at }: EventItem): string {
 }
 
 export function EventCard({ event: e }: { event: EventItem }) {
-  const [emoji, label] = KINDS[e.subcategory ?? ""] ?? KINDS.other;
+  const [emoji, label] = EVENT_KINDS[e.subcategory ?? ""] ?? EVENT_KINDS.other;
   const place = [e.prefecture, e.venue].filter(Boolean).join(" · ");
   return (
     <article className="card">

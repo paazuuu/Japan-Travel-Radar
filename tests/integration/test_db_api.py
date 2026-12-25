@@ -327,3 +327,115 @@ def test_admin_sees_backup_state(client):
     assert state(72, "ok")["overdue"] is True
     fresh = state(1, "ok")
     assert fresh["overdue"] is False and fresh["runs"][0]["file"] == "x.dump"
+
+
+@pytest.fixture()
+def admin(client):
+    from functools import partial
+
+    return partial(client.request, headers={"X-Admin-Key": os.environ["ADMIN_API_KEY"]})
+
+
+def _run_collector_and_worker():
+    import subprocess
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    env = {**os.environ, "RUN_MODE": "once", "COLLECTOR_DISABLE_NETWORK": "1"}
+    for service in ("collector", "worker"):
+        subprocess.run([sys.executable, "main.py"], cwd=root / service, env=env, check=True, capture_output=True)
+
+
+def test_hidden_spot_cannot_be_seen_anywhere(client, admin):
+    spot = client.get("/api/v1/spots?limit=1").json()[0]["id"]
+    url = f"/api/v1/admin/spots/{spot}"
+    try:
+        assert admin("PATCH", url, json={"status": "hidden"}).status_code == 200
+        for path in ("", "/analysis", "/similar"):
+            assert client.get(f"/api/v1/spots/{spot}{path}").status_code == 404
+        assert client.post("/api/v1/content/wechat", json={"spot_id": spot}).status_code == 404
+        assert all(s["id"] != spot for s in client.get("/api/v1/spots?limit=200").json())
+        assert admin("GET", url).json()["status"] == "hidden"  # still editable
+        listed = admin("GET", "/api/v1/admin/spots?status=hidden").json()
+        assert spot in [s["id"] for s in listed["items"]]
+    finally:
+        admin("PATCH", url, json={"status": "published"})
+    assert client.get(f"/api/v1/spots/{spot}").status_code == 200
+
+
+def test_edit_survives_collection_and_unlock_undoes_it(client, admin):
+    _run_collector_and_worker()  # a spot unlocked earlier must be back to its source first
+    item = next(s for s in admin("GET", "/api/v1/admin/spots?limit=200").json()["items"]
+                if s["source_key"] and not s["locked"])
+    url = f"/api/v1/admin/spots/{item['id']}"
+    before = admin("GET", url).json()
+    r = admin("PATCH", url, json={"name": "編集した名前", "estimated_budget_min": 100, "estimated_budget_max": 200,
+                                  "analysis": {"summary": "編集した要約", "tags": ["穴場"]}})
+    assert r.json()["updated"] == ["analysis.summary", "analysis.tags", "estimated_budget_max",
+                                   "estimated_budget_min", "name"]
+    _run_collector_and_worker()
+    shown = client.get(f"/api/v1/spots/{item['id']}").json()
+    assert (shown["name"], shown["ai_summary"], shown["tags"]) == ("編集した名前", "編集した要約", ["穴場"])
+    assert shown["estimated_budget_min"] == 100
+
+    assert admin("POST", f"{url}/unlock").json()["unlocked"] is True
+    _run_collector_and_worker()
+    after = admin("GET", url).json()
+    assert after["name"] == before["name"] and after["locked"] is False
+    assert after["analysis"]["summary"] == before["analysis"]["summary"]
+    assert after["analysis"]["reviewed"] is False
+    actions = [a["action"] for a in admin("GET", "/api/v1/admin/audit-log").json() if a["entity_id"] == item["id"]]
+    assert {"spot.edit", "spot.unlock"} <= set(actions)
+
+
+@pytest.mark.parametrize("body", [
+    {}, {"status": "nonsense"}, {"name": "  "}, {"name": None}, {"official_url": "javascript:alert(1)"},
+    {"locked": False}, {"estimated_budget_min": -1}, {"estimated_budget_min": 900, "estimated_budget_max": 100},
+    {"analysis": {}}, {"analysis": {"tags": None}}, {"analysis": {"travel_types": ["alien"]}},
+])
+def test_spot_edit_rejects_bad_values(admin, body):
+    item = admin("GET", "/api/v1/admin/spots?limit=1").json()["items"][0]["id"]
+    before = admin("GET", f"/api/v1/admin/spots/{item}").json()
+    assert admin("PATCH", f"/api/v1/admin/spots/{item}", json=body).status_code == 422
+    assert admin("GET", f"/api/v1/admin/spots/{item}").json() == before
+
+
+def test_spot_edit_can_clear_a_field(admin):
+    item = next(s for s in admin("GET", "/api/v1/admin/spots?limit=200").json()["items"] if not s["source_key"])
+    url = f"/api/v1/admin/spots/{item['id']}"
+    before = admin("GET", url).json()
+    admin("PATCH", url, json={"description": None})
+    assert admin("GET", url).json()["description"] is None
+    admin("PATCH", url, json={"description": before["description"]})
+
+
+def test_event_editing(client, admin):
+    item = admin("GET", "/api/v1/admin/events?q=天神").json()["items"][0]
+    url = f"/api/v1/admin/events/{item['id']}"
+    before = admin("GET", url).json()
+    assert admin("PATCH", url, json={"venue": "新会場", "start_at": "2999-01-01", "end_at": "2999-01-02"}).status_code == 200
+    shown = next(e for e in client.get("/api/v1/events?upcoming=true&limit=200").json() if e["id"] == item["id"])
+    assert (shown["venue"], shown["start_at"], shown["end_at"]) == ("新会場", "2999-01-01", "2999-01-02")
+    assert admin("PATCH", url, json={"end_at": "2998-01-01"}).status_code == 422
+    admin("PATCH", url, json={"status": "hidden"})
+    assert all(e["id"] != item["id"] for e in client.get("/api/v1/events?limit=200").json())
+    admin("PATCH", url, json={k: before[k] for k in ("status", "venue", "start_at", "end_at")})
+    assert admin("GET", url).json()["locked"] is True
+    admin("POST", f"{url}/unlock")
+    assert admin("GET", url).json()["locked"] is False
+
+
+def test_draft_review(client, admin):
+    spot = client.get("/api/v1/spots?limit=1").json()[0]["id"]
+    client.post("/api/v1/content/chinese", json={"spot_id": spot})
+    mine = [d for d in admin("GET", "/api/v1/admin/drafts?status=draft").json()["items"] if d["spot_id"] == spot]
+    assert {d["platform"] for d in mine} == {"xiaohongshu", "wechat", "video_script"} and mine[0]["body"]
+    admin("POST", f"/api/v1/content/drafts/{spot}/wechat/review", json={"approve": True})
+    approved = admin("GET", "/api/v1/admin/drafts?status=approved").json()["items"]
+    assert (spot, "wechat") in [(d["spot_id"], d["platform"]) for d in approved]
+
+
+def test_admin_search_treats_wildcards_literally(admin):
+    everything = admin("GET", "/api/v1/admin/spots").json()["total"]
+    assert everything > 0 and admin("GET", "/api/v1/admin/spots?q=%25").json()["total"] == 0
+    assert 0 < admin("GET", "/api/v1/admin/spots?q=城").json()["total"] < everything

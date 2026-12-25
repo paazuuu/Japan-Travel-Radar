@@ -173,7 +173,7 @@ def similar_spots(
 ) -> list[SpotOut]:
     """Content-based recommendations: shared AI tags + travel types + category,
     with a mild proximity bonus. Pure ranking over existing data (no ML)."""
-    src = db.execute(_base_select().where(Spot.id == spot_id)).first()
+    src = db.execute(_base_select().where(Spot.id == spot_id, Spot.status == "published")).first()
     if src is None:
         raise HTTPException(status_code=404, detail="spot not found")
     src_spot: Spot = src[0]
@@ -206,7 +206,7 @@ def similar_spots(
 
 @router.get("/{spot_id}", response_model=SpotOut)
 def get_spot(spot_id: uuid.UUID, db: Session = Depends(get_db)) -> SpotOut:
-    row = db.execute(_base_select().where(Spot.id == spot_id)).first()
+    row = db.execute(_base_select().where(Spot.id == spot_id, Spot.status == "published")).first()
     if row is None:
         raise HTTPException(status_code=404, detail="spot not found")
     return _row_to_out(row)
@@ -214,7 +214,8 @@ def get_spot(spot_id: uuid.UUID, db: Session = Depends(get_db)) -> SpotOut:
 
 @router.get("/{spot_id}/analysis", response_model=AnalysisOut)
 def get_spot_analysis(spot_id: uuid.UUID, db: Session = Depends(get_db)) -> AnalysisOut:
-    analysis = db.execute(select(_A).where(_A.spot_id == spot_id)).scalar_one_or_none()
+    analysis = db.execute(select(_A).join(Spot, Spot.id == _A.spot_id)
+        .where(_A.spot_id == spot_id, Spot.status == "published")).scalar_one_or_none()
     if analysis is None:
         raise HTTPException(status_code=404, detail="analysis not found")
     return AnalysisOut.model_validate(analysis)
