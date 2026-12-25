@@ -130,6 +130,8 @@ export interface EventItem {
 // Public data is the same for every visitor, so the Next.js server reuses each
 // response for a minute instead of asking the backend on every page view.
 const PUBLIC_TTL = 60;
+/** Marks those responses, so that an admin edit can refresh them at once. */
+export const PUBLIC_TAG = "public";
 
 async function getJSON<T>(url: string, init: RequestInit): Promise<T | null> {
   try {
@@ -151,7 +153,7 @@ const internalHeaders = (): Record<string, string> => {
 const getPublic = <T>(path: string) =>
   getJSON<T>(`${serverBase()}/api/v1/${path}`, {
     headers: internalHeaders(),
-    next: { revalidate: PUBLIC_TTL },
+    next: { revalidate: PUBLIC_TTL, tags: [PUBLIC_TAG] },
   });
 
 // Admin key is server-side only (never exposed to the browser).

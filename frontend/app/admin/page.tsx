@@ -1,7 +1,5 @@
-import { headers } from "next/headers";
-import { notFound } from "next/navigation";
 import { api } from "../../lib/api";
-import { isAdmin } from "../../lib/adminAuth";
+import { requireAdmin } from "../../lib/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -14,9 +12,7 @@ interface Stats { spots: number; published_spots: number; restaurants: number; s
 const time = new Intl.DateTimeFormat("ja-JP", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Tokyo" });
 
 export default async function AdminPage() {
-  // The middleware asks for the login; checking here too means a request that
-  // somehow skips it still sees nothing.
-  if (!isAdmin((await headers()).get("authorization"))) notFound();
+  await requireAdmin();
 
   const [stats, sources, runs, errors, backups] = await Promise.all([
     api.admin<Stats>("stats"),

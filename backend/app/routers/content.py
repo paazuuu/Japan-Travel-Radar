@@ -30,7 +30,7 @@ def _facts(db: Session, spot_id: uuid.UUID) -> gen.SpotFacts:
                a.summary, a.tags, a.best_season
         FROM spots s
         LEFT JOIN spot_analyses a ON a.spot_id = s.id
-        WHERE s.id = :id
+        WHERE s.id = :id AND s.status = 'published'
     """), {"id": str(spot_id)}).mappings().first()
     if row is None:
         raise HTTPException(status_code=404, detail="spot not found")

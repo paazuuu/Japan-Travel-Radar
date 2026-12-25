@@ -131,11 +131,34 @@ DELETE /me/plans/{plan_id}
 ## Admin
 
 ```http
+# 監視（読むだけ）
+GET /admin/stats
 GET /admin/sources
 GET /admin/collector-runs
-GET /admin/ai-jobs
 GET /admin/errors
+GET /admin/backups
+GET /admin/audit-log
+GET /admin/spots/{spot_id}/score
+
+# 編集（変更はすべて audit log に残る）
+GET /admin/spots              # q, status, locked, limit, offset
+GET /admin/spots/{spot_id}
+PATCH /admin/spots/{spot_id}  # 送った項目だけ変更。null で空にする。AIの判定は analysis に入れる
+POST /admin/spots/{spot_id}/review
+POST /admin/spots/{spot_id}/unlock
+GET /admin/events
+GET /admin/events/{event_id}
+PATCH /admin/events/{event_id}
+POST /admin/events/{event_id}/unlock
+
+# 中国語の下書き
+GET /admin/drafts
+POST /content/drafts/{spot_id}/{platform}/review
 ```
+
+- すべて `X-Admin-Key` が必要。
+- 編集したものは自動収集・AIが上書きしない。`unlock` で自動更新に戻る（次回の収集・判定で反映）。
+- 公開状態は `published` / `draft` / `hidden`。`published` 以外は、URLを直接開いても公開APIからは見えない。
 
 ## API原則
 
