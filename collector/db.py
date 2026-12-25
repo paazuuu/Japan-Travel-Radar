@@ -58,6 +58,7 @@ def load_known_keys(conn: psycopg.Connection) -> KnownKeys:
     name_points: list[tuple[str, float, float]] = []
     ext_ids: set[str] = set()
     url_owners: dict[str, list[UrlOwner]] = {}
+    wikidata_ids: set[str] = set()
     with conn.cursor() as cur:
         cur.execute("SELECT content_hash FROM raw_items")
         hashes.update(h for (h,) in cur.fetchall() if h)
@@ -65,11 +66,13 @@ def load_known_keys(conn: psycopg.Connection) -> KnownKeys:
             """
             SELECT name, official_url,
                    ST_Y(location::geometry) AS lat, ST_X(location::geometry) AS lng,
-                   content_hash, source_key, external_id
+                   content_hash, source_key, external_id, wikidata_id
             FROM spots
             """
         )
-        for name, official_url, lat, lng, chash, skey, ext in cur.fetchall():
+        for name, official_url, lat, lng, chash, skey, ext, qid in cur.fetchall():
+            if qid or skey == "wikidata":
+                wikidata_ids.add(qid or ext)
             if chash:
                 hashes.add(chash)
             if official_url:
@@ -82,7 +85,7 @@ def load_known_keys(conn: psycopg.Connection) -> KnownKeys:
             if skey and ext:
                 ext_ids.add(f"{skey}\x01{ext}")
     return KnownKeys(hashes=hashes, urls=urls, name_points=name_points,
-                     ext_ids=ext_ids, url_owners=url_owners)
+                     ext_ids=ext_ids, url_owners=url_owners, wikidata_ids=wikidata_ids)
 
 
 def start_run(conn: psycopg.Connection, source_id: str | None, source_key: str) -> str:
@@ -328,15 +331,16 @@ def upsert_restaurant(conn: psycopg.Connection, rec, *, source_id: str, tier: in
         "source_id": source_id, "source_url": rec.url, "content_hash": chash,
         "license": rec.license_note, "data_class": data_class,
         "source_key": rec.source_key, "external_id": rec.external_id,
+        "hours": rec.extra.get("opening_hours"),
     }
     with conn.cursor() as cur:
         cur.execute(
             f"""
-            INSERT INTO restaurants (name, prefecture_id, location, category, fish, meat,
+            INSERT INTO restaurants (opening_hours, name, prefecture_id, location, category, fish, meat,
                                      vegetarian, vegan, local_specialty, official_url, image_url,
                                      source_id, source_url, content_hash, collected_at,
                                      license_note, data_class, source_key, external_id)
-            VALUES (%(name)s, %(pref_id)s, {geo}, %(category)s, %(fish)s, %(meat)s,
+            VALUES (%(hours)s, %(name)s, %(pref_id)s, {geo}, %(category)s, %(fish)s, %(meat)s,
                     %(vegetarian)s, %(vegan)s, %(local)s, %(official_url)s, %(image_url)s,
                     %(source_id)s, %(source_url)s, %(content_hash)s, now(),
                     %(license)s, %(data_class)s, %(source_key)s, %(external_id)s)
@@ -348,6 +352,7 @@ def upsert_restaurant(conn: psycopg.Connection, rec, *, source_id: str, tier: in
                 vegan = EXCLUDED.vegan, local_specialty = EXCLUDED.local_specialty,
                 official_url = COALESCE(EXCLUDED.official_url, restaurants.official_url),
                 image_url = COALESCE(EXCLUDED.image_url, restaurants.image_url),
+                opening_hours = COALESCE(EXCLUDED.opening_hours, restaurants.opening_hours),
                 content_hash = EXCLUDED.content_hash, collected_at = now(), updated_at = now()
             WHERE restaurants.locked = false
             RETURNING (xmax = 0) AS inserted
@@ -395,5 +400,14 @@ def prune_missing(conn: psycopg.Connection, source_key: str, seen_external_ids: 
             (source_key, list(seen_external_ids)),
         )
         n = cur.rowcount
+        # Listed again: show it again. (What an admin hid is locked.)
+        cur.execute(
+            """
+            UPDATE spots SET status = 'published', updated_at = now()
+            WHERE source_key = %s AND external_id = ANY(%s) AND locked = false
+              AND status = 'hidden' AND location IS NOT NULL
+            """,
+            (source_key, list(seen_external_ids)),
+        )
     conn.commit()
     return n

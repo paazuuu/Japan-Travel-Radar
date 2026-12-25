@@ -10,12 +10,13 @@ from __future__ import annotations
 
 import json
 import uuid
+from datetime import date, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app import llm
+from app import hours, llm
 from app.db import get_db
 from app.planner import engine
 from app.routers.auth import optional_user
@@ -56,19 +57,33 @@ def _resolve_origin(req: PlanRequest) -> tuple[float, float]:
     raise HTTPException(status_code=422, detail=f"出発地「{name}」は使えません。次から選んでください: {'、'.join(ORIGINS)}")
 
 
-def _candidate_spots(db: Session, origin: tuple[float, float], radius: int,
+def _trip_hours(text_: str | None, start: date | None, days: int):
+    """Opening times for each day of the trip; without a date, those of a usual day."""
+    if not text_:
+        return None
+    if start is None:
+        return [hours.usual(text_, datetime.now(hours.JST).date())] * days
+    return [hours.on(text_, start + timedelta(days=i)) for i in range(days)]
+
+
+def _candidate_spots(db: Session, req: PlanRequest, origin: tuple[float, float], radius: int,
                      wanted_tags: list[str]) -> list[engine.Candidate]:
-    """Spots in reach, most suitable first: wanted tags, then trend, then distance."""
+    """Spots in reach, most suitable first: wanted tags, then popularity, then distance.
+
+    Popularity is the trend score plus, for places we have no reactions to, how
+    many languages Wikipedia covers them in.
+    """
     rows = db.execute(text("""
         WITH latest AS (SELECT max(score_date) d FROM trend_scores),
              near AS (
-                SELECT s.id, s.name, s.location,
+                SELECT s.id, s.name, s.location, s.opening_hours,
                        COALESCE(s.recommended_stay_minutes, 90) AS stay,
                        COALESCE(s.estimated_budget_min, s.estimated_budget_max) AS price,
                        -- Looked up per spot: joins here get a disastrous plan once there are
                        -- many spots, because the number within a radius is underestimated.
                        COALESCE((SELECT t.trend_score FROM trend_scores t
-                                 WHERE t.spot_id = s.id AND t.score_date = (SELECT d FROM latest)), 0) AS trend,
+                                 WHERE t.spot_id = s.id AND t.score_date = (SELECT d FROM latest)), 0)
+                           + LEAST(COALESCE(s.fame, 0), 60) AS trend,
                        (SELECT count(*) FROM spot_analyses a, jsonb_array_elements_text(a.tags) tag
                         WHERE a.spot_id = s.id AND tag = ANY(CAST(:tags AS text[]))) AS match,
                        COALESCE(s.official_url, s.source_url) AS source_url,
@@ -80,23 +95,26 @@ def _candidate_spots(db: Session, origin: tuple[float, float], radius: int,
              ranked AS (
                 SELECT *, row_number() OVER (ORDER BY match DESC, trend DESC, dist, id) AS suits,
                        -- what is cheap and close, for when the budget is tight
-                       row_number() OVER (ORDER BY price IS NULL, price + dist / 20, dist, id) AS cheap
+                       row_number() OVER (ORDER BY price IS NULL, price + dist / 20, dist, id) AS cheap,
+                       -- well known without being far: what fills up a day
+                       row_number() OVER (ORDER BY match = 0, trend - dist / 1000 DESC, id) AS handy
                 FROM near
              )
-        SELECT id, name, stay, price, trend, match, source_url,
+        SELECT id, name, stay, price, trend, match, source_url, opening_hours,
                ST_Y(location::geometry) AS lat, ST_X(location::geometry) AS lng
-        FROM ranked WHERE suits <= 40 OR cheap <= 20
+        FROM ranked WHERE suits <= 30 OR cheap <= 20 OR handy <= 30
         ORDER BY suits
     """), {"lat": origin[0], "lng": origin[1], "radius": radius, "tags": wanted_tags}).mappings().all()
     return [
         engine.Candidate(id=str(r["id"]), name=r["name"], lat=r["lat"], lng=r["lng"], stay_min=r["stay"],
                          entrance=r["price"], match=r["match"], trend_score=float(r["trend"]),
-                         source_url=r["source_url"])
+                         source_url=r["source_url"],
+                         hours=_trip_hours(r["opening_hours"], req.start_date, req.days))
         for r in rows
     ]
 
 
-def _meals(db: Session, spots: list[engine.Candidate], origin: tuple[float, float], radius: int,
+def _meals(db: Session, req: PlanRequest, spots: list[engine.Candidate], origin: tuple[float, float], radius: int,
            food: str | None) -> dict[str, list[engine.Candidate]]:
     """The nearest restaurants to each spot, of the kind asked for."""
     word = (food or "").strip().lower()
@@ -117,10 +135,10 @@ def _meals(db: Session, spots: list[engine.Candidate], origin: tuple[float, floa
               "lat": origin[0], "lng": origin[1], "radius": radius, "n": MEALS_PER_SPOT, "word": word}
     query = f"""
         WITH kind AS MATERIALIZED ({kind})
-        SELECT p.spot_id, r.id, r.name, r.price, r.source_url, r.lat, r.lng
+        SELECT p.spot_id, r.id, r.name, r.price, r.source_url, r.lat, r.lng, r.opening_hours
         FROM unnest(CAST(:ids AS uuid[]), CAST(:lats AS float8[]), CAST(:lngs AS float8[])) AS p(spot_id, lat, lng)
         CROSS JOIN LATERAL (
-            SELECT r.id, r.name, COALESCE(r.price_min, r.price_max) AS price,
+            SELECT r.id, r.name, r.opening_hours, COALESCE(r.price_min, r.price_max) AS price,
                    COALESCE(r.source_url, r.official_url) AS source_url,
                    ST_Y(r.location::geometry) AS lat, ST_X(r.location::geometry) AS lng
             FROM {source} r
@@ -133,9 +151,9 @@ def _meals(db: Session, spots: list[engine.Candidate], origin: tuple[float, floa
     places: dict[str, engine.Candidate] = {}
     meals: dict[str, list[engine.Candidate]] = {}
     for r in rows:
-        place = places.setdefault(str(r["id"]), engine.Candidate(
+        place = places.get(str(r["id"])) or places.setdefault(str(r["id"]), engine.Candidate(
             id=str(r["id"]), name=r["name"], lat=r["lat"], lng=r["lng"], entrance=r["price"],
-            source_url=r["source_url"]))
+            source_url=r["source_url"], hours=_trip_hours(r["opening_hours"], req.start_date, req.days)))
         meals.setdefault(str(r["spot_id"]), []).append(place)
     return meals
 
@@ -160,7 +178,7 @@ def generate(req: PlanRequest, db: Session = Depends(get_db),
              user: dict | None = Depends(optional_user)) -> PlanOut:
     origin = _resolve_origin(req)
     radius = RADIUS[req.transport][req.days > 1]
-    spots = _candidate_spots(db, origin, radius, engine.purpose_to_tags(req.purpose))
+    spots = _candidate_spots(db, req, origin, radius, engine.purpose_to_tags(req.purpose))
     if not spots:
         raise HTTPException(status_code=404, detail="出発地の近くにスポットが見つかりませんでした")
 
@@ -168,17 +186,17 @@ def generate(req: PlanRequest, db: Session = Depends(get_db),
     food = (req.food or "").strip() or None
     trip = engine.Trip(origin=origin, origin_name=req.origin, transport=req.transport, party_size=req.party_size,
                        budget=req.budget, days=req.days, spots_per_day=req.max_spots,
-                       meals=_meals(db, spots, origin, radius, food))
+                       meals=_meals(db, req, spots, origin, radius, food))
     if food and not trip.meals:
         notes.append(f"「{food}」のお店が見つからなかったため、ほかのお店にしました")
-        food, trip.meals = None, _meals(db, spots, origin, radius, None)
+        food, trip.meals = None, _meals(db, req, spots, origin, radius, None)
 
     def fits(c: engine.Choice | None) -> bool:
         return c is not None and (req.budget is None or c.plan.planning_cost <= req.budget)
 
     choice = engine.choose(trip, spots)
     if food and not fits(choice):
-        trip.meals = _meals(db, spots, origin, radius, None)
+        trip.meals = _meals(db, req, spots, origin, radius, None)
         other = engine.choose(trip, spots)
         if fits(other):
             choice = other
@@ -195,6 +213,10 @@ def generate(req: PlanRequest, db: Session = Depends(get_db),
     if len(plan.spots) < req.days * req.max_spots and (fits(choice) or req.budget is None):
         notes.append(f"{'予算や時間' if choice.adjusted else '時間'}の都合で、希望より少ないスポット数です")
 
+    if unsure := sum(s.hours is None for s in plan.spots):
+        notes.append(f"営業時間が分からない場所が{unsure}件あります。行く前に確認してください")
+    if req.start_date is None and unsure < len(plan.spots):
+        notes.append("定休日は、出発日を入れると確認します")
     summary = _summary(req, plan, notes)
     # Optional LLM narrative from the structured plan (facts only; no invention).
     if llm.available():

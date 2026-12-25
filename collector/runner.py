@@ -10,9 +10,11 @@ import sys
 
 import db as dbmod
 import deduplicator as dedup
+from facts import Fact, apply
 from normalizer import normalize
 from sources import build_sources
 from sources.base import SourceAdapter
+from sources.commons import find_photos
 from validator import validate
 
 
@@ -72,12 +74,14 @@ def run_source(conn, source: SourceAdapter, pref_map, known) -> dict:
                     known.hashes.add(spot.content_hash)
                 continue
 
-            if dedup.is_duplicate(spot, known):
+            if dedup.is_known_place(record, known) or dedup.is_duplicate(spot, known):
                 skipped += 1
                 continue
             created = dbmod.insert_spot(conn, spot, source_id=source_id, status=status, pref_map=pref_map)
             if created:
                 dedup.register(spot, known)
+                if qid := record.extra.get("wikidata"):
+                    known.wikidata_ids.add(qid)
                 if key:
                     known.ext_ids.add(key)
                 inserted += 1
@@ -147,16 +151,40 @@ def _run_entity_source(conn, source, source_id, run_id, pref_map, upsert_fn) -> 
             "updated": updated, "skipped": skipped, "pruned": pruned, "errors": errors}
 
 
+def add_facts(conn, facts: list[Fact]) -> dict:
+    """Opening hours, admission and photos for the spots, from what the sources know."""
+    run_id = dbmod.start_run(conn, None, "place_facts")
+    errors: list[tuple[str, str]] = []
+    counts: dict = {}
+    status = "success"
+    try:
+        counts = apply(conn, facts, lambda files: find_photos(files, errors))
+    except Exception as exc:
+        conn.rollback()
+        errors.append(("db", str(exc)))
+        status = "failed"
+    for etype, msg in errors:
+        dbmod.log_error(conn, run_id, "place_facts", etype, msg)
+    dbmod.finish_run(conn, run_id, status=status, fetched=len(facts), inserted=0, skipped=0,
+                     error_count=len(errors), updated=counts.get("spots", 0))
+    return {"source": "place_facts", "status": status, "facts": len(facts), **counts, "errors": len(errors)}
+
+
 def main() -> int:
     conn = dbmod.connect()
     try:
         pref_map = dbmod.prefecture_map(conn)
         known = dbmod.load_known_keys(conn)
         results = []
+        facts: list[Fact] = []
         for source in build_sources():
             res = run_source(conn, source, pref_map, known)
             results.append(res)
+            facts += getattr(source, "facts", [])
             print(f"[collector] {res}", flush=True)
+        # Last, so that spots found today get theirs today.
+        if facts:
+            print(f"[collector] {add_facts(conn, facts)}", flush=True)
         total_inserted = sum(r.get("inserted", 0) for r in results)
         total_updated = sum(r.get("updated", 0) for r in results)
         total_pruned = sum(r.get("pruned", 0) for r in results)

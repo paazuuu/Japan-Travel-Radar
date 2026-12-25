@@ -1,37 +1,24 @@
-"""OpenStreetMap Overpass API source (real data, tier 2).
+"""OpenStreetMap via the Overpass API (real data, tier 2).
 
-License: OpenStreetMap data is © OpenStreetMap contributors, ODbL 1.0. Store
-attribution and the element URL as the source; verify redistribution terms.
+License: © OpenStreetMap contributors, ODbL 1.0.
 
-Queries tourism / historic / natural POIs per Kansai prefecture (admin_level=4
-boundary by name) so each result gets a correct prefecture code. Network and
-parse failures are captured in `self.errors` (never raised) so the daily job
-still succeeds on the offline fixture sources.
-
-This sandbox blocks the Overpass host at the egress proxy, so live fetching is
-validated in the docker deployment; `parse_elements` is unit-tested offline.
+Asks, per Kansai prefecture, for sights that are noteworthy (they have a Wikidata
+entry) or that say when they open or what they cost. Everything found serves as
+facts about spots we already have; the sights with the most information also
+become spots. Network and parse failures go to `self.errors`, never raised.
 """
 
 from __future__ import annotations
 
 import os
-from urllib.parse import quote
 
+from facts import OSM, Fact, clean_hours, parse_charge
+from polite import error_type, request_json
 from records import RawRecord
 from sources.base import SourceAdapter
+from sources.commons import file_name
 
-
-def _image_from_tags(tags: dict) -> str | None:
-    """Extract an image URL from common OSM tags (image / wikimedia_commons)."""
-    img = tags.get("image")
-    if img and img.startswith("http"):
-        return img
-    commons = tags.get("wikimedia_commons")
-    if commons and commons.startswith("File:"):
-        fname = commons[len("File:"):]
-        return "https://commons.wikimedia.org/wiki/Special:FilePath/" + quote(fname)
-    return None
-
+CREDIT = "© OpenStreetMap contributors, ODbL 1.0"
 # Kansai prefectures: name (for Overpass area) -> JIS code (our prefectures.code)
 KANSAI = {
     "大阪府": "27", "京都府": "26", "兵庫県": "28",
@@ -39,6 +26,27 @@ KANSAI = {
 }
 
 DEFAULT_ENDPOINT = "https://overpass-api.de/api/interpreter"
+# Public servers are often busy, and some networks cannot reach the main one.
+MIRROR = "https://overpass.private.coffee/api/interpreter"
+SPOTS_PER_PREFECTURE = 100
+
+
+def endpoints() -> list[str]:
+    """OVERPASS_URL (comma separated); the usual server is backed by a mirror."""
+    urls = [u.strip() for u in os.environ.get("OVERPASS_URL", "").split(",") if u.strip()] or [DEFAULT_ENDPOINT]
+    return [*urls, MIRROR] if urls == [DEFAULT_ENDPOINT] else urls
+
+
+def ask(query: str) -> list[dict]:
+    # A "remark" says the server ran out of time or memory: the answer is cut short.
+    return request_json("POST", endpoints(), data={"data": query}, tries=10, wait=20.0, timeout=170.0,
+                        usable=lambda payload: "elements" in payload and not payload.get("remark"))["elements"]
+
+
+def point(el: dict) -> tuple[float, float] | None:
+    place = el if el.get("type") == "node" else el.get("center") or {}
+    lat, lng = place.get("lat"), place.get("lon")
+    return (float(lat), float(lng)) if lat is not None and lng is not None else None
 
 
 def _category(tags: dict) -> tuple[str, str | None]:
@@ -69,15 +77,8 @@ def parse_elements(elements: list[dict], prefecture_code: str) -> list[RawRecord
     out: list[RawRecord] = []
     for el in elements:
         tags = el.get("tags") or {}
-        name = tags.get("name")
-        if not name:
-            continue
-        if el.get("type") == "node":
-            lat, lng = el.get("lat"), el.get("lon")
-        else:  # way / relation -> center
-            center = el.get("center") or {}
-            lat, lng = center.get("lat"), center.get("lon")
-        if lat is None or lng is None:
+        name, where = tags.get("name"), point(el)
+        if not name or where is None:
             continue
         category, subcategory = _category(tags)
         osm_url = f"https://www.openstreetmap.org/{el.get('type')}/{el.get('id')}"
@@ -85,30 +86,79 @@ def parse_elements(elements: list[dict], prefecture_code: str) -> list[RawRecord
             source_key="osm_overpass",
             external_id=f"{el.get('type')}/{el.get('id')}",
             name=name,
-            url=tags.get("website") or osm_url,
-            description=tags.get("description"),
-            lat=float(lat), lng=float(lng),
+            url=osm_url,
+            description=tags.get("description:ja") or tags.get("description"),
+            lat=where[0], lng=where[1],
             category=category, subcategory=subcategory,
             prefecture_code=prefecture_code,
-            official_url=tags.get("website"),
-            image_url=_image_from_tags(tags),
-            image_license="See source (OSM tag / Wikimedia Commons)",
-            license_note="© OpenStreetMap contributors, ODbL 1.0",
+            official_url=_website(tags),
+            license_note=CREDIT,
+            extra={"wikidata": tags.get("wikidata")},
         ))
     return out
 
 
+def _website(tags: dict) -> str | None:
+    url = tags.get("website") or tags.get("contact:website") or ""
+    return url if url.startswith(("http://", "https://")) else None
+
+
+def parse_facts(elements: list[dict]) -> list[Fact]:
+    """What the elements say about hours, admission and photos (pure)."""
+    out: list[Fact] = []
+    for el in elements:
+        tags = el.get("tags") or {}
+        name, where = tags.get("name"), point(el)
+        if not name or where is None:
+            continue
+        price = parse_charge(tags.get("fee"), tags.get("charge"))
+        fact = Fact(
+            names=[name, *(n for k in ("name:ja", "alt_name", "official_name") for n in tags.get(k, "").split(";") if n)],
+            lat=where[0], lng=where[1], source=CREDIT, priority=OSM,
+            url=f"https://www.openstreetmap.org/{el.get('type')}/{el.get('id')}",
+            wikidata_id=tags.get("wikidata"), price=price,
+            opening_hours=clean_hours(tags.get("opening_hours")),
+            official_url=_website(tags), photo=file_name(tags.get("wikimedia_commons")),
+        )
+        if fact.price or fact.opening_hours or fact.official_url or fact.photo:
+            out.append(fact)
+    return out
+
+
+def _informative(el: dict) -> int:
+    tags = el["tags"]
+    return sum(2 if k in ("opening_hours", "fee", "charge") else 1
+               for k in ("opening_hours", "fee", "charge", "website", "wikipedia", "wikidata", "tourism") if k in tags)
+
+
+def pick_spots(elements: list[dict]) -> list[dict]:
+    """The sights we know enough about to be worth a page of their own."""
+    named = [el for el in elements if (el.get("tags") or {}).get("name") and _informative(el) >= 3
+             # "attraction" marks the rides and enclosures inside a park or zoo
+             and ("attraction" not in el["tags"] or "wikidata" in el["tags"])]
+    return sorted(named, key=lambda el: (-_informative(el), el["id"]))[:SPOTS_PER_PREFECTURE]
+
+
+_SIGHTS = {
+    "tourism": "attraction|viewpoint|museum|gallery|zoo|aquarium|theme_park",
+    "historic": "castle|ruins|archaeological_site|temple|shrine",
+    "natural": "peak|waterfall|beach|cape|hot_spring",
+    "leisure": "park|garden",
+    "amenity": "place_of_worship",
+}
+
+
 def _query(pref_name: str) -> str:
+    sights = "\n".join(
+        f'  nwr["{key}"~"^({kinds})$"]["name"][~"^(wikidata|opening_hours|charge)$"~"."](area.a);'
+        for key, kinds in _SIGHTS.items())
     return f"""
-[out:json][timeout:60];
+[out:json][timeout:150];
 area["name"="{pref_name}"]["admin_level"="4"]->.a;
 (
-  nwr["tourism"~"attraction|viewpoint|museum|gallery|artwork|zoo|aquarium|theme_park"]["name"](area.a);
-  nwr["historic"~"castle|ruins|monument|memorial|archaeological_site"]["name"](area.a);
-  nwr["natural"~"peak|waterfall|beach|cape"]["name"](area.a);
-  nwr["leisure"="park"]["name"](area.a);
+{sights}
 );
-out center 120;
+out center;
 """.strip()
 
 
@@ -118,31 +168,23 @@ class OverpassSource(SourceAdapter):
     source_type = "opendata"
     tier = 2
     source_url = "https://www.openstreetmap.org/copyright"
-    license_note = "© OpenStreetMap contributors, ODbL 1.0"
+    license_note = CREDIT
 
     def __init__(self) -> None:
-        self.endpoint = os.environ.get("OVERPASS_URL", DEFAULT_ENDPOINT)
         self.disabled = os.environ.get("COLLECTOR_DISABLE_NETWORK") == "1"
         self.errors: list[tuple[str, str]] = []
+        self.facts: list[Fact] = []
 
     def fetch(self) -> list[RawRecord]:
-        if self.disabled:
-            return []
-        try:
-            import httpx
-        except Exception as exc:  # pragma: no cover
-            self.errors.append(("parse", f"httpx unavailable: {exc}"))
-            return []
-
         records: list[RawRecord] = []
-        headers = {"User-Agent": "JapanTravelRadar/0.1 (collector; +https://github.com/paazuuu/japan-travel-radar)"}
-        for pref_name, code in KANSAI.items():
+        for pref_name, code in () if self.disabled else KANSAI.items():
             try:
-                resp = httpx.post(self.endpoint, data={"data": _query(pref_name)},
-                                  timeout=90.0, headers=headers)
-                resp.raise_for_status()
-                records.extend(parse_elements(resp.json().get("elements", []), code))
-            except Exception as exc:  # noqa: BLE001 - classify below
-                etype = "timeout" if "Timeout" in type(exc).__name__ else "http"
-                self.errors.append((etype, f"overpass {pref_name}: {exc}"))
+                elements = ask(_query(pref_name))
+                records += parse_elements(pick_spots(elements), code)
+                self.facts += parse_facts(elements)
+            except Exception as exc:  # noqa: BLE001
+                self.errors.append((error_type(exc), f"overpass {pref_name}: {exc}"))
+        # Only with every prefecture answered is a missing sight really gone. This
+        # also clears the memorial stones that earlier versions collected.
+        self.prunes = bool(records) and not self.errors
         return records

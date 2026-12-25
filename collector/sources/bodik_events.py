@@ -187,12 +187,11 @@ class Refused(Exception):
     """The site declined the request for now; worth another try later."""
 
 
-class BodikEventsSource(SourceAdapter):
-    key = "bodik_events"
-    name = "自治体イベント一覧（BODIK オープンデータカタログ）"
+class BodikSource(SourceAdapter):
+    """Finding and downloading lists in the BODIK catalogue."""
+
     source_type = "opendata"
     tier = 1
-    writes_events = True
     source_url = "https://data.bodik.jp/"
     license_note = "CC BY / CC0 / PDL（データセットごとに記録）"
 
@@ -200,11 +199,7 @@ class BodikEventsSource(SourceAdapter):
         self.disabled = os.environ.get("COLLECTOR_DISABLE_NETWORK") == "1"
         codes = os.environ.get("EVENT_PREFECTURES") or "25,26,27,28,29,30"
         self.prefectures = [c for c in (c.strip() for c in codes.split(",")) if re.fullmatch(r"\d{2}", c)]
-        self.extra_urls = [u.strip() for u in os.environ.get("OPENDATA_EVENT_URLS", "").split(",") if u.strip()]
         self.errors: list[tuple[str, str]] = []
-        #: dataset key -> ids now listed, for datasets read completely. Upcoming
-        #: events of these datasets that are not listed any more get removed.
-        self.complete: dict[str, set[str]] = {}
         self._requests = 0
 
     def _get(self, url: str, params: dict | None = None):
@@ -247,11 +242,11 @@ class BodikEventsSource(SourceAdapter):
         etype = "timeout" if "Timeout" in type(exc).__name__ else "http"
         self.errors.append((etype, f"{label}: {exc}"))
 
-    def _datasets(self, today: date) -> list[dict]:
-        found: list[dict] = []
+    def _search(self, title: str) -> list[dict]:
+        """Datasets of the chosen prefectures with this word in the title."""
         if self.prefectures:
             query = {
-                "q": "title:イベント",
+                "q": f"title:{title}",
                 "fq": "organization:(" + " OR ".join(f"{c}*" for c in self.prefectures) + ")",
                 "rows": 500,
             }
@@ -259,10 +254,26 @@ class BodikEventsSource(SourceAdapter):
                 resp = self._download([(API, query)])[API]
                 if isinstance(resp, Exception):
                     raise resp
-                found = pick_resources(resp.json()["result"]["results"], today)
+                return resp.json()["result"]["results"]
             except Exception as exc:  # noqa: BLE001
                 self._fail("BODIK catalogue", exc)
-        return found + [{
+        return []
+
+
+class BodikEventsSource(BodikSource):
+    key = "bodik_events"
+    name = "自治体イベント一覧（BODIK オープンデータカタログ）"
+    writes_events = True
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.extra_urls = [u.strip() for u in os.environ.get("OPENDATA_EVENT_URLS", "").split(",") if u.strip()]
+        #: dataset key -> ids now listed, for datasets read completely. Upcoming
+        #: events of these datasets that are not listed any more get removed.
+        self.complete: dict[str, set[str]] = {}
+
+    def _datasets(self, today: date) -> list[dict]:
+        return pick_resources(self._search("イベント"), today) + [{
             "key": f"event_url:{hashlib.sha256(u.encode()).hexdigest()[:12]}", "label": u,
             "credit": "配布元の利用規約に従う（OPENDATA_EVENT_URLS）", "page": None, "urls": [u],
         } for u in self.extra_urls]

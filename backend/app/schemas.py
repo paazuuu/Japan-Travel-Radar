@@ -40,6 +40,18 @@ class SpotOut(BaseModel):
     trend_score: float | None = None
 
 
+class SpotDetailOut(SpotOut):
+    """One spot with what is known about visiting it."""
+
+    hours_today: str | None = None      # "9:00〜17:00", "休み"
+    hours_week: list[str] = []          # the seven days from today
+    hours_note: str | None = None
+    price_text: str | None = None
+    image_page_url: str | None = None
+    # Where collected values came from: {"price": {"source", "url", "as_of"}, ...}
+    facts: dict[str, dict] = {}
+
+
 class SpotPin(BaseModel):
     """Minimal spot for map markers."""
 

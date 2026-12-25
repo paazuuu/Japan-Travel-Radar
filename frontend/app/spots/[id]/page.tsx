@@ -1,11 +1,36 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { api, priceRange } from "../../../lib/api";
+import { api, priceRange, type FactSource } from "../../../lib/api";
 import { categoryLabel } from "../../../lib/categories";
 import { SpotCard, Tags, Thumb } from "../../../components/SpotCard";
 import { SpotActions } from "../../../components/SpotActions";
 import { Weather } from "../../../components/Weather";
+
+const FACT_LABELS: Record<string, string> = {
+  price: "料金", price_text: "料金", hours: "営業時間", access: "アクセス", website: "公式サイト",
+};
+
+/** Credits for the collected values, with how old they are when the source says so. */
+function Sources({ facts }: { facts: Record<string, FactSource | undefined> }) {
+  const byUrl = new Map<string, { fact: FactSource; labels: string[] }>();
+  for (const [key, label] of Object.entries(FACT_LABELS)) {
+    const fact = facts[key];
+    if (!fact?.url) continue;
+    const entry = byUrl.get(fact.url) ?? { fact, labels: [] };
+    if (!entry.labels.includes(label)) entry.labels.push(label);
+    byUrl.set(fact.url, entry);
+  }
+  return [...byUrl.values()].map(({ fact, labels }) => {
+    const [year, month] = fact.as_of?.split("-") ?? [];
+    return (
+      <div key={fact.url} className="small muted">
+        {labels.join("・")}の出典: <a href={fact.url!} target="_blank" rel="noreferrer" className="link-inline">{fact.source}</a>
+        {year && ` ${year}年${Number(month)}月時点`}
+      </div>
+    );
+  });
+}
 
 export default async function SpotDetail({
   params,
@@ -36,7 +61,13 @@ export default async function SpotDetail({
       <Link className="small muted" href="/">← Home</Link>
       <div style={{ margin: "0.5rem 0" }}>
         <Thumb src={spot.image_url} alt={spot.name} />
-        {spot.image_license && <div className="small muted">画像: {spot.image_license}</div>}
+        {spot.image_url && spot.image_license && (
+          <div className="small muted">
+            写真: {spot.image_page_url
+              ? <a href={spot.image_page_url} target="_blank" rel="noreferrer" className="link-inline">{spot.image_license}</a>
+              : spot.image_license}
+          </div>
+        )}
       </div>
       <div className="section-head">
         <h1>{spot.name}</h1>
@@ -61,7 +92,17 @@ export default async function SpotDetail({
       <div className="card" style={{ marginTop: "1rem" }}>
         <div className="meta">滞在目安: {spot.recommended_stay_minutes ?? "—"} 分</div>
         <div className="meta">予算: {priceRange(spot.estimated_budget_min, spot.estimated_budget_max) ?? "—"}</div>
+        {spot.price_text && <div className="small muted">{spot.price_text}</div>}
+        <div className="meta">
+          営業時間: {spot.hours_today ? `今日 ${spot.hours_today}` : spot.hours_note ? "" : "—"}
+        </div>
+        {spot.hours_week.length > 1 && <div className="small muted">これから1週間: {spot.hours_week.join("／")}</div>}
+        {spot.hours_note && <div className="small muted">{spot.hours_note}</div>}
+        {(spot.hours_today || spot.hours_note) && (
+          <div className="small muted">定休日や臨時の変更は、公式サイトで確認してください。</div>
+        )}
         <div className="meta">アクセス: {spot.access_text ?? "—"}</div>
+        <Sources facts={spot.facts} />
         <div className="tagrow">
           {spot.official_url && <a className="badge official" href={spot.official_url} target="_blank" rel="noreferrer">公式サイト</a>}
           {spot.source_url && <a className="badge" href={spot.source_url} target="_blank" rel="noreferrer">出典</a>}

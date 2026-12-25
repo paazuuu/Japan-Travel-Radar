@@ -9,6 +9,7 @@ Legal source types (04: 5種類以上の合法的な情報源):
     - Wikidata SPARQL (CC0)
     - Configured open-data JSON URLs (per-dataset license)
     - BODIK municipal event lists (CC BY / CC0 / PDL), into the events table
+    - BODIK municipal facility lists: admission and opening times for known spots
 
 Network adapters never raise; failures land in collection_errors so the daily
 job still succeeds on the offline sources. Disable all network fetching with
@@ -19,6 +20,7 @@ from __future__ import annotations
 
 from sources.base import SourceAdapter
 from sources.bodik_events import BodikEventsSource
+from sources.bodik_facilities import BodikFacilitiesSource
 from sources.datasets import ConfiguredDatasetsSource
 from sources.events import EventsOpenDataSource
 from sources.government import GovernmentOpenDataSource
@@ -41,11 +43,13 @@ def build_sources() -> list[SourceAdapter]:
         # working local sample and is extended via config/opendata_datasets.json
         ConfiguredDatasetsSource(),
         # live real data — enrich the DB when network is available
+        # (Wikidata first: OpenStreetMap then adds what it does not know)
+        WikidataSource(),
         OverpassSource(),
         OverpassRestaurantSource(),
-        WikidataSource(),
         OpenDataUrlSource(),
         BodikEventsSource(),
+        BodikFacilitiesSource(),
         RssSource(),
         YouTubeSource(),
     ]

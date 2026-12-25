@@ -25,6 +25,7 @@ NEXT_DAY_START = 9 * 60       # and the place you slept at 09:00
 NOON = 12 * 60
 RESTAURANT_OPENS = 11 * 60
 MEAL_MIN = 60
+LONGEST_WAIT = 60             # for a place to open
 LATEST_CHECKIN = 20 * 60      # where the night is spent
 LATEST_RETURN = 22 * 60       # back home
 # Set aside per person for a price nobody knows, so that choosing places for a
@@ -70,10 +71,23 @@ class Candidate:
     trend_score: float = 0.0
     tags: list[str] = field(default_factory=list)
     source_url: str | None = None
+    # Opening times for each day of the trip, in minutes; a day (or all) None = not known.
+    hours: list[tuple[tuple[int, int], ...] | None] | None = None
 
     @property
     def point(self) -> Point:
         return self.lat, self.lng
+
+    def visit(self, day: int, arrive: int, stay: int) -> int | None:
+        """When a visit can begin on this day, waiting a little if need be; None if it cannot."""
+        times = self.hours[day - 1] if self.hours else None
+        if times is None:
+            return arrive
+        for opens, closes in times:
+            begin = max(arrive, opens)
+            if begin + stay <= closes:
+                return begin if begin - arrive <= LONGEST_WAIT else None
+        return None
 
 
 def _distances(origin: Point, candidates: list[Candidate]) -> list[list[float]]:
@@ -116,6 +130,10 @@ def order_shortest_loop(origin: Point, candidates: list[Candidate]) -> list[Cand
     if best and dist[0][best[-1]] < dist[0][best[0]]:
         best.reverse()
     return [candidates[i - 1] for i in best]
+
+
+def _day_start(day: int) -> int:
+    return START_MIN if day == 1 else NEXT_DAY_START
 
 
 def _hhmm(minutes: int) -> str:
@@ -180,41 +198,49 @@ class _Stop:
     fare: int
 
 
-def _day(trip: Trip, start: Point, first: bool, spots: list[Candidate], cheap: bool,
-         used: set[str]) -> list[_Stop]:
-    """One day's stops, with lunch at the break between spots nearest to noon."""
-    clock, cur = START_MIN if first else NEXT_DAY_START, start
-    breaks = []
-    for spot in spots:
-        clock += trip.leg(cur, spot.point)[0] + spot.stay_min
-        cur = spot.point
-        breaks.append(abs(clock - NOON))
-    after = breaks.index(min(breaks))
-
-    before = spots[after]
-    following = spots[after + 1] if after + 1 < len(spots) else before
-    options = {r.id: r for s in (before, following) for r in trip.meals.get(s.id, []) if r.id not in used}
-
-    def detour(r: Candidate) -> float:
-        return haversine_m(*before.point, *r.point) + haversine_m(*r.point, *following.point)
-
-    def cost(r: Candidate) -> int:
-        return trip.price(r) + trip.leg(before.point, r.point)[1] + trip.leg(r.point, following.point)[1]
-
-    stops: list[Candidate] = list(spots)
-    lunch = min(options.values(), key=(lambda r: (cost(r), detour(r))) if cheap else detour, default=None)
-    if lunch:
-        stops.insert(after + 1, lunch)
-
-    out, clock, cur = [], START_MIN if first else NEXT_DAY_START, start
+def _walk(trip: Trip, start: Point, day: int, stops: list[Candidate], lunch: Candidate | None) -> list[_Stop] | None:
+    """Go through the stops in this order; None if one is not open when we are there."""
+    out, clock, cur = [], _day_start(day), start
     for place in stops:
         travel, fare = trip.leg(cur, place.point)
         meal = place is lunch
-        arrive = max(clock + travel, RESTAURANT_OPENS) if meal else clock + travel
-        clock = arrive + (MEAL_MIN if meal else place.stay_min)
-        cur = place.point
+        stay = MEAL_MIN if meal else place.stay_min
+        arrive = place.visit(day, max(clock + travel, RESTAURANT_OPENS) if meal else clock + travel, stay)
+        if arrive is None:
+            return None
+        clock, cur = arrive + stay, place.point
         out.append(_Stop(place, meal, arrive, clock, travel, fare))
     return out
+
+
+def _day(trip: Trip, start: Point, day: int, spots: list[Candidate], cheap: bool,
+         used: set[str]) -> list[_Stop] | None:
+    """One day's stops, with lunch at the break between spots nearest to noon.
+
+    If nothing is open for lunch there, the next nearest break; without any, no lunch.
+    """
+    clock, cur = _day_start(day), start
+    breaks = []
+    for i, spot in enumerate(spots):
+        clock += trip.leg(cur, spot.point)[0] + spot.stay_min
+        cur = spot.point
+        breaks.append((abs(clock - NOON), i))
+
+    for _, after in sorted(breaks)[:2]:
+        before = spots[after]
+        following = spots[after + 1] if after + 1 < len(spots) else before
+        options = {r.id: r for s in (before, following) for r in trip.meals.get(s.id, []) if r.id not in used}
+
+        def detour(r: Candidate) -> float:
+            return haversine_m(*before.point, *r.point) + haversine_m(*r.point, *following.point)
+
+        def cost(r: Candidate) -> int:
+            return trip.price(r) + trip.leg(before.point, r.point)[1] + trip.leg(r.point, following.point)[1]
+
+        for lunch in sorted(options.values(), key=(lambda r: (cost(r), detour(r))) if cheap else detour):
+            if out := _walk(trip, start, day, [*spots[:after + 1], lunch, *spots[after + 1:]], lunch):
+                return out
+    return _walk(trip, start, day, spots, None)
 
 
 def _split(trip: Trip, ordered: list[Candidate], cheap: bool, memo: dict) -> list[list[Candidate]] | None:
@@ -228,15 +254,17 @@ def _split(trip: Trip, ordered: list[Candidate], cheap: bool, memo: dict) -> lis
             for j in range(i + 1, min(i + trip.spots_per_day, n) + 1):
                 if last and j != n:
                     continue
-                key = (ordered[i - 1].id if i else "", day == 1, last, *(s.id for s in ordered[i:j]))
+                key = (ordered[i - 1].id if i else "", day, last, *(s.id for s in ordered[i:j]))
                 if key not in memo:
                     start = ordered[i - 1].point if i else trip.origin
-                    stops = _day(trip, start, day == 1, ordered[i:j], cheap, set())
-                    end = stops[-1].leave
-                    if last:
-                        end += trip.leg(stops[-1].place.point, trip.origin)[0]
-                    begin = START_MIN if day == 1 else NEXT_DAY_START
-                    memo[key] = (end - begin) ** 2 if end <= (LATEST_RETURN if last else LATEST_CHECKIN) else None
+                    stops = _day(trip, start, day, ordered[i:j], cheap, set())
+                    memo[key] = None
+                    if stops:
+                        end = stops[-1].leave
+                        if last:
+                            end += trip.leg(stops[-1].place.point, trip.origin)[0]
+                        if end <= (LATEST_RETURN if last else LATEST_CHECKIN):
+                            memo[key] = (end - _day_start(day)) ** 2
                 if memo[key] is not None and (j not in nxt or cost + memo[key] < nxt[j][0]):
                     nxt[j] = (cost + memo[key], [*cuts, j])
         best = nxt
@@ -249,7 +277,10 @@ def _split(trip: Trip, ordered: list[Candidate], cheap: bool, memo: dict) -> lis
 def build_itinerary(trip: Trip, spots: list[Candidate], *, cheap_meals: bool = False,
                     memo: dict | None = None) -> PlanResult | None:
     """Times, legs and costs for visiting exactly these spots; None if they do not fit the days."""
-    days = _split(trip, order_shortest_loop(trip.origin, spots), cheap_meals, {} if memo is None else memo)
+    memo = {} if memo is None else memo
+    ordered = order_shortest_loop(trip.origin, spots)
+    # The other way round is as short, and may suit the opening hours better.
+    days = _split(trip, ordered, cheap_meals, memo) or _split(trip, ordered[::-1], cheap_meals, memo)
     if not days:
         return None
     items: list[PlanItem] = []
@@ -263,9 +294,12 @@ def build_itinerary(trip: Trip, spots: list[Candidate], *, cheap_meals: bool = F
                               place and place.id, place and place.source_url))
 
     for day, todays in enumerate(days, 1):
-        clock = START_MIN if day == 1 else NEXT_DAY_START
+        clock = _day_start(day)
         add(day, "depart", f"{cur_name} 出発", clock, clock, 0, 0)
-        for stop in _day(trip, cur, day == 1, todays, cheap_meals, used):
+        stops = _day(trip, cur, day, todays, cheap_meals, used)
+        if not stops:
+            return None
+        for stop in stops:
             place, clock, cur = stop.place, stop.leave, stop.place.point
             transport += stop.fare
             cost = None if place.entrance is None else place.entrance * trip.party_size
@@ -376,12 +410,17 @@ def choose(trip: Trip, ranked: list[Candidate]) -> Choice | None:
                 plan = _fill(trip, order, cheap, budget)
                 if plan and (best is None or quality(plan) > quality(best)):
                     best = plan
-                if best and quality(best)[:2] == (wanted, target):
-                    return best
+                if order is ranked and best and quality(best)[:2] == (wanted, target):
+                    return best  # the most suitable places all fit
+            if best and quality(best)[:2] == (wanted, target):
+                return best
         return best
 
+    # Going for the best known first can use up the day on the road, taking the
+    # nearest first ends in places nobody goes to; `handy` is in between.
+    handy = sorted(ranked, key=lambda c: (-min(c.match, 1), near(c) / 1000 - c.trend_score))
     by_distance = sorted(ranked, key=lambda c: (-min(c.match, 1), near(c)))
-    first = search([ranked, by_distance], None, (False,))
+    first = search([ranked, handy, by_distance], None, (False,))
     if first is None:
         return None
     if trip.budget is None or first.planning_cost <= trip.budget:
@@ -389,7 +428,7 @@ def choose(trip: Trip, ranked: list[Candidate]) -> Choice | None:
     least = _cheapest(trip, ranked) or first
     by_cost = sorted(ranked, key=lambda c: (-min(c.match, 1), cost(c)))
     around_least = sorted(ranked, key=lambda c: (c not in least.spots, -min(c.match, 1), cost(c)))
-    fitting = search([ranked, by_distance, by_cost, sorted(ranked, key=cost), around_least],
+    fitting = search([ranked, handy, by_distance, by_cost, sorted(ranked, key=cost), around_least],
                      trip.budget, (False, True))
     if fitting:
         return Choice(fitting, True)
