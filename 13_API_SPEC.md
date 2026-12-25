@@ -95,6 +95,22 @@ POST /content/xiaohongshu
 POST /content/video-script
 ```
 
+## アカウント
+
+```http
+POST /auth/register
+POST /auth/login
+GET /auth/me
+GET /me/favorites
+PUT /me/favorites/{spot_id}
+DELETE /me/favorites/{spot_id}
+GET /me/plans
+PUT /me/plans/{plan_id}
+DELETE /me/plans/{plan_id}
+```
+
+- 登録とログイン以外は `Authorization: Bearer <token>` が必要。パスワードは8文字以上。
+
 ## Admin
 
 ```http

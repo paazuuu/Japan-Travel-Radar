@@ -49,7 +49,29 @@ def remove_favorite(spot_id: uuid.UUID, user: dict = Depends(current_user), db: 
 @router.get("/plans")
 def list_plans(user: dict = Depends(current_user), db: Session = Depends(get_db)) -> list[dict]:
     rows = db.execute(text("""
-        SELECT id, origin, summary, total_cost, within_budget, generated_at
-        FROM travel_plans WHERE user_id = :uid ORDER BY generated_at DESC LIMIT 100
+        SELECT p.id, p.origin, p.summary, p.total_cost, p.within_budget, p.generated_at,
+               s.created_at AS saved_at
+        FROM user_saved_plans s JOIN travel_plans p ON p.id = s.plan_id
+        WHERE s.user_id = :uid ORDER BY s.created_at DESC LIMIT 100
     """), {"uid": user["id"]}).mappings().all()
     return [dict(r) for r in rows]
+
+
+@router.put("/plans/{plan_id}")
+def save_plan(plan_id: uuid.UUID, user: dict = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    if not db.execute(text("SELECT 1 FROM travel_plans WHERE id = :id"), {"id": str(plan_id)}).first():
+        raise HTTPException(status_code=404, detail="plan not found")
+    db.execute(text("""
+        INSERT INTO user_saved_plans (user_id, plan_id) VALUES (:uid, :pid)
+        ON CONFLICT (user_id, plan_id) DO NOTHING
+    """), {"uid": user["id"], "pid": str(plan_id)})
+    db.commit()
+    return {"saved": True, "plan_id": str(plan_id)}
+
+
+@router.delete("/plans/{plan_id}")
+def unsave_plan(plan_id: uuid.UUID, user: dict = Depends(current_user), db: Session = Depends(get_db)) -> dict:
+    db.execute(text("DELETE FROM user_saved_plans WHERE user_id = :uid AND plan_id = :pid"),
+               {"uid": user["id"], "pid": str(plan_id)})
+    db.commit()
+    return {"saved": False, "plan_id": str(plan_id)}

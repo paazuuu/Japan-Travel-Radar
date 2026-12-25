@@ -42,3 +42,7 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# Database dumps (contain user e-mails and password hashes)
+backups/
+*.sql.gz

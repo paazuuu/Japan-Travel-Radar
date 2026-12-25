@@ -1,4 +1,7 @@
+import { headers } from "next/headers";
+import { notFound } from "next/navigation";
 import { api } from "../../lib/api";
+import { isAdmin } from "../../lib/adminAuth";
 
 export const dynamic = "force-dynamic";
 
@@ -8,6 +11,10 @@ interface Err { source_key: string; error_type: string; message: string; created
 interface Stats { spots: number; published_spots: number; restaurants: number; sources: number; analyses: number; trend_scores: number; }
 
 export default async function AdminPage() {
+  // The middleware asks for the login; checking here too means a request that
+  // somehow skips it still sees nothing.
+  if (!isAdmin((await headers()).get("authorization"))) notFound();
+
   const [stats, sources, runs, errors] = await Promise.all([
     api.admin<Stats>("stats"),
     api.admin<Source[]>("sources"),

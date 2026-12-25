@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { isFavorite, pushRecent, toggleFavorite } from "../lib/store";
+import { CHANGED, isFavorite, pushRecent, toggleFavorite } from "../lib/store";
 
 export function SpotActions({ id, name }: { id: string; name: string }) {
   const [fav, setFav] = useState(false);
@@ -9,7 +9,10 @@ export function SpotActions({ id, name }: { id: string; name: string }) {
 
   useEffect(() => {
     pushRecent({ id, name });
-    setFav(isFavorite(id));
+    const refresh = () => setFav(isFavorite(id));
+    refresh();
+    window.addEventListener(CHANGED, refresh);
+    return () => window.removeEventListener(CHANGED, refresh);
   }, [id, name]);
 
   async function share() {

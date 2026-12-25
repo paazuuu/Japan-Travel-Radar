@@ -13,11 +13,14 @@ import os
 
 from fastapi import Header, HTTPException
 
+from app.config import is_placeholder
+
 
 def require_admin(x_admin_key: str | None = Header(default=None, alias="X-Admin-Key")) -> None:
     key = os.environ.get("ADMIN_API_KEY", "")
-    if not key:
-        # Fail closed: an unconfigured key must not leave admin open.
+    if is_placeholder(key):
+        # Fail closed: an unset key, or the example one anyone can read in the
+        # repository, must not leave admin open.
         raise HTTPException(status_code=503, detail="admin auth not configured: set ADMIN_API_KEY")
     if not x_admin_key or not hmac.compare_digest(x_admin_key, key):
         raise HTTPException(status_code=401, detail="invalid or missing X-Admin-Key")

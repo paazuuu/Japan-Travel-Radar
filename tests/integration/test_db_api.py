@@ -170,3 +170,41 @@ def test_growth_uses_the_previous_observation(client):
             ), {"i": sid, "v": value, "d": days})
         rows = [r for r in conn.execute(text(ranking._features_sql())).mappings() if r["id"] == sid]
     assert [(int(r["current_val"]), int(r["previous_val"])) for r in rows] == [(550, 500)]
+
+
+def _token(client, email):
+    body = {"email": email, "password": "pw123456"}
+    client.post("/api/v1/auth/register", json=body)
+    token = client.post("/api/v1/auth/login", json=body).json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
+
+
+def test_saved_plans_per_account(client):
+    alice, bob = _token(client, "alice@example.com"), _token(client, "bob@example.com")
+    plan = client.post("/api/v1/planner/generate", json={"origin": "大阪", "max_spots": 1}).json()["id"]
+
+    def saved(auth):
+        return [p["id"] for p in client.get("/api/v1/me/plans", headers=auth).json()]
+
+    assert client.put(f"/api/v1/me/plans/{plan}").status_code == 401
+    for auth in (alice, bob):  # a shared plan can be saved by both, repeatedly
+        for _ in range(2):
+            assert client.put(f"/api/v1/me/plans/{plan}", headers=auth).status_code == 200
+        assert saved(auth).count(plan) == 1
+    client.delete(f"/api/v1/me/plans/{plan}", headers=alice)
+    assert plan not in saved(alice) and plan in saved(bob)
+    assert client.get(f"/api/v1/planner/{plan}").status_code == 200  # the plan itself stays
+    missing = "00000000-0000-0000-0000-000000000000"
+    assert client.put(f"/api/v1/me/plans/{missing}", headers=alice).status_code == 404
+
+
+def test_human_override_changes_what_is_shown(client):
+    key = {"X-Admin-Key": os.environ["ADMIN_API_KEY"]}
+    spot = next(s for s in client.get("/api/v1/spots?limit=100").json() if s["ai_summary"])
+    url = f"/api/v1/admin/spots/{spot['id']}/review"
+    assert client.post(url, headers=key, json={"unknown": 1}).status_code == 422
+    r = client.post(url, headers=key, json={"summary": "人が直した要約", "tags": ["穴場"]})
+    assert r.json()["updated"] == ["summary", "tags"]
+    shown = client.get(f"/api/v1/spots/{spot['id']}").json()
+    assert shown["ai_summary"] == "人が直した要約" and shown["tags"] == ["穴場"]
+    assert shown["travel_types"] == spot["travel_types"]  # untouched fields stay
