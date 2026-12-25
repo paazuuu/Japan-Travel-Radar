@@ -132,10 +132,19 @@ def _run_entity_source(conn, source, source_id, run_id, pref_map, upsert_fn) -> 
             dbmod.log_error(conn, run_id, source.key, "db", str(exc))
             errors += 1
 
+    pruned = 0
+    for dataset_key, listed in getattr(source, "complete", {}).items():
+        try:
+            pruned += dbmod.prune_events(conn, dataset_key, listed)
+        except Exception as exc:
+            conn.rollback()
+            dbmod.log_error(conn, run_id, source.key, "db", f"prune {dataset_key}: {exc}")
+            errors += 1
+
     dbmod.finish_run(conn, run_id, status="success", fetched=fetched, inserted=inserted,
-                     skipped=skipped, error_count=errors, updated=updated, pruned=0)
+                     skipped=skipped, error_count=errors, updated=updated, pruned=pruned)
     return {"source": source.key, "status": "success", "fetched": fetched, "inserted": inserted,
-            "updated": updated, "skipped": skipped, "pruned": 0, "errors": errors}
+            "updated": updated, "skipped": skipped, "pruned": pruned, "errors": errors}
 
 
 def main() -> int:

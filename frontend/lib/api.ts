@@ -91,11 +91,16 @@ export interface EventItem {
   subcategory?: string | null;
   lat?: number | null;
   lng?: number | null;
+  prefecture?: string | null;
   start_at?: string | null;
   end_at?: string | null;
+  venue?: string | null;
+  time_text?: string | null;
+  price_text?: string | null;
   official_url?: string | null;
   image_url?: string | null;
   source_url?: string | null;
+  license_note?: string | null;
 }
 
 // Public data is the same for every visitor, so the Next.js server reuses each

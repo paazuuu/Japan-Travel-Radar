@@ -137,11 +137,16 @@ class EventOut(BaseModel):
     prefecture_id: uuid.UUID | None = None
     lat: float | None = None
     lng: float | None = None
+    prefecture: str | None = None
     start_at: str | None = None
     end_at: str | None = None
+    venue: str | None = None
+    time_text: str | None = None
+    price_text: str | None = None
     official_url: str | None = None
     image_url: str | None = None
     source_url: str | None = None
+    license_note: str | None = None
 
 
 class RankingItem(BaseModel):
