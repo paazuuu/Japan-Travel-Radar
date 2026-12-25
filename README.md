@@ -89,6 +89,10 @@ curl "http://localhost:8000/api/v1/search?q=京都"
 - Frontend から Backend API へ接続できる
 - DB ポートはインターネットへ公開しない（`postgres` は internal な private network のみ）
 
+## バックアップ
+
+毎日自動で `./backups` に保存し、復元できることまで確かめる。使い方と復元の手順は [`15_ENVIRONMENT.md`](15_ENVIRONMENT.md) の Backup を参照。
+
 ## テスト
 
 ```bash

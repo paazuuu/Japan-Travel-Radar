@@ -7,8 +7,9 @@ Read-only monitoring plus the human-override path required by MVP3 (05: 人間�
 from __future__ import annotations
 
 import uuid
+from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Body, Depends, HTTPException
+from fastapi import APIRouter, Body, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
@@ -69,6 +70,18 @@ def list_errors(limit: int = 100, db: Session = Depends(get_db)) -> list[dict]:
         SELECT id, run_id, source_key, error_type, message, created_at
         FROM collection_errors ORDER BY created_at DESC LIMIT :limit
     """, {"limit": limit})
+
+
+@router.get("/backups")
+def backups(limit: int = Query(default=7, ge=1, le=100), db: Session = Depends(get_db)) -> dict:
+    """Recent automatic backups. `overdue` means none has succeeded for two days."""
+    runs = _rows(db, """
+        SELECT finished_at, status, file, size_bytes, message
+        FROM backup_runs ORDER BY finished_at DESC LIMIT :limit
+    """, {"limit": limit})
+    last_ok = db.execute(text("SELECT max(finished_at) FROM backup_runs WHERE status = 'ok'")).scalar()
+    overdue = last_ok is None or datetime.now(timezone.utc) - last_ok > timedelta(days=2)
+    return {"last_success": last_ok, "overdue": overdue, "runs": runs}
 
 
 @router.get("/stats")
