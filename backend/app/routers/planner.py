@@ -168,6 +168,10 @@ def _persist(db: Session, req: PlanRequest, origin, result: engine.PlanResult, s
         "total": result.total_cost, "within": result.within_budget, "user_id": user_id,
     }).scalar_one()
 
+    if user_id:
+        db.execute(text("INSERT INTO user_saved_plans (user_id, plan_id) VALUES (:u, :p)"),
+                   {"u": user_id, "p": pid})
+
     for it in result.items:
         db.execute(text("""
             INSERT INTO travel_plan_items (plan_id, sequence, kind, spot_id, restaurant_id,

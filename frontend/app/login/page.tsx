@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { browserBase } from "../../lib/api";
-import { clearToken, getToken, setToken } from "../../lib/store";
+import { clearToken, getToken } from "../../lib/store";
+import { signIn, signOut } from "../../lib/sync";
 
 export default function LoginPage() {
   const [mode, setMode] = useState<"login" | "register">("login");
@@ -20,7 +21,7 @@ export default function LoginPage() {
         headers: { Authorization: `Bearer ${token}` }, cache: "no-store",
       });
       setMe(res.ok ? await res.json() : null);
-      if (!res.ok) clearToken();
+      if (res.status === 401) clearToken();
     } catch { setMe(null); }
   }
 
@@ -36,13 +37,23 @@ export default function LoginPage() {
       });
       if (!res.ok) {
         setError(res.status === 401 ? "メールまたはパスワードが違います" :
-                 res.status === 409 ? "このメールは登録済みです" : `失敗 (${res.status})`);
+                 res.status === 409 ? "このメールは登録済みです" :
+                 res.status === 422 ? "メールアドレスの形式と、8文字以上のパスワードを確認してください" : `失敗 (${res.status})`);
         return;
       }
-      setToken((await res.json()).access_token);
+      await signIn((await res.json()).access_token);
       await loadMe();
     } catch (e: any) { setError(String(e)); }
     finally { setBusy(false); }
+  }
+
+  async function logout() {
+    const done = await signOut();
+    if (!done) {
+      if (!window.confirm("まだ送信できていない変更があります。ログアウトすると失われます。続けますか？")) return;
+      await signOut(true);
+    }
+    setMe(null);
   }
 
   if (me) {
@@ -50,8 +61,8 @@ export default function LoginPage() {
       <main>
         <h1>アカウント</h1>
         <p>ログイン中: <b>{me.email}</b></p>
-        <p className="small muted">お気に入り・保存プランがこのアカウントに紐づきます（端末をまたいで同期）。</p>
-        <button className="fav" onClick={() => { clearToken(); setMe(null); }}>ログアウト</button>
+        <p className="small muted">お気に入りと保存プランは、このアカウントでログインした端末すべてで同じ内容になります。ログアウトすると、この端末からは消えます（アカウントには残ります）。</p>
+        <button className="fav" onClick={logout}>ログアウト</button>
       </main>
     );
   }
@@ -72,7 +83,7 @@ export default function LoginPage() {
         {error && <div className="small muted">{error}</div>}
       </div>
       <p className="small muted" style={{ marginTop: "1rem" }}>
-        ※ アカウント機能は Stage 9 の基盤です（課金なし）。
+        ログインすると、この端末のお気に入りと保存プランがアカウントに追加されます。無料です。
       </p>
     </main>
   );

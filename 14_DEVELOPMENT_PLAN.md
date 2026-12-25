@@ -6,13 +6,13 @@
 Docker環境が完成。
 
 ### Done
-- [ ] Git repository
-- [ ] Docker Compose
-- [ ] PostgreSQL/PostGIS
-- [ ] FastAPI
-- [ ] Next.js
-- [ ] Health check
-- [ ] .env管理
+- [x] Git repository
+- [x] Docker Compose
+- [x] PostgreSQL/PostGIS
+- [x] FastAPI
+- [x] Next.js
+- [x] Health check
+- [x] .env管理
 
 ## Stage 1
 
@@ -20,13 +20,13 @@ Docker環境が完成。
 旅行DB完成。
 
 ### Done
-- [ ] Spot
-- [ ] Restaurant
-- [ ] Event
-- [ ] Source
-- [ ] Region
-- [ ] PostGIS検索
-- [ ] Seed data
+- [x] Spot
+- [x] Restaurant
+- [x] Event
+- [x] Source
+- [x] Region
+- [x] PostGIS検索
+- [x] Seed data
 
 ## Stage 2
 
@@ -34,12 +34,12 @@ Docker環境が完成。
 自動収集。
 
 ### Done
-- [ ] Collector
-- [ ] Scheduler
-- [ ] Normalizer
-- [ ] Deduplicator
-- [ ] Validator
-- [ ] Logs
+- [x] Collector
+- [x] Scheduler
+- [x] Normalizer
+- [x] Deduplicator
+- [x] Validator
+- [x] Logs
 
 ## Stage 3
 
@@ -47,13 +47,13 @@ Docker環境が完成。
 AI分析。
 
 ### Done
-- [ ] Summary
-- [ ] Category
-- [ ] Tags
-- [ ] Season
-- [ ] Food attributes
-- [ ] Confidence
-- [ ] Human override
+- [x] Summary
+- [x] Category
+- [x] Tags
+- [x] Season
+- [x] Food attributes
+- [x] Confidence
+- [x] Human override
 
 ## Stage 4
 
@@ -61,11 +61,11 @@ AI分析。
 Trend Radar。
 
 ### Done
-- [ ] Trend score
-- [ ] Growth
-- [ ] Ranking
-- [ ] Category ranking
-- [ ] Daily update
+- [x] Trend score
+- [x] Growth
+- [x] Ranking
+- [x] Category ranking
+- [x] Daily update
 
 ## Stage 5
 
@@ -73,12 +73,12 @@ Trend Radar。
 Web旅行探索。
 
 ### Done
-- [ ] Dashboard
-- [ ] Map
-- [ ] Spot detail
-- [ ] Ranking
-- [ ] Search
-- [ ] Filters
+- [x] Dashboard
+- [x] Map
+- [x] Spot detail
+- [x] Ranking
+- [x] Search
+- [ ] Filters（一部のみ。下記参照）
 
 ## Stage 6
 
@@ -86,12 +86,12 @@ Web旅行探索。
 AI旅行プランナー。
 
 ### Done
-- [ ] Constraint parsing
-- [ ] Candidate search
-- [ ] Route
-- [ ] Budget
-- [ ] Validation
-- [ ] Saved plan
+- [x] Constraint parsing
+- [x] Candidate search
+- [x] Route
+- [x] Budget
+- [ ] Validation（一部のみ。下記参照）
+- [x] Saved plan
 
 ## Stage 7
 
@@ -99,11 +99,11 @@ AI旅行プランナー。
 中国語コンテンツ。
 
 ### Done
-- [ ] Simplified Chinese
-- [ ] Xiaohongshu draft
-- [ ] WeChat article
-- [ ] Video script
-- [ ] Human review
+- [x] Simplified Chinese
+- [x] Xiaohongshu draft
+- [x] WeChat article
+- [x] Video script
+- [x] Human review
 
 ## Stage 8
 
@@ -111,11 +111,11 @@ AI旅行プランナー。
 PWA。
 
 ### Done
-- [ ] Mobile UI
-- [ ] Installable
-- [ ] Favorites
-- [ ] Saved plans
-- [ ] Share
+- [x] Mobile UI
+- [x] Installable
+- [x] Favorites
+- [x] Saved plans
+- [x] Share
 
 ## Stage 9
 
@@ -137,6 +137,34 @@ PWA。
 Native App。
 
 React Native/Expo等を検討。
+
+## 残っている項目
+
+仕様（04〜09, 12, 13, 16）と実装を突き合わせた結果。2026-12-25 時点。
+
+### データ
+- [ ] イベントの継続的な収集（いまは同梱の見本のみで、日程はすべて過去）
+- [ ] 見本データの件数（スポット52/100、飲食店12/50）と写真（0件）。OSM / Wikidata の収集で補う設計だが、実ネットワークでの件数は未確認
+- [ ] 種類ごとの収集頻度（いまは全情報源が同じ間隔）
+
+### 画面
+- [ ] ランキングの絞り込み（地域・期間・予算・旅行タイプ・食・交通手段）。カテゴリもURL指定のみ
+- [ ] ランキングの種類（日帰り・家族・デート・一人旅・写真など）
+- [ ] 地図の現在地、地域の絞り込み、距離検索、飲食店の表示
+- [ ] 管理画面からの編集（公開状態・AI判定の修正）。APIはある
+- [ ] 中国語下書きの承認・却下の画面。APIはある
+
+### プランナー
+- [ ] 複数日（`days` を指定しても1日分）、日付、旅行タイプ、宿泊、歩行量
+- [ ] 営業時間・日付の検証（営業時間のデータ自体がない）
+- [ ] 予算に合わせた候補選び（いまは超過の表示のみ）
+
+### 運用・API
+- [ ] バックアップの自動実行（`scripts/backup.sh` は手動）
+- [ ] `POST /spots`、`DELETE /spots/{id}`、`GET /admin/ai-jobs`
+
+### 行わない
+- 課金
 
 ## 最初の実装対象
 

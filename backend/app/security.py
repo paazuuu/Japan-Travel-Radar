@@ -11,14 +11,31 @@ import base64
 import hashlib
 import hmac
 import json
+import logging
 import os
 import time
 
-from app.config import get_settings
+from app.config import get_settings, is_placeholder
 
 ALGORITHM = "HS256"
 TOKEN_TTL_SECONDS = 60 * 60 * 24 * 14  # 2 weeks
 _PBKDF2_ITER = 240_000
+
+# Signs tokens when SECRET_KEY is not configured. The example value is public, so
+# using it would let anyone forge a login; a random key is safe, at the cost of
+# logging everybody out on restart.
+_FALLBACK_SECRET = os.urandom(32)
+
+
+def _secret() -> bytes:
+    key = get_settings().secret_key
+    return _FALLBACK_SECRET if is_placeholder(key) else key.encode("utf-8")
+
+
+if is_placeholder(get_settings().secret_key):
+    logging.getLogger("uvicorn.error").warning(
+        "SECRET_KEY is not set: logins will not survive a restart. Set a long random value in .env"
+    )
 
 
 # ---- password hashing -------------------------------------------------------
@@ -50,7 +67,7 @@ def _b64url_decode(s: str) -> bytes:
 
 
 def _sign(msg: bytes) -> bytes:
-    return hmac.new(get_settings().secret_key.encode("utf-8"), msg, hashlib.sha256).digest()
+    return hmac.new(_secret(), msg, hashlib.sha256).digest()
 
 
 def create_token(user_id: str, email: str) -> str:

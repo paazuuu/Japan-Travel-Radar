@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import uuid
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class SpotOut(BaseModel):
@@ -66,8 +66,8 @@ class AnalysisOut(BaseModel):
 
 
 class RegisterIn(BaseModel):
-    email: str
-    password: str
+    email: str = Field(max_length=254, pattern=r"^\s*[^@\s]+@[^@\s]+\.[^@\s]+\s*$")
+    password: str = Field(min_length=8, max_length=200)
     display_name: str | None = None
 
 

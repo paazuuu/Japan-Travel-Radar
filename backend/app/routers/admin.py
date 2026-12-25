@@ -9,11 +9,13 @@ from __future__ import annotations
 import uuid
 
 from fastapi import APIRouter, Body, Depends, HTTPException
-from sqlalchemy import text
+from pydantic import BaseModel, ConfigDict
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.auth import require_admin
 from app.db import get_db
+from app.models import SpotAnalysis
 
 # Every /admin route requires a valid X-Admin-Key header.
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_admin)])
@@ -116,23 +118,38 @@ def override_spot(spot_id: uuid.UUID, payload: dict = Body(...), db: Session = D
     return {"updated": sorted(fields), "spot_id": str(spot_id)}
 
 
-@router.post("/spots/{spot_id}/review")
-def review_analysis(spot_id: uuid.UUID, override: dict | None = Body(default=None),
-                    db: Session = Depends(get_db)) -> dict:
-    """Mark a spot's analysis as human-reviewed so the worker won't overwrite it."""
-    import json
+class AnalysisOverride(BaseModel):
+    """Corrections to an AI analysis; only the fields sent are changed."""
 
-    res = db.execute(
-        text("""
-            UPDATE spot_analyses
-               SET reviewed = true, override = COALESCE(CAST(:override AS JSONB), override)
-             WHERE spot_id = :id RETURNING id
-        """),
-        {"id": str(spot_id), "override": json.dumps(override) if override is not None else None},
-    )
-    if res.first() is None:
-        db.rollback()
+    model_config = ConfigDict(extra="forbid")
+
+    summary: str | None = None
+    categories: list[str] | None = None
+    tags: list[str] | None = None
+    best_season: list[str] | None = None
+    travel_types: list[str] | None = None
+    food_tags: list[str] | None = None
+
+
+@router.post("/spots/{spot_id}/review")
+def review_analysis(spot_id: uuid.UUID, override: AnalysisOverride | None = Body(default=None),
+                    db: Session = Depends(get_db)) -> dict:
+    """Mark a spot's analysis as human-reviewed, applying any corrections.
+
+    The worker skips reviewed rows, so corrected values stay. `override` keeps a
+    record of what a human changed.
+    """
+    analysis = db.execute(
+        select(SpotAnalysis).where(SpotAnalysis.spot_id == spot_id)
+    ).scalar_one_or_none()
+    if analysis is None:
         raise HTTPException(status_code=404, detail="analysis not found")
-    _audit(db, "analysis.review", "spot_analyses", str(spot_id), {"override": override is not None})
+    changes = override.model_dump(exclude_none=True) if override else {}
+    for field, value in changes.items():
+        setattr(analysis, field, value)
+    if changes:
+        analysis.override = {**(analysis.override or {}), **changes}
+    analysis.reviewed = True
+    _audit(db, "analysis.review", "spot_analyses", str(spot_id), {"fields": sorted(changes)})
     db.commit()
-    return {"reviewed": True, "spot_id": str(spot_id)}
+    return {"reviewed": True, "spot_id": str(spot_id), "updated": sorted(changes)}

@@ -14,6 +14,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app import llm
+from app.auth import require_admin
 from app.content import generator as gen
 from app.db import get_db
 
@@ -112,7 +113,7 @@ def list_drafts(spot_id: uuid.UUID, db: Session = Depends(get_db)) -> list[dict]
     return [dict(r) for r in rows]
 
 
-@router.post("/drafts/{spot_id}/{platform}/review")
+@router.post("/drafts/{spot_id}/{platform}/review", dependencies=[Depends(require_admin)])
 def review_draft(spot_id: uuid.UUID, platform: str,
                  approve: bool = Body(default=True, embed=True), db: Session = Depends(get_db)) -> dict:
     res = db.execute(text("""

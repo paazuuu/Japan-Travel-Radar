@@ -2,14 +2,14 @@ import Link from "next/link";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
-import { BottomNav, PwaRegister } from "../components/Pwa";
+import { AccountSync, BottomNav, PwaRegister } from "../components/Pwa";
 
 export const metadata: Metadata = {
   title: "Japan Travel AI Radar",
   description: "今行く価値のある場所を発見する旅行インテリジェンス基盤",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Travel Radar" },
-  icons: { icon: "/icon.svg", apple: "/icon.svg" },
+  icons: { icon: "/icon.svg", apple: "/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
@@ -28,7 +28,6 @@ const links = [
   ["/planner", "🧳 Planner"],
   ["/saved", "⭐ Saved"],
   ["/login", "👤 Account"],
-  ["/admin", "⚙ Admin"],
 ];
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -41,11 +40,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             {links.map(([href, label]) => (
               <Link key={href} href={href} className="link">{label}</Link>
             ))}
+            {/* A plain link: prefetching it would open the admin login dialog on every page. */}
+            <a href="/admin" className="link">⚙ Admin</a>
           </div>
         </header>
         <div className="container">{children}</div>
         <BottomNav />
         <PwaRegister />
+        <AccountSync />
       </body>
     </html>
   );

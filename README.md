@@ -20,21 +20,17 @@
 - [x] **MVP7 — 中国語コンテンツ (小红书 / 微信 / 60秒動画台本、下書き・人間レビュー)**
 - [x] **MVP8 — PWA (manifest / service worker / お気に入り・保存・共有)**
 
-**MVP0→MVP8 まで実装完了。** 残る Stage 9(アカウント・課金など一般公開) と Stage 10(Native App) は将来対応。
+MVP0〜MVP8 の主要機能と、Stage 9 のうちアカウント（ログイン、お気に入り・保存プランの端末間同期）を実装済み。課金は行わない。Stage 10（Native App）は方針のみ。
+
+**まだ実装していない仕様は [`14_DEVELOPMENT_PLAN.md`](14_DEVELOPMENT_PLAN.md) の「残っている項目」を参照。**
 
 ### 追加整備
 - [x] **CI（GitHub Actions）** — PR/push で pytest（backend/collector/worker）+ frontend build + compose 検証
-- [x] **Admin 認証** — `/api/v1/admin/*` は `X-Admin-Key`（`ADMIN_API_KEY`）必須。未設定は fail-closed(503)
+- [x] **Admin 認証** — `/api/v1/admin/*` は `X-Admin-Key`（`ADMIN_API_KEY`）必須。`/admin` 画面はブラウザのログイン欄に任意のユーザー名とこの鍵を入力。未設定や見本の値（`CHANGE_ME…`）のままだと 503 で使えない
 - [x] **実LLM連携** — `AI_API_KEY` 設定時に Anthropic で分析/中国語翻訳/プラン要約を強化、未設定・失敗時はルールベースへ自動フォールバック（既定モデル `AI_MODEL=claude-opus-5`）
 
 > MVP成功条件（`00_README.md`）:「大阪発・日帰り・5,000円・車なし・魚・絶景」の
 > 根拠付きプラン生成を実装済み（`./scripts/plan.sh` または `/planner` 画面）。
-- [ ] MVP3 — AI分析
-- [ ] MVP4 — Ranking
-- [ ] MVP5 — Map/Web
-- [ ] MVP6 — Planner
-- [ ] MVP7 — 中国語コンテンツ
-- [ ] MVP8 — PWA
 
 ## 構成 (MVP0)
 
@@ -55,8 +51,10 @@ japan-travel-radar/
 ## セットアップ
 
 ```bash
-# 1. 環境変数を用意（パスワード等を実値に）
+# 1. 環境変数を用意
 cp .env.example .env
+#    POSTGRES_PASSWORD（DATABASE_URL 内も同じ値に）/ SECRET_KEY / ADMIN_API_KEY /
+#    INTERNAL_API_KEY を書き換える。値は `openssl rand -hex 32` で作れる
 
 # 2. 起動
 docker compose up -d --build
@@ -81,7 +79,7 @@ curl "http://localhost:8000/api/v1/search?q=京都"
 | GET | `/spots/nearby` | 近傍検索（lat/lng/radius[m]、距離順） |
 | GET | `/restaurants` | 一覧（category / fish フィルタ） |
 | GET | `/restaurants/nearby` | 近傍検索（fish / local_specialty / max_price） |
-| GET | `/search?q=` | スポット名・説明の部分一致検索 |
+| GET | `/search?q=` | 名前・説明・AIタグの検索（誤字に強く、関連度順） |
 
 ### 完了条件 (02_MVP0_INFRASTRUCTURE.md)
 

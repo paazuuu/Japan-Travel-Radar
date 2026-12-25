@@ -91,6 +91,7 @@ export default async function Home() {
             </Link>
           ))}
         </div>
+        {!events?.length && <p className="muted small">現在登録されている近日のイベントはありません。</p>}
       </Section>
     </main>
   );

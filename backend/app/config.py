@@ -23,6 +23,11 @@ class Settings(BaseSettings):
     backend_url: str = "http://localhost:8000"
 
 
+def is_placeholder(value: str) -> bool:
+    """True for a secret that is unset or still the published .env.example value."""
+    return not value or value.startswith("CHANGE_ME")
+
+
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
