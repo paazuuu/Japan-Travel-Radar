@@ -54,6 +54,7 @@ def _save_draft(db: Session, spot_id: uuid.UUID, platform: str, body: dict) -> d
             title = EXCLUDED.title, body = EXCLUDED.body, model = EXCLUDED.model,
             source_url = EXCLUDED.source_url, status = 'draft', reviewed = false,
             generated_at = now()
+        WHERE content_drafts.status <> 'approved'
     """), {
         "spot": str(spot_id), "platform": platform, "title": title,
         "body": json.dumps(body, ensure_ascii=False), "model": gen.MODEL_ID, "src": src,
@@ -65,6 +66,15 @@ def _save_draft(db: Session, spot_id: uuid.UUID, platform: str, body: dict) -> d
 
 def _generate(db: Session, spot_id: uuid.UUID, platform: str) -> dict:
     facts = _facts(db, spot_id)
+    # Anyone may ask for a draft, so an approved one is returned as it is. To have
+    # it written again, reject it first.
+    approved = db.execute(text("""
+        SELECT body FROM content_drafts
+        WHERE spot_id = :id AND platform = :platform AND status = 'approved'
+    """), {"id": str(spot_id), "platform": platform}).scalar_one_or_none()
+    if approved is not None:
+        return {"spot_id": str(spot_id), "platform": platform, "status": "approved",
+                "reviewed": True, "body": approved}
     # When an LLM is configured, translate the Japanese summary to natural
     # Simplified Chinese (facts only); otherwise the template term-map is used.
     if llm.available() and facts.summary:

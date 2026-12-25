@@ -48,3 +48,19 @@ def test_generate_dispatch_and_unknown():
         assert False
     except ValueError:
         pass
+
+
+def test_unknown_facts_are_not_invented():
+    f = gen.SpotFacts(name="X")
+    body = gen.xiaohongshu(f)
+    assert body["预算"] == body["推荐时间"] == "请查询官方信息"
+    assert gen._budget_zh(gen.SpotFacts(name="X", budget_min=0, budget_max=0)) == "免费"
+    assert gen._budget_zh(gen.SpotFacts(name="X", budget_min=600)) == "约 ¥600（日元）"
+
+
+def test_untranslated_japanese_stays_out_of_the_text():
+    f = gen.SpotFacts(name="X", summary="大阪湾を望む。", access="奈良駅よりバス", tags=["海", "おすすめ"])
+    for platform in gen.PLATFORMS:
+        assert "望む" not in str(gen.generate(platform, f))
+    assert gen.xiaohongshu(f)["交通"] == "奈良駅よりバス（日语原文）"
+    assert gen._tags_zh(f) == ["海"]

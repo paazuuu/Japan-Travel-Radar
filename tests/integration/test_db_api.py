@@ -61,6 +61,47 @@ def test_planner_generates_grounded_plan(client):
     assert plan["total_cost"] is not None
 
 
+@pytest.mark.parametrize("body", [
+    {"origin": "東京"}, {"origin": "東京都"}, {"days": 3}, {"party_size": 0}, {"party_size": 10**12},
+    {"budget": -1}, {"max_spots": 0}, {"transport": "plane"}, {"start_date": "あした"},
+])
+def test_planner_refuses_what_it_cannot_plan(client, body):
+    assert client.post("/api/v1/planner/generate", json=body).status_code == 422
+
+
+def test_plan_says_when_a_price_is_unknown(client):
+    # The seed has the Tempozan wheel (a paid ride) without its price.
+    plan = client.post("/api/v1/planner/generate", json={
+        "origin": "大阪駅", "purpose": "絶景", "budget": 1_000_000, "start_date": "2027-04-01"}).json()
+    assert any(i["estimated_cost"] is None for i in plan["items"])
+    assert plan["within_budget"] is None and "料金不明" in plan["summary"]
+    assert client.get(f"/api/v1/planner/{plan['id']}").json() == plan
+
+
+def test_day_trip_is_home_by_22(client):
+    for origin in ("和歌山", "大津", "姫路"):
+        for transport in ("train", "car"):
+            items = client.post("/api/v1/planner/generate", json={
+                "origin": origin, "transport": transport, "max_spots": 4}).json()["items"]
+            assert "08:00" < items[-1]["end_time"] <= "22:00"
+
+
+def test_approved_draft_is_not_overwritten(client, admin):
+    spot = client.get("/api/v1/spots?limit=1&offset=3").json()[0]["id"]
+    review = f"/api/v1/content/drafts/{spot}/wechat/review"
+
+    def status():
+        client.post("/api/v1/content/chinese", json={"spot_id": spot})
+        drafts = client.get(f"/api/v1/content/drafts/{spot}").json()
+        return next(d["status"] for d in drafts if d["platform"] == "wechat")
+
+    client.post("/api/v1/content/chinese", json={"spot_id": spot})
+    assert admin("POST", review, json={"approve": True}).status_code == 200
+    assert status() == "approved"
+    admin("POST", review, json={"approve": False})
+    assert status() == "draft"
+
+
 def test_content_chinese_draft(client):
     spot_id = client.get("/api/v1/spots?limit=1").json()[0]["id"]
     resp = client.post("/api/v1/content/chinese", json={"spot_id": spot_id})
