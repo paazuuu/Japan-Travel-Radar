@@ -100,7 +100,7 @@ GET /restaurants/nearby
 ## Planner
 
 ```http
-POST /planner/generate
+POST /planner/generate        # days 1〜5、max_spots は1日あたり1〜4、budget は全員の合計
 GET /planner/{id}
 ```
 

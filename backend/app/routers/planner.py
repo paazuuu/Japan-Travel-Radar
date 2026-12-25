@@ -33,8 +33,16 @@ ORIGINS = {
 }
 TRANSPORT_JA = {"train": "電車", "car": "車", "walk": "徒歩"}
 
-# transport -> day-trip search radius (meters)
-RADIUS = {"train": 60000, "car": 90000, "walk": 6000}
+# transport -> search radius (meters) for a day trip, and with a night away
+RADIUS = {"train": (60000, 120000), "car": (90000, 150000), "walk": (6000, 6000)}
+# Restaurants have these flags; other words are looked for in their descriptions.
+FOOD_FLAGS = {
+    "fish": ("魚", "海鮮", "刺身", "寿司", "fish", "seafood"),
+    "meat": ("肉", "牛", "ステーキ", "meat"),
+    "vegan": ("ヴィーガン", "ビーガン", "vegan"),
+    "vegetarian": ("ベジタリアン", "vegetarian"),
+}
+MEALS_PER_SPOT = 8
 
 
 def _resolve_origin(req: PlanRequest) -> tuple[float, float]:
@@ -48,120 +56,160 @@ def _resolve_origin(req: PlanRequest) -> tuple[float, float]:
     raise HTTPException(status_code=422, detail=f"出発地「{name}」は使えません。次から選んでください: {'、'.join(ORIGINS)}")
 
 
-def _candidate_spots(db: Session, lat: float, lng: float, radius: int) -> list[dict]:
+def _candidate_spots(db: Session, origin: tuple[float, float], radius: int,
+                     wanted_tags: list[str]) -> list[engine.Candidate]:
+    """Spots in reach, most suitable first: wanted tags, then trend, then distance."""
     rows = db.execute(text("""
-        WITH latest AS (SELECT max(score_date) d FROM trend_scores)
-        SELECT s.id, s.name,
-               ST_Y(s.location::geometry) AS lat, ST_X(s.location::geometry) AS lng,
-               COALESCE(s.recommended_stay_minutes, 90) AS stay,
-               COALESCE(s.estimated_budget_min, s.estimated_budget_max) AS entrance,
-               COALESCE(t.trend_score, 0) AS trend_score,
-               COALESCE(a.tags, '[]'::jsonb) AS tags,
-               COALESCE(s.official_url, s.source_url) AS source_url,
-               ST_Distance(s.location, ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography) AS dist
-        FROM spots s
-        LEFT JOIN spot_analyses a ON a.spot_id = s.id
-        LEFT JOIN trend_scores t ON t.spot_id = s.id AND t.score_date = (SELECT d FROM latest)
-        WHERE s.status = 'published' AND s.location IS NOT NULL
-          AND ST_DWithin(s.location, ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography, :radius)
-        ORDER BY dist ASC
-        LIMIT 60
-    """), {"lat": lat, "lng": lng, "radius": radius}).mappings().all()
-    return [dict(r) for r in rows]
+        WITH latest AS (SELECT max(score_date) d FROM trend_scores),
+             near AS (
+                SELECT s.id, s.name, s.location,
+                       COALESCE(s.recommended_stay_minutes, 90) AS stay,
+                       COALESCE(s.estimated_budget_min, s.estimated_budget_max) AS price,
+                       -- Looked up per spot: joins here get a disastrous plan once there are
+                       -- many spots, because the number within a radius is underestimated.
+                       COALESCE((SELECT t.trend_score FROM trend_scores t
+                                 WHERE t.spot_id = s.id AND t.score_date = (SELECT d FROM latest)), 0) AS trend,
+                       (SELECT count(*) FROM spot_analyses a, jsonb_array_elements_text(a.tags) tag
+                        WHERE a.spot_id = s.id AND tag = ANY(CAST(:tags AS text[]))) AS match,
+                       COALESCE(s.official_url, s.source_url) AS source_url,
+                       ST_Distance(s.location, ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography) AS dist
+                FROM spots s
+                WHERE s.status = 'published' AND s.location IS NOT NULL
+                  AND ST_DWithin(s.location, ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography, :radius)
+             ),
+             ranked AS (
+                SELECT *, row_number() OVER (ORDER BY match DESC, trend DESC, dist, id) AS suits,
+                       -- what is cheap and close, for when the budget is tight
+                       row_number() OVER (ORDER BY price IS NULL, price + dist / 20, dist, id) AS cheap
+                FROM near
+             )
+        SELECT id, name, stay, price, trend, match, source_url,
+               ST_Y(location::geometry) AS lat, ST_X(location::geometry) AS lng
+        FROM ranked WHERE suits <= 40 OR cheap <= 20
+        ORDER BY suits
+    """), {"lat": origin[0], "lng": origin[1], "radius": radius, "tags": wanted_tags}).mappings().all()
+    return [
+        engine.Candidate(id=str(r["id"]), name=r["name"], lat=r["lat"], lng=r["lng"], stay_min=r["stay"],
+                         entrance=r["price"], match=r["match"], trend_score=float(r["trend"]),
+                         source_url=r["source_url"])
+        for r in rows
+    ]
 
 
-def _pick_restaurant(db: Session, lat: float, lng: float, radius: int, food: str | None) -> dict | None:
-    fish_filter = "AND fish = true" if food and ("魚" in food or "fish" in food.lower()) else ""
-    row = db.execute(text(f"""
-        SELECT id, name, ST_Y(location::geometry) AS lat, ST_X(location::geometry) AS lng,
-               COALESCE(price_min, price_max) AS price, COALESCE(source_url, official_url) AS source_url
-        FROM restaurants
-        WHERE location IS NOT NULL
-          AND ST_DWithin(location, ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography, :radius)
-          {fish_filter}
-        ORDER BY ST_Distance(location, ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography) ASC
-        LIMIT 1
-    """), {"lat": lat, "lng": lng, "radius": radius}).mappings().first()
-    return dict(row) if row else None
+def _meals(db: Session, spots: list[engine.Candidate], origin: tuple[float, float], radius: int,
+           food: str | None) -> dict[str, list[engine.Candidate]]:
+    """The nearest restaurants to each spot, of the kind asked for."""
+    word = (food or "").strip().lower()
+    here = "ST_SetSRID(ST_MakePoint(p.lng, p.lat), 4326)::geography"
+    if not word:
+        # Any restaurant will do: the location index finds the nearest directly.
+        kind, source, nearest = "SELECT 1", "restaurants", f"r.location <-> {here}"
+    else:
+        # The index would have to pass by everything of another kind, so pick those out first.
+        flags = [flag for flag, words in FOOD_FLAGS.items() if any(w in word for w in words)]
+        matches = " AND ".join(flags) or (
+            "position(:word IN lower(concat_ws(' ', name, category, subcategory, description))) > 0")
+        kind = f"""
+            SELECT *, ST_Y(location::geometry) AS y, ST_X(location::geometry) AS x FROM restaurants
+            WHERE ST_DWithin(location, ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography, :radius) AND {matches}"""
+        source, nearest = "kind", "(r.y - p.lat) ^ 2 + ((r.x - p.lng) * cosd(p.lat)) ^ 2"
+    params = {"ids": [s.id for s in spots], "lats": [s.lat for s in spots], "lngs": [s.lng for s in spots],
+              "lat": origin[0], "lng": origin[1], "radius": radius, "n": MEALS_PER_SPOT, "word": word}
+    query = f"""
+        WITH kind AS MATERIALIZED ({kind})
+        SELECT p.spot_id, r.id, r.name, r.price, r.source_url, r.lat, r.lng
+        FROM unnest(CAST(:ids AS uuid[]), CAST(:lats AS float8[]), CAST(:lngs AS float8[])) AS p(spot_id, lat, lng)
+        CROSS JOIN LATERAL (
+            SELECT r.id, r.name, COALESCE(r.price_min, r.price_max) AS price,
+                   COALESCE(r.source_url, r.official_url) AS source_url,
+                   ST_Y(r.location::geometry) AS lat, ST_X(r.location::geometry) AS lng
+            FROM {source} r
+            WHERE r.location IS NOT NULL
+            ORDER BY {nearest}
+            LIMIT :n
+        ) r
+    """
+    rows = db.execute(text(query), {k: v for k, v in params.items() if f":{k}" in query}).mappings().all()
+    places: dict[str, engine.Candidate] = {}
+    meals: dict[str, list[engine.Candidate]] = {}
+    for r in rows:
+        place = places.setdefault(str(r["id"]), engine.Candidate(
+            id=str(r["id"]), name=r["name"], lat=r["lat"], lng=r["lng"], entrance=r["price"],
+            source_url=r["source_url"]))
+        meals.setdefault(str(r["spot_id"]), []).append(place)
+    return meals
 
 
-def _build(db: Session, req: PlanRequest, origin: tuple[float, float], radius: int,
-           candidates: list[engine.Candidate]) -> tuple[engine.PlanResult, list[engine.Candidate]]:
-    ordered = engine.order_shortest_loop(origin, candidates)
-    # Eat near where the route is around noon.
-    before = ordered[engine.lunch_position(origin, ordered, req.transport) - 1]
-    row = _pick_restaurant(db, before.lat, before.lng, radius, req.food)
-    restaurant = row and engine.Candidate(
-        id=str(row["id"]), name=row["name"], lat=float(row["lat"]), lng=float(row["lng"]),
-        entrance=row["price"], source_url=row.get("source_url"),
-    )
-    return engine.build_itinerary(
-        origin=origin, origin_name=req.origin, ordered_spots=ordered, restaurant=restaurant,
-        transport=req.transport, party_size=req.party_size, budget=req.budget,
-    ), ordered
+def _length(days: int) -> str:
+    return "日帰り" if days == 1 else f"{days - 1}泊{days}日"
+
+
+def _summary(req: PlanRequest, plan: engine.PlanResult, notes: list[str]) -> str:
+    text_ = (f"{req.origin}発 {_length(req.days)}・{TRANSPORT_JA[req.transport]}・{req.purpose or '観光'}。"
+             f"{len(plan.spots)}スポット、合計 約¥{plan.total_cost:,}")
+    if plan.unknown_costs:
+        text_ += f"＋料金不明{plan.unknown_costs}件"
+    if req.budget is not None:
+        verdict = {True: "予算内", False: "予算超過", None: "料金不明の分があるため、予算内か判断できません"}
+        text_ += f"（予算¥{req.budget:,}: {verdict[plan.within_budget]}）"
+    return "。".join([text_, *notes]) + "。"
 
 
 @router.post("/generate", response_model=PlanOut)
 def generate(req: PlanRequest, db: Session = Depends(get_db),
              user: dict | None = Depends(optional_user)) -> PlanOut:
     origin = _resolve_origin(req)
-    radius = RADIUS.get(req.transport, 60000)
-
-    # Constraint parse: purpose -> preferred tags.
-    wanted_tags = engine.purpose_to_tags(req.purpose)
-
-    raw = _candidate_spots(db, origin[0], origin[1], radius)
-    if not raw:
+    radius = RADIUS[req.transport][req.days > 1]
+    spots = _candidate_spots(db, origin, radius, engine.purpose_to_tags(req.purpose))
+    if not spots:
         raise HTTPException(status_code=404, detail="出発地の近くにスポットが見つかりませんでした")
 
-    # Candidate ranking: tag match first, then trend score.
-    def score(c: dict) -> tuple:
-        tags = c.get("tags") or []
-        match = len(set(tags) & set(wanted_tags))
-        return (match, float(c["trend_score"]))
+    notes: list[str] = []
+    food = (req.food or "").strip() or None
+    trip = engine.Trip(origin=origin, origin_name=req.origin, transport=req.transport, party_size=req.party_size,
+                       budget=req.budget, days=req.days, spots_per_day=req.max_spots,
+                       meals=_meals(db, spots, origin, radius, food))
+    if food and not trip.meals:
+        notes.append(f"「{food}」のお店が見つからなかったため、ほかのお店にしました")
+        food, trip.meals = None, _meals(db, spots, origin, radius, None)
 
-    ranked = sorted(raw, key=score, reverse=True)
-    top = ranked[: req.max_spots]
+    def fits(c: engine.Choice | None) -> bool:
+        return c is not None and (req.budget is None or c.plan.planning_cost <= req.budget)
 
-    candidates = [
-        engine.Candidate(
-            id=str(c["id"]), name=c["name"], lat=float(c["lat"]), lng=float(c["lng"]),
-            stay_min=int(c["stay"]), entrance=c["entrance"],
-            trend_score=float(c["trend_score"]), tags=list(c.get("tags") or []),
-            source_url=c.get("source_url"),
-        )
-        for c in top
-    ]
-    # Leave out the least suitable spots until everyone is home at a reasonable hour.
-    while True:
-        result, ordered = _build(db, req, origin, radius, candidates)
-        if result.end_min <= engine.LATEST_RETURN or len(candidates) == 1:
-            break
-        candidates.pop()
+    choice = engine.choose(trip, spots)
+    if food and not fits(choice):
+        trip.meals = _meals(db, spots, origin, radius, None)
+        other = engine.choose(trip, spots)
+        if fits(other):
+            choice = other
+            notes.append(f"「{food}」のお店では予算に収まらなかったため、ほかのお店にしました")
+    if choice is None:
+        raise HTTPException(status_code=422, detail=f"この条件で{_length(req.days)}のプランは作れませんでした。"
+                                                    "日数を減らすか、移動手段や出発地を変えてください")
+    plan = choice.plan
+    if choice.adjusted:
+        notes.append("予算に合わせて場所を選び直しました" if fits(choice) else
+                     "予算に収まる組み合わせが見つからなかったため、費用をおさえたプランです")
+    if req.purpose and not any(s.match for s in plan.spots):
+        notes.append(f"「{req.purpose}」に合う場所は入っていません")
+    if len(plan.spots) < req.days * req.max_spots and (fits(choice) or req.budget is None):
+        notes.append(f"{'予算や時間' if choice.adjusted else '時間'}の都合で、希望より少ないスポット数です")
 
-    summary = f"{req.origin}発 日帰り・{TRANSPORT_JA[req.transport]}・{req.purpose or '観光'}。{len(ordered)}スポット"
-    if len(ordered) < len(top):
-        summary += f"（1日で回れるように{len(top)}から減らしました）"
-    summary += f"、合計 約¥{result.total_cost:,}"
-    if result.unknown_costs:
-        summary += f"＋料金不明{result.unknown_costs}件"
-    if req.budget is not None:
-        verdict = {True: "予算内", False: "予算超過", None: "料金不明の分があるため、予算内か判断できません"}
-        summary += f"（予算¥{req.budget:,}: {verdict[result.within_budget]}）"
-    summary += "。"
+    summary = _summary(req, plan, notes)
     # Optional LLM narrative from the structured plan (facts only; no invention).
     if llm.available():
         nicer = llm.plan_summary({
-            "origin": req.origin, "transport": req.transport, "budget": req.budget,
+            "origin": req.origin, "days": req.days, "transport": req.transport, "budget": req.budget,
             "purpose": req.purpose, "food": req.food,
-            "spots": [c.name for c in ordered],
-            "total_cost": result.total_cost, "stops_with_unknown_price": result.unknown_costs,
-            "within_budget": result.within_budget,
+            "spots": [c.name for c in plan.spots],
+            "total_cost": plan.total_cost, "total_excludes": "宿泊費・夕食",
+            "stops_with_unknown_price": plan.unknown_costs,
+            "within_budget": plan.within_budget, "notes": notes,
         })
         if nicer:
             summary = nicer
 
-    plan_id = _persist(db, req, origin, result, summary, user_id=user["id"] if user else None)
+    plan_id = _persist(db, req, origin, plan, summary, user_id=user["id"] if user else None)
     return _to_out(db, plan_id)
 
 
@@ -188,11 +236,11 @@ def _persist(db: Session, req: PlanRequest, origin, result: engine.PlanResult, s
 
     for it in result.items:
         db.execute(text("""
-            INSERT INTO travel_plan_items (plan_id, sequence, kind, spot_id, restaurant_id,
+            INSERT INTO travel_plan_items (plan_id, sequence, day, kind, spot_id, restaurant_id,
                                            label, start_time, end_time, estimated_cost, travel_time, source_url)
-            VALUES (:plan, :seq, :kind, :spot, :rest, :label, :st, :et, :cost, :tt, :src)
+            VALUES (:plan, :seq, :day, :kind, :spot, :rest, :label, :st, :et, :cost, :tt, :src)
         """), {
-            "plan": pid, "seq": it.sequence, "kind": it.kind,
+            "plan": pid, "seq": it.sequence, "day": it.day, "kind": it.kind,
             "spot": it.ref_id if it.kind in ("spot",) else None,
             "rest": it.ref_id if it.kind in ("meal", "cafe") else None,
             "label": it.label, "st": it.start_time, "et": it.end_time,
@@ -207,12 +255,12 @@ def _to_out(db: Session, plan_id: str) -> PlanOut:
     if plan is None:
         raise HTTPException(status_code=404, detail="plan not found")
     items = db.execute(text(
-        "SELECT sequence, kind, label, start_time, end_time, estimated_cost, travel_time, "
+        "SELECT sequence, day, kind, label, start_time, end_time, estimated_cost, travel_time, "
         "spot_id, restaurant_id, source_url FROM travel_plan_items WHERE plan_id = :id ORDER BY sequence"
     ), {"id": plan_id}).mappings().all()
     p = dict(plan)
     return PlanOut(
-        id=p["id"], origin=p["origin"], days=p["days"], budget=p["budget"],
+        id=p["id"], origin=p["origin"], start_date=p["start_date"], days=p["days"], budget=p["budget"],
         party_size=p["party_size"], transport=p["transport"], summary=p["summary"],
         total_cost=p["total_cost"], within_budget=p["within_budget"],
         items=[dict(i) for i in items],

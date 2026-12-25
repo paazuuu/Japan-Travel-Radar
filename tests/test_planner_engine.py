@@ -18,92 +18,120 @@ def test_travel_time_and_cost_scale_with_transport():
     assert engine.leg_cost(d, "train", 2) == 2 * engine.leg_cost(d, "train", 1)
 
 
-def test_order_by_nearest():
-    origin = (34.70, 135.50)
-    cands = [
-        engine.Candidate("a", "far", 35.5, 136.5),
-        engine.Candidate("b", "near", 34.71, 135.51),
-        engine.Candidate("c", "mid", 34.9, 135.7),
-    ]
-    ordered = engine.order_by_nearest(origin, cands)
-    assert [c.name for c in ordered] == ["near", "mid", "far"]
-
-
 def test_purpose_to_tags():
     assert "絶景" in engine.purpose_to_tags("絶景が見たい")
     assert engine.purpose_to_tags(None) == []
 
 
-def test_build_itinerary_budget_and_schedule():
-    origin = (34.7025, 135.4959)
-    spots = [
-        engine.Candidate("s1", "城", 34.687, 135.526, stay_min=90, entrance=600, source_url="http://a"),
-        engine.Candidate("s2", "寺", 34.995, 135.785, stay_min=60, entrance=400, source_url="http://b"),
-    ]
-    restaurant = engine.Candidate("r1", "海鮮", 34.67, 135.50, entrance=2000, source_url="http://r")
-    res = engine.build_itinerary(
-        origin=origin, origin_name="大阪", ordered_spots=spots, restaurant=restaurant,
-        transport="train", party_size=2, budget=20000,
-    )
-    kinds = [i.kind for i in res.items]
-    assert kinds[0] == "depart" and kinds[-1] == "return"
-    assert "spot" in kinds and "meal" in kinds
-    # cost accounting adds up
+HOME = (34.70, 135.50)
+
+
+def _trip(**kw):
+    return engine.Trip(**{"origin": HOME, "origin_name": "大阪", "transport": "train", "party_size": 2, **kw})
+
+
+def _spot(id, km=0.0, **kw):
+    """A place `km` kilometres north of home."""
+    return engine.Candidate(id, id, HOME[0] + km / 111.2, HOME[1], **kw)
+
+
+def test_costs_add_up_and_the_day_is_in_order():
+    spots = [_spot("城", 2, entrance=600), _spot("寺", 30, entrance=400, stay_min=60)]
+    food = _spot("海鮮", 3, entrance=2000)
+    res = engine.build_itinerary(_trip(budget=20000, meals={"城": [food], "寺": [food]}), spots)
+    assert [i.kind for i in res.items] == ["depart", "spot", "spot", "meal", "return"]
+    assert (res.entrance_cost, res.food_cost) == (2000, 4000)
     assert res.total_cost == res.transport_cost + res.food_cost + res.entrance_cost
-    assert res.entrance_cost == (600 + 400) * 2
-    assert res.food_cost == 2000 * 2
     assert res.within_budget is True
-    # times are ordered strings HH:MM
-    assert res.items[0].start_time == "08:00"
-
-
-def test_over_budget_flagged():
-    origin = (34.70, 135.50)
-    spots = [engine.Candidate("s1", "x", 35.5, 136.6, entrance=9000)]
-    res = engine.build_itinerary(
-        origin=origin, origin_name="大阪", ordered_spots=spots, restaurant=None,
-        transport="train", party_size=2, budget=1000,
-    )
-    assert res.within_budget is False
-
-
-def test_shortest_loop_beats_nearest_neighbour():
-    # On a line around the origin, greedy zig-zags across it; the loop does not.
-    origin = (35.0, 135.0)
-    cands = [engine.Candidate(n, n, 35.0, 135.0 + d)
-             for n, d in (("e1", 0.10), ("w1", -0.11), ("e2", 0.25), ("w2", -0.60))]
-
-    def length(order):
-        pts = [origin, *((c.lat, c.lng) for c in order), origin]
-        return sum(engine.haversine_m(*a, *b) for a, b in zip(pts, pts[1:]))
-
-    best = engine.order_shortest_loop(origin, cands)
-    assert sorted(c.id for c in best) == ["e1", "e2", "w1", "w2"]
-    assert length(best) < length(engine.order_by_nearest(origin, cands))
-    assert engine.order_shortest_loop(origin, []) == []
-
-
-def _trip(spots, restaurant=None, **kw):
-    return engine.build_itinerary(origin=(34.70, 135.50), origin_name="大阪", ordered_spots=spots,
-                                  restaurant=restaurant, transport="train", party_size=2,
-                                  **{"budget": 100_000, **kw})
+    times = [t for i in res.items for t in (i.start_time, i.end_time)]
+    assert times[0] == "08:00" and times == sorted(times)
 
 
 def test_unknown_price_is_not_free():
-    known = engine.Candidate("a", "a", 34.71, 135.51, entrance=500)
-    unknown = engine.Candidate("b", "b", 34.72, 135.52, entrance=None)
-    assert _trip([known]).within_budget is True
-    res = _trip([known, unknown])
+    known, unknown = _spot("a", 1, entrance=500), _spot("b", 2, entrance=None)
+    assert engine.build_itinerary(_trip(budget=100_000), [known]).within_budget is True
+    res = engine.build_itinerary(_trip(budget=100_000), [known, unknown])
     assert res.items[2].estimated_cost is None
     assert (res.entrance_cost, res.unknown_costs, res.within_budget) == (1000, 1, None)
-    assert _trip([known, unknown], budget=1).within_budget is False  # already over without it
-    assert _trip([known], budget=None).within_budget is None
+    assert res.planning_cost == res.total_cost + 2 * engine.UNKNOWN_PRICE_RESERVE
+    assert engine.build_itinerary(_trip(budget=1), [known, unknown]).within_budget is False
+    assert engine.build_itinerary(_trip(), [known]).within_budget is None
 
 
 def test_lunch_is_at_the_break_nearest_noon():
-    near = [engine.Candidate(str(i), str(i), 34.70, 135.50, stay_min=m) for i, m in enumerate((170, 240, 60))]
-    food = engine.Candidate("r", "店", 34.70, 135.50, entrance=1000)
-    res = _trip(near, food)
-    assert [i.kind for i in res.items] == ["depart", "spot", "meal", "spot", "spot", "return"]
-    assert res.items[2].start_time == "11:00"  # waits until restaurants open
-    assert _trip([], food).items[1].kind == "meal"
+    spots = [_spot(str(i), i / 100, stay_min=m) for i, m in enumerate((170, 240, 60))]
+    food = _spot("店", entrance=1000)
+    res = engine.build_itinerary(_trip(meals={s.id: [food] for s in spots}), spots)
+    meal = next(i for i in res.items if i.kind == "meal")
+    assert meal.sequence == 2 and meal.start_time == "11:00"  # waits until restaurants open
+
+
+def test_days_are_split_and_end_in_time():
+    spots = [_spot(f"s{i}", 5 * i, stay_min=120) for i in range(1, 7)]
+    foods = {s.id: [_spot("店1", 1), _spot("店2", 2)] for s in spots}
+    res = engine.build_itinerary(_trip(days=2, meals=foods), spots)
+    days = [[i for i in res.items if i.day == d] for d in (1, 2)]
+    assert [sum(i.kind == "spot" for i in d) for d in days] == [3, 3]
+    assert days[0][-1].kind == "stay" and days[0][-1].end_time <= "20:00"
+    assert days[1][0].start_time == "09:00" and days[1][0].label.startswith(days[0][-1].label.split(" 周辺")[0])
+    assert days[1][-1].kind == "return" and days[1][-1].end_time <= "22:00"
+    assert res.unknown_costs == 0                    # nights are left out, not "unknown"
+    assert len({i.ref_id for i in res.items if i.kind == "meal"}) == 2  # another restaurant each day
+
+
+def test_what_does_not_fit_the_day_is_refused():
+    assert engine.build_itinerary(_trip(), [_spot("遠い", 400)]) is None
+    assert engine.build_itinerary(_trip(), [_spot(str(i), i, stay_min=300) for i in range(3)]) is None
+    assert engine.build_itinerary(_trip(days=2), [_spot("a", 1)]) is None  # nothing for the second day
+    assert engine.choose(_trip(days=2), [_spot("a", 1)]) is None
+
+
+def test_choice_follows_the_ranking_when_money_allows():
+    ranked = [_spot(n, k, entrance=e, match=m) for n, k, e, m in
+              (("塔", 5, 3000, 1), ("山", 6, 0, 1), ("池", 1, 0, 0), ("庭", 2, 100, 0))]
+    for budget in (None, 50_000):
+        got = engine.choose(_trip(budget=budget, spots_per_day=2), ranked)
+        assert {s.id for s in got.plan.spots} == {"塔", "山"} and not got.adjusted
+
+
+def test_choice_is_adjusted_to_the_budget():
+    ranked = [_spot(n, k, entrance=e, match=m) for n, k, e, m in
+              (("塔", 5, 3000, 1), ("山", 6, 0, 1), ("謎", 1, None, 0), ("庭", 2, 100, 0))]
+    got = engine.choose(_trip(budget=1500, spots_per_day=2), ranked)
+    # The dear one goes, and so does the one that might turn out dear.
+    assert {s.id for s in got.plan.spots} == {"山", "庭"}
+    assert got.adjusted and got.plan.within_budget is True
+
+
+def test_cheaper_lunch_is_used_when_needed():
+    spot = _spot("山", 5, match=1)
+    meals = {"山": [_spot("高い", 5, entrance=5000), _spot("安い", 6, entrance=800)]}
+    label = lambda budget: next(i.label for i in engine.choose(
+        _trip(budget=budget, spots_per_day=1, meals=meals), [spot]).plan.items if i.kind == "meal")
+    assert "高い" in label(None) and "安い" in label(4000)
+
+
+def test_impossible_budget_gives_the_cheapest_plan_and_says_so():
+    ranked = [_spot("塔", 5, entrance=3000, match=1), _spot("庭", 2, entrance=100)]
+    got = engine.choose(_trip(budget=10), ranked)
+    assert [s.id for s in got.plan.spots] == ["庭"]
+    assert got.adjusted and got.plan.within_budget is False
+
+
+def test_order_is_close_to_the_shortest_loop():
+    import random
+    from itertools import permutations
+
+    def length(order):
+        pts = [HOME, *(c.point for c in order), HOME]
+        return sum(engine.haversine_m(*a, *b) for a, b in zip(pts, pts[1:]))
+
+    assert engine.order_shortest_loop(HOME, []) == []
+    rng = random.Random(1)
+    for n in (3, 5, 7):
+        for _ in range(5):
+            cands = [engine.Candidate(str(i), str(i), 34.7 + rng.random(), 135.5 + rng.random()) for i in range(n)]
+            got = engine.order_shortest_loop(HOME, cands)
+            assert sorted(c.id for c in got) == sorted(c.id for c in cands)
+            best = min(map(length, permutations(cands)))
+            assert length(got) <= best * (1.0001 if n <= 5 else 1.1)

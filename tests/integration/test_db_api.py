@@ -62,7 +62,7 @@ def test_planner_generates_grounded_plan(client):
 
 
 @pytest.mark.parametrize("body", [
-    {"origin": "東京"}, {"origin": "東京都"}, {"days": 3}, {"party_size": 0}, {"party_size": 10**12},
+    {"origin": "東京"}, {"origin": "東京都"}, {"days": 0}, {"days": 6}, {"party_size": 0}, {"party_size": 10**12},
     {"budget": -1}, {"max_spots": 0}, {"transport": "plane"}, {"start_date": "あした"},
 ])
 def test_planner_refuses_what_it_cannot_plan(client, body):
@@ -76,6 +76,39 @@ def test_plan_says_when_a_price_is_unknown(client):
     assert any(i["estimated_cost"] is None for i in plan["items"])
     assert plan["within_budget"] is None and "料金不明" in plan["summary"]
     assert client.get(f"/api/v1/planner/{plan['id']}").json() == plan
+
+
+def _plan(client, **body):
+    r = client.post("/api/v1/planner/generate", json=body)
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def test_plan_keeps_to_the_budget(client):
+    body = {"origin": "大阪", "party_size": 2, "purpose": "絶景", "food": "魚"}
+    tight = _plan(client, **body, budget=8000)
+    assert tight["total_cost"] <= 8000 and tight["within_budget"] is True and "選び直しました" in tight["summary"]
+    none = _plan(client, **body, budget=0)
+    assert none["within_budget"] is False and "予算に収まる組み合わせが見つからなかった" in none["summary"]
+
+
+def test_plan_over_several_days(client):
+    plan = _plan(client, origin="京都", days=3, budget=None, purpose="歴史", start_date="2027-04-01")
+    assert plan["start_date"] == "2027-04-01" and "2泊3日" in plan["summary"]
+    for day in (1, 2, 3):
+        items = [i for i in plan["items"] if i["day"] == day]
+        assert items[0]["kind"] == "depart" and items[-1]["kind"] == ("stay" if day < 3 else "return")
+        assert any(i["kind"] == "spot" for i in items)
+    spots = [i["spot_id"] for i in plan["items"] if i["kind"] == "spot"]
+    assert len(spots) == len(set(spots)) == 9
+    assert client.get(f"/api/v1/planner/{plan['id']}").json() == plan
+
+
+def test_plan_says_when_a_wish_is_not_met(client):
+    plan = _plan(client, food="宇宙食", budget=None)
+    assert "「宇宙食」のお店が見つからなかった" in plan["summary"]
+    assert "に合う場所は入っていません" in _plan(client, purpose="宇宙", budget=None)["summary"]
+    assert "かに道楽" in str(_plan(client, food="かに", budget=None)["items"])
 
 
 def test_day_trip_is_home_by_22(client):
@@ -468,6 +501,7 @@ def test_event_editing(client, admin):
 
 def test_draft_review(client, admin):
     spot = client.get("/api/v1/spots?limit=1").json()[0]["id"]
+    admin("POST", f"/api/v1/content/drafts/{spot}/wechat/review", json={"approve": False})  # from an earlier run
     client.post("/api/v1/content/chinese", json={"spot_id": spot})
     mine = [d for d in admin("GET", "/api/v1/admin/drafts?status=draft").json()["items"] if d["spot_id"] == spot]
     assert {d["platform"] for d in mine} == {"xiaohongshu", "wechat", "video_script"} and mine[0]["body"]
