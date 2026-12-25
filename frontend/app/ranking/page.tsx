@@ -1,7 +1,7 @@
+import Link from "next/link";
 import { api } from "../../lib/api";
+import { CATEGORIES } from "../../lib/categories";
 import { RankingCard } from "../../components/SpotCard";
-
-export const dynamic = "force-dynamic";
 
 const KINDS: [string, string][] = [
   ["trending", "総合"],
@@ -19,15 +19,16 @@ export default async function RankingPage({
 }) {
   const sp = await searchParams;
   const kind = KINDS.some((k) => k[0] === sp.kind) ? sp.kind! : "trending";
-  const catParam = sp.category ? `&category=${encodeURIComponent(sp.category)}` : "";
-  const items = await api.rankings(kind, catParam);
+  // Known categories only: each distinct value is cached separately.
+  const category = CATEGORIES.some(([c]) => c === sp.category) ? sp.category! : "";
+  const items = await api.rankings(kind, category);
 
   return (
     <main>
       <h1>ランキング</h1>
       <div className="tabs">
         {KINDS.map(([k, label]) => (
-          <a key={k} href={`/ranking?kind=${k}`} className={k === kind ? "active" : ""}>{label}</a>
+          <Link key={k} href={`/ranking?kind=${k}`} className={k === kind ? "active" : ""}>{label}</Link>
         ))}
       </div>
       <p className="small muted">

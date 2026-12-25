@@ -1,14 +1,17 @@
+import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { api, yen } from "../../../lib/api";
 import { SpotCard, Tags, Thumb } from "../../../components/SpotCard";
 import { SpotActions } from "../../../components/SpotActions";
-
-export const dynamic = "force-dynamic";
+import { Weather } from "../../../components/Weather";
 
 export default async function SpotDetail({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await connection();
   const { id } = await params;
   const spot = await api.spot(id);
 
@@ -16,7 +19,7 @@ export default async function SpotDetail({
     return (
       <main>
         <p className="muted">スポットが見つかりませんでした。</p>
-        <a className="link" href="/">← Home</a>
+        <Link className="link" href="/">← Home</Link>
       </main>
     );
   }
@@ -29,7 +32,7 @@ export default async function SpotDetail({
 
   return (
     <main>
-      <a className="small muted" href="/">← Home</a>
+      <Link className="small muted" href="/">← Home</Link>
       <div style={{ margin: "0.5rem 0" }}>
         <Thumb src={spot.image_url} alt={spot.name} />
         {spot.image_license && <div className="small muted">画像: {spot.image_license}</div>}
@@ -61,9 +64,15 @@ export default async function SpotDetail({
         <div className="tagrow">
           {spot.official_url && <a className="badge official" href={spot.official_url} target="_blank" rel="noreferrer">公式サイト</a>}
           {spot.source_url && <a className="badge" href={spot.source_url} target="_blank" rel="noreferrer">出典</a>}
-          <a className="badge ai" href={`/content?spot=${spot.id}`}>中国語コンテンツ生成</a>
+          <Link className="badge ai" href={`/content?spot=${spot.id}`}>中国語コンテンツ生成</Link>
         </div>
       </div>
+
+      {spot.lat != null && spot.lng != null && (
+        <Suspense fallback={null}>
+          <Weather lat={spot.lat} lng={spot.lng} />
+        </Suspense>
+      )}
 
       {(similar ?? []).length > 0 && (
         <>
@@ -88,10 +97,10 @@ export default async function SpotDetail({
       <h2>近くのスポット</h2>
       <div className="grid">
         {(nearbySpots ?? []).filter((s) => s.id !== spot.id).slice(0, 6).map((s) => (
-          <a key={s.id} href={`/spots/${s.id}`} className="card">
+          <Link key={s.id} href={`/spots/${s.id}`} className="card">
             <div className="title">{s.name}</div>
             <div className="meta">{s.category ?? "—"} · {(s.distance_m! / 1000).toFixed(1)}km</div>
-          </a>
+          </Link>
         ))}
       </div>
     </main>

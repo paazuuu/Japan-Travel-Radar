@@ -27,7 +27,7 @@ export default function ContentPage() {
 
   useEffect(() => {
     const preset = new URLSearchParams(window.location.search).get("spot");
-    fetch(`${browserBase()}/api/v1/spots?limit=200`, { cache: "no-store" })
+    fetch(`${browserBase()}/api/v1/spots?limit=200`)
       .then((r) => (r.ok ? r.json() : []))
       .then((data: Spot[]) => {
         setSpots(data);

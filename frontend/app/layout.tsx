@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
@@ -36,9 +37,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <header className="nav">
           <div className="nav-inner">
-            <a href="/" className="brand">🧭 Travel Radar</a>
+            <Link href="/" className="brand">🧭 Travel Radar</Link>
             {links.map(([href, label]) => (
-              <a key={href} href={href} className="link">{label}</a>
+              <Link key={href} href={href} className="link">{label}</Link>
             ))}
           </div>
         </header>

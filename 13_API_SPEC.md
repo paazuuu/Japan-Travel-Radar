@@ -29,6 +29,7 @@ GET /search?q=京都
 GET /search?q=紅葉&category=nature&limit=20
 ```
 
+- `%` や `_` は記号そのものとして扱う。全角英数・半角カナは通常の表記に揃えてから検索。
 - `pg_trgm` のトライグラム類似度で検索（誤字・表記ゆれに強い。例: `有馬温線` → 有馬温泉）。
 - 対象: `name` / `name_en` / `description` / AIタグ（完全一致）。
 - 関連度順に返す（名前の部分一致・AIタグ一致を加点）。結果はAI要約・タグ付き。
@@ -41,6 +42,20 @@ GET /spots/{id}/similar?limit=6
 
 - コンテンツベース推薦: 共通AIタグ（×3）＋共通旅行タイプ（×1）＋同カテゴリ（+2）＋近さ（〜100km で最大 +1）。
 - 自分自身は含まない。存在しない `id` は `404`。
+
+## Map pins（地図用）
+
+```http
+GET /spots/pins?category=onsen&limit=5000
+```
+
+- 位置情報のある公開スポットを、マーカーに必要な項目（id / name / category / lat / lng / trend_score）だけでスコア順に返す。
+
+## キャッシュとレート制限
+
+- 公開データの GET（spots / restaurants / search / rankings / events）は `Cache-Control: public, max-age=60`、それ以外は `no-store`。
+- 1KB 以上の応答は gzip 圧縮。
+- `RATE_LIMIT_PER_MIN` は訪問者のIPごと。`X-Internal-Key` が `INTERNAL_API_KEY` と一致する通信（フロントのSSR）は対象外。
 
 ## Nearby
 

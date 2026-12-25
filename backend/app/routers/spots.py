@@ -11,8 +11,8 @@ from sqlalchemy import cast, func, select
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.models import Spot, SpotAnalysis
-from app.schemas import AnalysisOut, SpotOut
+from app.models import Spot, SpotAnalysis, TrendScore
+from app.schemas import AnalysisOut, SpotOut, SpotPin
 
 router = APIRouter(prefix="/spots", tags=["spots"])
 
@@ -95,6 +95,32 @@ def nearby_spots(
         .limit(limit)
     )
     return [_row_to_out(r, with_distance=True) for r in db.execute(stmt).all()]
+
+
+@router.get("/pins", response_model=list[SpotPin])
+def spot_pins(
+    db: Session = Depends(get_db),
+    category: str | None = Query(default=None),
+    limit: int = Query(default=5000, ge=1, le=10000),
+) -> list[SpotPin]:
+    """Every published spot with a location, reduced to what a map marker needs."""
+    latest = select(func.max(TrendScore.score_date)).scalar_subquery()
+    stmt = (
+        select(Spot.id, Spot.name, Spot.category, _LAT, _LNG, TrendScore.trend_score)
+        .outerjoin(
+            TrendScore, (TrendScore.spot_id == Spot.id) & (TrendScore.score_date == latest)
+        )
+        .where(Spot.status == "published")
+        .where(Spot.location.isnot(None))
+    )
+    if category:
+        stmt = stmt.where(Spot.category == category)
+    stmt = stmt.order_by(TrendScore.trend_score.desc().nulls_last(), Spot.id).limit(limit)
+    return [
+        SpotPin(id=r[0], name=r[1], category=r[2], lat=r[3], lng=r[4],
+                trend_score=float(r[5]) if r[5] is not None else None)
+        for r in db.execute(stmt).all()
+    ]
 
 
 def _haversine_km(a_lat, a_lng, b_lat, b_lng) -> float | None:

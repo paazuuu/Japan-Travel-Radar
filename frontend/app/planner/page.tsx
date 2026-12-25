@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { browserBase, yen } from "../../lib/api";
 import { savePlan } from "../../lib/store";
@@ -136,7 +137,7 @@ export default function PlannerPage() {
                   <div className="small muted">
                     {it.travel_time > 0 ? `移動 ${it.travel_time}分` : ""}{it.estimated_cost > 0 ? ` · ${yen(it.estimated_cost)}` : ""}
                     {it.spot_id ? " · " : ""}
-                    {it.spot_id && <a href={`/spots/${it.spot_id}`}>詳細</a>}
+                    {it.spot_id && <Link href={`/spots/${it.spot_id}`}>詳細</Link>}
                   </div>
                 </div>
                 {it.source_url && <a className="badge" href={it.source_url} target="_blank" rel="noreferrer">出典</a>}

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   getFavorites, getPlans, getRecent, removePlan,
@@ -28,9 +29,9 @@ export default function SavedPage() {
     ) : (
       <div className="grid">
         {list.map((s) => (
-          <a key={s.id} href={`/spots/${s.id}`} className="card">
+          <Link key={s.id} href={`/spots/${s.id}`} className="card">
             <div className="title">{s.name}</div>
-          </a>
+          </Link>
         ))}
       </div>
     );
@@ -47,12 +48,12 @@ export default function SavedPage() {
 
       <h2>🧳 保存した旅行プラン</h2>
       {plans.length === 0 ? (
-        <p className="muted small">プランはまだありません。<a href="/planner">プランを作成</a>して保存できます。</p>
+        <p className="muted small">プランはまだありません。<Link href="/planner">プランを作成</Link>して保存できます。</p>
       ) : (
         <div className="grid">
           {plans.map((p) => (
             <div key={p.id} className="card">
-              <a href={`/planner?plan=${p.id}`} className="title">{p.origin} のプラン</a>
+              <Link href={`/planner?plan=${p.id}`} className="title">{p.origin} のプラン</Link>
               <div className="small muted">{p.summary}</div>
               <button className="fav" onClick={() => drop(p.id)}>削除</button>
             </div>

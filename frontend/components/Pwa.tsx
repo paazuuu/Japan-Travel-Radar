@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect } from "react";
 
 export function PwaRegister() {
@@ -25,10 +26,10 @@ export function BottomNav() {
   return (
     <nav className="bottom-nav" aria-label="モバイルナビ">
       {items.map(([href, icon, label]) => (
-        <a key={href} href={href}>
+        <Link key={href} href={href}>
           <span className="bn-icon">{icon}</span>
           <span className="bn-label">{label}</span>
-        </a>
+        </Link>
       ))}
     </nav>
   );

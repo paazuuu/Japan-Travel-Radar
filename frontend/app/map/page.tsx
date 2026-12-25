@@ -1,106 +1,124 @@
 "use client";
 
+import "leaflet/dist/leaflet.css";
+import "leaflet.markercluster/dist/MarkerCluster.css";
+import "leaflet.markercluster/dist/MarkerCluster.Default.css";
+import type { LayerGroup, Map as LeafletMap } from "leaflet";
 import { useEffect, useRef, useState } from "react";
-import { browserBase, type Spot } from "../../lib/api";
+import { browserBase, type SpotPin } from "../../lib/api";
+import { CATEGORIES } from "../../lib/categories";
+
+// The best-scored pins are sent when there are more than this.
+const MAX_PINS = 5000;
 
 // Map provider is fixed to Leaflet + OpenStreetMap for MVP (07: 1社に固定).
-const LEAFLET_CSS = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
-const LEAFLET_JS = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
 
-function loadLeaflet(): Promise<any> {
-  return new Promise((resolve, reject) => {
-    const w = window as any;
-    if (w.L) return resolve(w.L);
-    if (!document.querySelector(`link[href="${LEAFLET_CSS}"]`)) {
-      const link = document.createElement("link");
-      link.rel = "stylesheet";
-      link.href = LEAFLET_CSS;
-      document.head.appendChild(link);
-    }
-    const script = document.createElement("script");
-    script.src = LEAFLET_JS;
-    script.onload = () => resolve((window as any).L);
-    script.onerror = reject;
-    document.body.appendChild(script);
-  });
+// Leaflet touches `window` on import, so it is loaded in the browser only.
+// The cluster plugin extends the global `L`, which has to exist before it runs.
+async function loadLeaflet() {
+  const L = (await import("leaflet")).default;
+  (window as unknown as { L: typeof L }).L = L;
+  await import("leaflet.markercluster");
+  return L;
 }
 
-const CATEGORIES = ["", "sightseeing", "nature", "onsen", "culture", "event", "gourmet"];
+// Built from DOM nodes, never an HTML string: names come from external data
+// sources, and markup inside one must be shown as text rather than run.
+function popupFor(pin: SpotPin): HTMLElement {
+  const box = document.createElement("div");
+  const name = document.createElement("b");
+  name.textContent = pin.name;
+  const meta = document.createElement("div");
+  const label = CATEGORIES.find(([c]) => c && c === pin.category)?.[1] ?? pin.category ?? "";
+  meta.textContent = `${label}${pin.trend_score != null ? ` 🔥 ${pin.trend_score.toFixed(0)}` : ""}`;
+  const link = document.createElement("a");
+  link.href = `/spots/${pin.id}`;
+  link.textContent = "詳細 →";
+  box.append(name, meta, link);
+  return box;
+}
 
 export default function MapPage() {
   const mapEl = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<any>(null);
-  const layerRef = useRef<any>(null);
+  const mapRef = useRef<LeafletMap | null>(null);
+  const layerRef = useRef<LayerGroup | null>(null);
   const [category, setCategory] = useState("");
   const [count, setCount] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
+    const abort = new AbortController();
     (async () => {
       try {
-        const L = await loadLeaflet();
-        if (cancelled || !mapEl.current) return;
+        setError(null);
+        const query = `?limit=${MAX_PINS}${category ? `&category=${category}` : ""}`;
+        const [L, res] = await Promise.all([
+          loadLeaflet(),
+          fetch(`${browserBase()}/api/v1/spots/pins${query}`, { signal: abort.signal }),
+        ]);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const pins: SpotPin[] = await res.json();
+        if (abort.signal.aborted || !mapEl.current) return;
+
         if (!mapRef.current) {
           mapRef.current = L.map(mapEl.current).setView([34.75, 135.5], 8); // Kansai
-          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            attribution: "© OpenStreetMap contributors",
+          L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution:
+              '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
             maxZoom: 18,
           }).addTo(mapRef.current);
-          layerRef.current = L.layerGroup().addTo(mapRef.current);
         }
-        const q = category ? `&category=${category}` : "";
-        const res = await fetch(`${browserBase()}/api/v1/spots?limit=200${q}`, { cache: "no-store" });
-        const spots: Spot[] = res.ok ? await res.json() : [];
-        layerRef.current.clearLayers();
-        let n = 0;
-        for (const s of spots) {
-          if (s.lat == null || s.lng == null) continue;
-          n++;
-          const score = s.trend_score != null ? `🔥 ${s.trend_score.toFixed(0)}` : "";
-          L.marker([s.lat, s.lng])
-            .bindPopup(
-              `<b>${s.name}</b><br/>${s.category ?? ""} ${score}` +
-                `<br/><a href="/spots/${s.id}">詳細 →</a>`
+        layerRef.current?.remove();
+        const layer = L.markerClusterGroup({ chunkedLoading: true, maxClusterRadius: 50 });
+        const icon = L.divIcon({ className: "map-pin", html: "", iconSize: [18, 18] });
+        layer.addLayers(
+          pins.map((pin) =>
+            L.marker([pin.lat, pin.lng], { icon, title: pin.name, alt: pin.name }).bindPopup(() =>
+              popupFor(pin)
             )
-            .addTo(layerRef.current);
-        }
-        if (!cancelled) setCount(n);
-      } catch (e: any) {
-        if (!cancelled) setError(String(e));
+          )
+        );
+        layerRef.current = layer.addTo(mapRef.current);
+        setCount(pins.length);
+      } catch (e) {
+        if (!abort.signal.aborted) setError(String(e));
       }
     })();
-    return () => {
-      cancelled = true;
-    };
+    return () => abort.abort();
   }, [category]);
+
+  // Leaflet keeps global listeners, so release the map when leaving the page.
+  useEffect(
+    () => () => {
+      mapRef.current?.remove();
+      mapRef.current = null;
+      layerRef.current = null;
+    },
+    []
+  );
 
   return (
     <main>
       <div className="section-head">
         <h1>地図</h1>
-        <span className="small muted">{count != null ? `${count} スポット` : ""}</span>
+        <span className="small muted">{count == null ? "" : `${count === MAX_PINS ? "スコア上位 " : ""}${count.toLocaleString()} スポット`}</span>
       </div>
-      <div className="tabs" role="tablist" aria-label="カテゴリ">
-        {CATEGORIES.map((c) => (
+      <div className="tabs" role="group" aria-label="カテゴリ">
+        {CATEGORIES.map(([c, label]) => (
           <button
             key={c || "all"}
             type="button"
-            role="tab"
-            aria-selected={c === category}
+            aria-pressed={c === category}
             onClick={() => setCategory(c)}
             className={c === category ? "active" : ""}
           >
-            {c || "すべて"}
+            {label}
           </button>
         ))}
       </div>
       {error && <p className="muted small">地図データの取得に失敗しました: {error}</p>}
-      <div
-        ref={mapEl}
-        style={{ height: "70vh", minHeight: 360, borderRadius: 12, overflow: "hidden", border: "1px solid var(--border)" }}
-      />
-      <p className="small muted">地図: Leaflet + OpenStreetMap。ピンをタップで詳細へ。</p>
+      <div ref={mapEl} className="map" />
+      <p className="small muted">数字の丸は近くのスポットのまとまりです。タップで拡大、ピンのタップで詳細へ。</p>
     </main>
   );
 }

@@ -65,3 +65,19 @@ def test_over_budget_flagged():
         transport="train", party_size=2, budget=1000,
     )
     assert res.within_budget is False
+
+
+def test_shortest_loop_beats_nearest_neighbour():
+    # On a line around the origin, greedy zig-zags across it; the loop does not.
+    origin = (35.0, 135.0)
+    cands = [engine.Candidate(n, n, 35.0, 135.0 + d)
+             for n, d in (("e1", 0.10), ("w1", -0.11), ("e2", 0.25), ("w2", -0.60))]
+
+    def length(order):
+        pts = [origin, *((c.lat, c.lng) for c in order), origin]
+        return sum(engine.haversine_m(*a, *b) for a, b in zip(pts, pts[1:]))
+
+    best = engine.order_shortest_loop(origin, cands)
+    assert sorted(c.id for c in best) == ["e1", "e2", "w1", "w2"]
+    assert length(best) < length(engine.order_by_nearest(origin, cands))
+    assert engine.order_shortest_loop(origin, []) == []

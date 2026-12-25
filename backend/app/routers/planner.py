@@ -112,9 +112,11 @@ def generate(req: PlanRequest, db: Session = Depends(get_db),
         )
         for c in top
     ]
-    ordered = engine.order_by_nearest(origin, candidates)
+    ordered = engine.order_shortest_loop(origin, candidates)
 
-    rest_row = _pick_restaurant(db, origin[0], origin[1], radius, req.food)
+    # Eat near the middle of the route rather than going back towards the origin.
+    midway = ordered[(len(ordered) - 1) // 2]
+    rest_row = _pick_restaurant(db, midway.lat, midway.lng, radius, req.food)
     restaurant = None
     if rest_row:
         restaurant = engine.Candidate(

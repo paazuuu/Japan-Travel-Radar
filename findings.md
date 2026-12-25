@@ -43,3 +43,10 @@
 ## Resources
 - 仕様: 03_MVP1_DATABASE.md, 17_DATA_MODEL_DETAIL.md, 13_API_SPEC.md
 - 既存: database/migrations/0001_init_postgis.sql（postgis, pg_trgm 有効化）
+
+## 高速化で分かったこと（2026-12-24）
+- `similarity(col, q) > x` は索引を使えない。`col % q` と `pg_trgm.similarity_threshold` なら使える。
+- pg_trgm の部分一致索引は3文字以上でのみ有効。「京都」のような2文字は列の走査になる。
+- 2テーブルにまたがる OR は索引を使えないので UNION に分ける。`ILIKE` は `LIKE` の約4倍遅い。
+- `NEXT_PUBLIC_*` はビルド時に埋め込まれる。コンテナ起動時の環境変数では変わらない。
+- Open-Meteo はサンドボックスから接続できず、モックで検証した。実APIでの表示確認は未実施。
