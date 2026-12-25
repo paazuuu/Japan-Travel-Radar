@@ -208,3 +208,53 @@ def test_human_override_changes_what_is_shown(client):
     shown = client.get(f"/api/v1/spots/{spot['id']}").json()
     assert shown["ai_summary"] == "人が直した要約" and shown["tags"] == ["穴場"]
     assert shown["travel_types"] == spot["travel_types"]  # untouched fields stay
+
+
+def test_events_update_removal_and_last_day(client):
+    """Collector writes -> API: refresh, removal, return, admin lock, day boundary in Japan."""
+    import subprocess
+    from pathlib import Path
+
+    script = """
+import db
+from records import RawRecord
+from datetime import datetime, timedelta, timezone
+today = datetime.now(timezone(timedelta(hours=9))).date()
+conn = db.connect(); prefs = db.prefecture_map(conn)
+sid = db.upsert_source(conn, source_type="opendata", source_name="test events", source_url=None,
+                       license_note=None, collection_method="opendata")
+def put(ext, start, end, **extra):
+    return db.upsert_event(conn, RawRecord(source_key="bodik:test", external_id=ext, name="T-" + ext,
+        prefecture_code="27", start_at=str(today + timedelta(start)), end_at=str(today + timedelta(end)),
+        license_note="credit", extra=extra), source_id=sid, tier=1, pref_map=prefs)
+{body}
+conn.close()
+"""
+
+    def collect(body):
+        root = Path(__file__).resolve().parents[2] / "collector"
+        subprocess.run([sys.executable, "-c", script.replace("{body}", body)], cwd=root, check=True)
+
+    def shown(params="?upcoming=true&limit=200"):
+        return {e["name"]: e for e in client.get(f"/api/v1/events{params}").json() if e["name"].startswith("T-")}
+
+    collect("""
+put("today", 0, 0, venue="会場", time_text="10:00〜", price_text="無料")
+put("long", -30, 60); put("later", 5, 5); put("past", -3, -1)
+""")
+    events = shown()
+    assert list(events) == ["T-today", "T-long", "T-later"]  # on its last day; short before long
+    assert events["T-today"]["venue"] == "会場" and events["T-today"]["prefecture"] == "大阪府"
+    assert events["T-today"]["license_note"] == "credit"
+
+    collect('''
+assert put("today", 0, 0, venue="新会場") == "updated"
+conn.execute("UPDATE events SET locked = true WHERE external_id = 'later'"); conn.commit()
+assert db.prune_events(conn, "bodik:test", {"today"}) == 1
+''')
+    assert set(shown()) == {"T-today", "T-later"}  # long is gone, the locked one stays
+    assert shown()["T-today"]["venue"] == "新会場"
+    assert "T-past" in shown("?limit=200")  # history is kept
+
+    collect('put("long", -30, 60)')
+    assert "T-long" in shown()  # listed again

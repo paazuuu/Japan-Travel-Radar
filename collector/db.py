@@ -244,6 +244,8 @@ def upsert_event(conn: psycopg.Connection, rec, *, source_id: str, tier: int,
         "start_at": rec.start_at, "end_at": rec.end_at, "source_id": source_id,
         "source_url": rec.url, "content_hash": chash, "license": rec.license_note,
         "data_class": data_class, "source_key": rec.source_key, "external_id": rec.external_id,
+        "venue": rec.extra.get("venue"), "time_text": rec.extra.get("time_text"),
+        "price_text": rec.extra.get("price_text"),
     }
     with conn.cursor() as cur:
         cur.execute(
@@ -251,11 +253,12 @@ def upsert_event(conn: psycopg.Connection, rec, *, source_id: str, tier: int,
             INSERT INTO events (name, description, prefecture_id, location, category, subcategory,
                                 official_url, image_url, image_license, start_at, end_at,
                                 source_id, source_url, content_hash, collected_at, license_note,
-                                data_class, source_key, external_id)
+                                data_class, source_key, external_id, venue, time_text, price_text)
             VALUES (%(name)s, %(description)s, %(pref_id)s, {geo}, %(category)s, %(subcategory)s,
                     %(official_url)s, %(image_url)s, %(image_license)s, %(start_at)s, %(end_at)s,
                     %(source_id)s, %(source_url)s, %(content_hash)s, now(), %(license)s,
-                    %(data_class)s, %(source_key)s, %(external_id)s)
+                    %(data_class)s, %(source_key)s, %(external_id)s, %(venue)s,
+                    %(time_text)s, %(price_text)s)
             ON CONFLICT (source_key, external_id)
                 WHERE source_key IS NOT NULL AND external_id IS NOT NULL
             DO UPDATE SET
@@ -263,6 +266,11 @@ def upsert_event(conn: psycopg.Connection, rec, *, source_id: str, tier: int,
                 location = EXCLUDED.location, subcategory = EXCLUDED.subcategory,
                 official_url = COALESCE(EXCLUDED.official_url, events.official_url),
                 image_url = COALESCE(EXCLUDED.image_url, events.image_url),
+                venue = EXCLUDED.venue, time_text = EXCLUDED.time_text,
+                price_text = EXCLUDED.price_text, license_note = EXCLUDED.license_note,
+                source_url = EXCLUDED.source_url,
+                -- back in its source: show it again (but not what an admin hid)
+                status = CASE WHEN events.status = 'removed' THEN 'published' ELSE events.status END,
                 start_at = EXCLUDED.start_at, end_at = EXCLUDED.end_at,
                 content_hash = EXCLUDED.content_hash, collected_at = now(), updated_at = now()
             WHERE events.locked = false
@@ -275,6 +283,27 @@ def upsert_event(conn: psycopg.Connection, rec, *, source_id: str, tier: int,
     if row is None:
         return "locked"
     return "inserted" if row[0] else "updated"
+
+
+def prune_events(conn: psycopg.Connection, source_key: str, listed: set[str]) -> int:
+    """Hide upcoming events their source no longer lists (cancelled, rescheduled).
+
+    Past events also drop out of the source and stay as history. Rows edited by
+    an admin (locked) are left alone.
+    """
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            UPDATE events SET status = 'removed', updated_at = now()
+            WHERE source_key = %s AND NOT (external_id = ANY(%s))
+              AND locked = false AND status = 'published'
+              AND COALESCE(end_at, start_at)::date >= (now() AT TIME ZONE 'Asia/Tokyo')::date
+            """,
+            (source_key, list(listed)),
+        )
+        n = cur.rowcount
+    conn.commit()
+    return n
 
 
 def upsert_restaurant(conn: psycopg.Connection, rec, *, source_id: str, tier: int,

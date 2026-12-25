@@ -1,43 +1,31 @@
 import Link from "next/link";
-import { api, type EventItem } from "../../lib/api";
-import { Thumb } from "../../components/SpotCard";
-
-function EventCard({ e }: { e: EventItem }) {
-  const period = e.start_at ? `${e.start_at}${e.end_at && e.end_at !== e.start_at ? ` 〜 ${e.end_at}` : ""}` : "日程未定";
-  return (
-    <div className="card">
-      <Thumb src={e.image_url} alt={e.name} emoji="🎆" />
-      <div className="title">{e.name}</div>
-      <div className="meta">📅 {period}{e.subcategory ? ` · ${e.subcategory}` : ""}</div>
-      {e.description && <div className="small muted">{e.description}</div>}
-      {e.official_url && (
-        <a className="badge official small" href={e.official_url} target="_blank" rel="noreferrer">公式</a>
-      )}
-    </div>
-  );
-}
+import { EventCard } from "../../components/EventCard";
+import { api } from "../../lib/api";
 
 export default async function EventsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ upcoming?: string }>;
+  searchParams: Promise<{ all?: string }>;
 }) {
-  const sp = await searchParams;
-  const upcoming = sp.upcoming === "true";
-  const events = await api.events(`${upcoming ? "upcoming=true&" : ""}limit=100`);
+  const all = (await searchParams).all === "true";
+  const events = await api.events(`${all ? "" : "upcoming=true&"}limit=200`);
 
   return (
     <main>
       <h1>イベント・祭り</h1>
       <div className="tabs">
-        <Link href="/events" className={!upcoming ? "active" : ""}>すべて</Link>
-        <Link href="/events?upcoming=true" className={upcoming ? "active" : ""}>開催中・近日</Link>
+        <Link href="/events" className={all ? "" : "active"}>開催中・これから</Link>
+        <Link href="/events?all=true" className={all ? "active" : ""}>終了分も含む</Link>
       </div>
+      <p className="small muted">
+        自治体のオープンデータを自動で集めています。変更や中止の可能性があるため、お出かけ前に公式情報を確認してください。
+      </p>
       <div className="grid">
-        {(events ?? []).map((e) => <EventCard key={e.id} e={e} />)}
+        {(events ?? []).map((e) => <EventCard key={e.id} event={e} />)}
       </div>
-      {(!events || events.length === 0) && (
-        <p className="muted">イベントがありません。<code>./scripts/seed.sh</code> を実行してください。</p>
+      {events === null && <p className="muted">イベントを読み込めませんでした。時間をおいて再度お試しください。</p>}
+      {events?.length === 0 && (
+        <p className="muted">いま登録されているイベントはありません。<code>./scripts/collect.sh</code> で収集できます。</p>
       )}
     </main>
   );

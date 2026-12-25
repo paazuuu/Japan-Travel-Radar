@@ -155,3 +155,6 @@ button.fav.on { border-color: var(--hot); color: var(--hot); }
 .skeleton { height: 260px; animation: pulse 1.4s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: 0.5; } }
 @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+.credit { font-size: 0.7rem; color: var(--muted); margin-top: auto; padding-top: 0.25rem; }
+.credit:hover { text-decoration: underline; }

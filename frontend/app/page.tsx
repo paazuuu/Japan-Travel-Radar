@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { api, yen } from "../lib/api";
+import { EventCard } from "../components/EventCard";
 import { RankingCard, SpotCard, Thumb } from "../components/SpotCard";
 
 // Osaka (Umeda) as the default day-trip origin for MVP.
@@ -83,13 +84,7 @@ export default async function Home() {
 
       <Section title="🎆 開催中・近日のイベント" href="/events">
         <div className="grid">
-          {(events ?? []).slice(0, 6).map((e) => (
-            <Link key={e.id} href="/events" className="card">
-              <div className="title clamp-2">{e.name}</div>
-              <div className="meta">📅 {e.start_at ?? "日程未定"}{e.subcategory ? ` · ${e.subcategory}` : ""}</div>
-              {e.description && <div className="small muted clamp-3">{e.description}</div>}
-            </Link>
-          ))}
+          {(events ?? []).map((e) => <EventCard key={e.id} event={e} />)}
         </div>
         {!events?.length && <p className="muted small">現在登録されている近日のイベントはありません。</p>}
       </Section>

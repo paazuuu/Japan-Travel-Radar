@@ -72,6 +72,17 @@ GET /rankings/seasonal
 GET /rankings/food
 ```
 
+## Events
+
+```http
+GET /events?upcoming=true&prefecture_id=...
+GET /events/upcoming
+GET /events/nearby?lat=...&lng=...&radius=...
+```
+
+- `upcoming` は日本時間で最終日の終わりまでを含む。近い順で、開催中のものは期間の短い順。
+- 会場（`venue`）、時間（`time_text`）、料金（`price_text`）、出典（`license_note`, `source_url`）を含む。
+
 ## Restaurants
 
 ```http

@@ -8,6 +8,7 @@ Legal source types (04: 5種類以上の合法的な情報源):
     - OpenStreetMap Overpass API (ODbL)
     - Wikidata SPARQL (CC0)
     - Configured open-data JSON URLs (per-dataset license)
+    - BODIK municipal event lists (CC BY / CC0 / PDL), into the events table
 
 Network adapters never raise; failures land in collection_errors so the daily
 job still succeeds on the offline sources. Disable all network fetching with
@@ -17,6 +18,7 @@ COLLECTOR_DISABLE_NETWORK=1.
 from __future__ import annotations
 
 from sources.base import SourceAdapter
+from sources.bodik_events import BodikEventsSource
 from sources.datasets import ConfiguredDatasetsSource
 from sources.events import EventsOpenDataSource
 from sources.government import GovernmentOpenDataSource
@@ -43,6 +45,7 @@ def build_sources() -> list[SourceAdapter]:
         OverpassRestaurantSource(),
         WikidataSource(),
         OpenDataUrlSource(),
+        BodikEventsSource(),
         RssSource(),
         YouTubeSource(),
     ]
