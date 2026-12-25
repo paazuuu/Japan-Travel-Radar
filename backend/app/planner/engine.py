@@ -1,14 +1,15 @@
 """Deterministic planner engine (08_MVP6_TRAVEL_PLANNER.md).
 
 Pure functions only — no DB, no LLM — so the itinerary math (travel time, cost,
-route order, schedule) is fully unit-testable. The router supplies DB candidates;
-this module never invents places (08: DBに存在しない場所の追加は禁止).
+route order, days, schedule, what fits a budget) is fully unit-testable. The
+router supplies DB candidates; this module never invents places
+(08: DBに存在しない場所の追加は禁止).
 """
 
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from itertools import permutations
 
 # transport -> (km/h, yen per km, cost_is_per_person)
@@ -19,11 +20,18 @@ TRANSPORT = {
 }
 DETOUR = 1.3          # straight-line -> real path factor
 DEFAULT_STAY_MIN = 90
-START_MIN = 8 * 60            # leave at 08:00
+START_MIN = 8 * 60            # leave home at 08:00
+NEXT_DAY_START = 9 * 60       # and the place you slept at 09:00
 NOON = 12 * 60
 RESTAURANT_OPENS = 11 * 60
 MEAL_MIN = 60
-LATEST_RETURN = 22 * 60       # a day trip is home by then
+LATEST_CHECKIN = 20 * 60      # where the night is spent
+LATEST_RETURN = 22 * 60       # back home
+# Set aside per person for a price nobody knows, so that choosing places for a
+# budget does not favour them. Never shown and never part of the total.
+UNKNOWN_PRICE_RESERVE = 1000
+
+Point = tuple[float, float]
 
 
 def haversine_m(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
@@ -50,7 +58,7 @@ def leg_cost(distance_m: float, transport: str, party_size: int) -> int:
     return int(round(cost))
 
 
-@dataclass
+@dataclass(eq=False)
 class Candidate:
     id: str
     name: str
@@ -58,44 +66,55 @@ class Candidate:
     lng: float
     stay_min: int = DEFAULT_STAY_MIN
     entrance: int | None = 0     # per person (the meal price for a restaurant); None = not known
+    match: int = 0               # how many of the wanted tags it has
     trend_score: float = 0.0
     tags: list[str] = field(default_factory=list)
     source_url: str | None = None
 
-
-def order_by_nearest(origin: tuple[float, float], candidates: list[Candidate]) -> list[Candidate]:
-    """Nearest-neighbour ordering starting from the origin (greedy)."""
-    remaining = list(candidates)
-    ordered: list[Candidate] = []
-    cur = origin
-    while remaining:
-        nxt = min(remaining, key=lambda c: haversine_m(cur[0], cur[1], c.lat, c.lng))
-        ordered.append(nxt)
-        remaining.remove(nxt)
-        cur = (nxt.lat, nxt.lng)
-    return ordered
+    @property
+    def point(self) -> Point:
+        return self.lat, self.lng
 
 
-def order_shortest_loop(origin: tuple[float, float], candidates: list[Candidate]) -> list[Candidate]:
+def _distances(origin: Point, candidates: list[Candidate]) -> list[list[float]]:
+    points = [origin] + [c.point for c in candidates]
+    return [[haversine_m(*a, *b) for b in points] for a in points]
+
+
+def order_shortest_loop(origin: Point, candidates: list[Candidate]) -> list[Candidate]:
     """Visiting order with the shortest total trip, including the way back.
 
-    Tries every order, which is exact and instant for the handful of stops a day
-    trip has (7! = 5040); larger inputs fall back to nearest-neighbour.
+    Exact for up to 5 stops; longer trips start from nearest-neighbour and are
+    untangled by reversing stretches (2-opt) until that no longer helps.
     """
-    if len(candidates) > 7:
-        return order_by_nearest(origin, candidates)
+    n = len(candidates)
+    dist = _distances(origin, candidates)
+    if n <= 5:
+        def length(order: tuple[int, ...]) -> float:
+            stops = (0, *order, 0)
+            return sum(dist[a][b] for a, b in zip(stops, stops[1:]))
 
-    points = [origin] + [(c.lat, c.lng) for c in candidates]
-    dist = [[haversine_m(*a, *b) for b in points] for a in points]
-
-    def length(order: tuple[int, ...]) -> float:
-        stops = (0, *order, 0)
-        return sum(dist[a][b] for a, b in zip(stops, stops[1:]))
-
-    best = min(permutations(range(1, len(points))), key=length)
+        best = list(min(permutations(range(1, n + 1)), key=length))
+    else:
+        left, best, cur = set(range(1, n + 1)), [], 0
+        while left:
+            cur = min(left, key=dist[cur].__getitem__)
+            left.remove(cur)
+            best.append(cur)
+        improved = True
+        while improved:
+            improved = False
+            for i in range(n - 1):
+                before = best[i - 1] if i else 0
+                for j in range(i + 1, n):
+                    after = best[j + 1] if j + 1 < n else 0
+                    gain = dist[before][best[i]] + dist[best[j]][after] - dist[before][best[j]] - dist[best[i]][after]
+                    if gain > 1e-6:
+                        best[i:j + 1] = best[i:j + 1][::-1]
+                        improved = True
     # A loop is equally long both ways round; start with the closer end.
     if best and dist[0][best[-1]] < dist[0][best[0]]:
-        best = best[::-1]
+        best.reverse()
     return [candidates[i - 1] for i in best]
 
 
@@ -106,7 +125,8 @@ def _hhmm(minutes: int) -> str:
 @dataclass
 class PlanItem:
     sequence: int
-    kind: str
+    day: int
+    kind: str                    # depart / spot / meal / stay / return
     label: str
     start_time: str
     end_time: str
@@ -119,83 +139,261 @@ class PlanItem:
 @dataclass
 class PlanResult:
     items: list[PlanItem]
+    spots: list[Candidate]
     transport_cost: int
     food_cost: int
     entrance_cost: int
-    total_cost: int              # of what is known
+    total_cost: int              # of what is known, without the nights
     unknown_costs: int           # stops whose price is not known, so not in the total
     within_budget: bool | None   # None: no budget given, or it cannot be told
-    end_min: int                 # minutes after midnight of the first day
+    planning_cost: int           # the total plus the reserve for unknown prices
 
 
-def _leg_min(a: tuple[float, float], b: tuple[float, float], transport: str) -> int:
-    return travel_time_min(haversine_m(*a, *b), transport)
+@dataclass
+class Trip:
+    """What was asked for. `meals`: spot id -> restaurants near that spot."""
+    origin: Point
+    origin_name: str
+    transport: str
+    party_size: int = 1
+    budget: int | None = None
+    days: int = 1
+    spots_per_day: int = 3
+    meals: dict[str, list[Candidate]] = field(default_factory=dict)
+
+    def leg(self, a: Point, b: Point) -> tuple[int, int]:
+        d = haversine_m(*a, *b)
+        return travel_time_min(d, self.transport), leg_cost(d, self.transport, self.party_size)
+
+    def price(self, c: Candidate) -> int:
+        """For choosing between places: an unknown price counts as the reserve."""
+        return (UNKNOWN_PRICE_RESERVE if c.entrance is None else c.entrance) * self.party_size
 
 
-def lunch_position(origin: tuple[float, float], ordered_spots: list[Candidate], transport: str) -> int:
-    """After how many spots to have lunch: the break between spots nearest to noon."""
-    clock, cur, best, best_gap = START_MIN, origin, 0, None
-    for i, spot in enumerate(ordered_spots, 1):
-        clock += _leg_min(cur, (spot.lat, spot.lng), transport) + spot.stay_min
-        cur = (spot.lat, spot.lng)
-        if best_gap is None or abs(clock - NOON) < best_gap:
-            best, best_gap = i, abs(clock - NOON)
-    return best
+@dataclass
+class _Stop:
+    place: Candidate
+    meal: bool
+    arrive: int
+    leave: int
+    travel: int
+    fare: int
 
 
-def build_itinerary(
-    *,
-    origin: tuple[float, float],
-    origin_name: str,
-    ordered_spots: list[Candidate],
-    restaurant: Candidate | None,
-    transport: str,
-    party_size: int,
-    budget: int | None,
-) -> PlanResult:
-    """Assemble a single-day itinerary with times, legs, and a budget breakdown."""
-    clock, cur = START_MIN, origin
-    items = [PlanItem(0, "depart", f"{origin_name} 出発", _hhmm(clock), _hhmm(clock), 0, 0)]
-    transport_cost = food_cost = entrance_cost = unknown = 0
+def _day(trip: Trip, start: Point, first: bool, spots: list[Candidate], cheap: bool,
+         used: set[str]) -> list[_Stop]:
+    """One day's stops, with lunch at the break between spots nearest to noon."""
+    clock, cur = START_MIN if first else NEXT_DAY_START, start
+    breaks = []
+    for spot in spots:
+        clock += trip.leg(cur, spot.point)[0] + spot.stay_min
+        cur = spot.point
+        breaks.append(abs(clock - NOON))
+    after = breaks.index(min(breaks))
 
-    stops: list[Candidate] = list(ordered_spots)
-    if restaurant:
-        stops.insert(lunch_position(origin, ordered_spots, transport), restaurant)
+    before = spots[after]
+    following = spots[after + 1] if after + 1 < len(spots) else before
+    options = {r.id: r for s in (before, following) for r in trip.meals.get(s.id, []) if r.id not in used}
 
-    for stop in stops:
-        meal = stop is restaurant
-        travel = _leg_min(cur, (stop.lat, stop.lng), transport)
-        transport_cost += leg_cost(haversine_m(*cur, stop.lat, stop.lng), transport, party_size)
-        arrive = clock + travel
-        if meal:
-            arrive = max(arrive, RESTAURANT_OPENS)
-        clock = arrive + (MEAL_MIN if meal else stop.stay_min)
-        cur = (stop.lat, stop.lng)
+    def detour(r: Candidate) -> float:
+        return haversine_m(*before.point, *r.point) + haversine_m(*r.point, *following.point)
 
-        cost = None if stop.entrance is None else stop.entrance * party_size
-        if cost is None:
-            unknown += 1
-        elif meal:
-            food_cost += cost
+    def cost(r: Candidate) -> int:
+        return trip.price(r) + trip.leg(before.point, r.point)[1] + trip.leg(r.point, following.point)[1]
+
+    stops: list[Candidate] = list(spots)
+    lunch = min(options.values(), key=(lambda r: (cost(r), detour(r))) if cheap else detour, default=None)
+    if lunch:
+        stops.insert(after + 1, lunch)
+
+    out, clock, cur = [], START_MIN if first else NEXT_DAY_START, start
+    for place in stops:
+        travel, fare = trip.leg(cur, place.point)
+        meal = place is lunch
+        arrive = max(clock + travel, RESTAURANT_OPENS) if meal else clock + travel
+        clock = arrive + (MEAL_MIN if meal else place.stay_min)
+        cur = place.point
+        out.append(_Stop(place, meal, arrive, clock, travel, fare))
+    return out
+
+
+def _split(trip: Trip, ordered: list[Candidate], cheap: bool, memo: dict) -> list[list[Candidate]] | None:
+    """Cut the route into days that all end in time, as evenly as possible."""
+    n = len(ordered)
+    # best[i] = (cost, cuts) for the first i spots spread over the days so far
+    best: dict[int, tuple[float, list[int]]] = {0: (0.0, [])}
+    for day in range(1, trip.days + 1):
+        last, nxt = day == trip.days, {}
+        for i, (cost, cuts) in best.items():
+            for j in range(i + 1, min(i + trip.spots_per_day, n) + 1):
+                if last and j != n:
+                    continue
+                key = (ordered[i - 1].id if i else "", day == 1, last, *(s.id for s in ordered[i:j]))
+                if key not in memo:
+                    start = ordered[i - 1].point if i else trip.origin
+                    stops = _day(trip, start, day == 1, ordered[i:j], cheap, set())
+                    end = stops[-1].leave
+                    if last:
+                        end += trip.leg(stops[-1].place.point, trip.origin)[0]
+                    begin = START_MIN if day == 1 else NEXT_DAY_START
+                    memo[key] = (end - begin) ** 2 if end <= (LATEST_RETURN if last else LATEST_CHECKIN) else None
+                if memo[key] is not None and (j not in nxt or cost + memo[key] < nxt[j][0]):
+                    nxt[j] = (cost + memo[key], [*cuts, j])
+        best = nxt
+    if n not in best:
+        return None
+    cuts = [0, *best[n][1]]
+    return [ordered[a:b] for a, b in zip(cuts, cuts[1:])]
+
+
+def build_itinerary(trip: Trip, spots: list[Candidate], *, cheap_meals: bool = False,
+                    memo: dict | None = None) -> PlanResult | None:
+    """Times, legs and costs for visiting exactly these spots; None if they do not fit the days."""
+    days = _split(trip, order_shortest_loop(trip.origin, spots), cheap_meals, {} if memo is None else memo)
+    if not days:
+        return None
+    items: list[PlanItem] = []
+    transport = food = entrance = reserve = unknown = 0
+    used: set[str] = set()
+    cur, cur_name = trip.origin, trip.origin_name
+
+    def add(day: int, kind: str, label: str, start: int, end: int, cost: int | None, travel: int,
+            place: Candidate | None = None) -> None:
+        items.append(PlanItem(len(items), day, kind, label, _hhmm(start), _hhmm(end), cost, travel,
+                              place and place.id, place and place.source_url))
+
+    for day, todays in enumerate(days, 1):
+        clock = START_MIN if day == 1 else NEXT_DAY_START
+        add(day, "depart", f"{cur_name} 出発", clock, clock, 0, 0)
+        for stop in _day(trip, cur, day == 1, todays, cheap_meals, used):
+            place, clock, cur = stop.place, stop.leave, stop.place.point
+            transport += stop.fare
+            cost = None if place.entrance is None else place.entrance * trip.party_size
+            if cost is None:
+                unknown += 1
+                reserve += trip.price(place)
+            elif stop.meal:
+                food += cost
+            else:
+                entrance += cost
+            if stop.meal:
+                used.add(place.id)
+            what = ("昼食" if stop.arrive < 15 * 60 else "食事") if stop.meal else "観光"
+            add(day, "meal" if stop.meal else "spot", f"{what}: {place.name}",
+                stop.arrive, stop.leave, cost, stop.travel, place)
+        if day < trip.days:
+            cur_name = f"{todays[-1].name} 周辺"
+            if stop.meal:  # sleep where the sightseeing ended, not at the restaurant
+                travel, fare = trip.leg(cur, todays[-1].point)
+                transport, clock, cur = transport + fare, clock + travel, todays[-1].point
+            else:
+                travel = 0
+            add(day, "stay", f"{cur_name}に宿泊", clock, clock, None, travel)
         else:
-            entrance_cost += cost
-        what = ("昼食" if arrive < 15 * 60 else "食事") if meal else "観光"
-        items.append(PlanItem(len(items), "meal" if meal else "spot", f"{what}: {stop.name}",
-                              _hhmm(arrive), _hhmm(clock), cost, travel, stop.id, stop.source_url))
+            travel, fare = trip.leg(cur, trip.origin)
+            transport += fare
+            clock += travel
+            add(day, "return", f"{trip.origin_name} 着", clock, clock, 0, travel)
+        # Restaurants already used on another day can make this one run later than _split saw.
+        if clock > (LATEST_CHECKIN if day < trip.days else LATEST_RETURN):
+            return None
 
-    travel = _leg_min(cur, origin, transport)
-    transport_cost += leg_cost(haversine_m(*cur, *origin), transport, party_size)
-    clock += travel
-    items.append(PlanItem(len(items), "return", f"{origin_name} 着", _hhmm(clock), _hhmm(clock), 0, travel))
-
-    total = transport_cost + food_cost + entrance_cost
-    if budget is None:
+    total = transport + food + entrance
+    if trip.budget is None:
         within = None
-    elif total > budget:
+    elif total > trip.budget:
         within = False
     else:
         within = None if unknown else True
-    return PlanResult(items, transport_cost, food_cost, entrance_cost, total, unknown, within, clock)
+    return PlanResult(items, [s for d in days for s in d], transport, food, entrance, total, unknown,
+                      within, total + reserve)
+
+
+def _shorter(trip: Trip, spots: int) -> Trip:
+    """Until there is a place for every day, what there is gets checked as a shorter trip."""
+    return trip if spots >= trip.days else replace(trip, days=spots)
+
+
+def _fill(trip: Trip, order: list[Candidate], cheap_meals: bool, budget: int | None) -> PlanResult | None:
+    """Take places in this order, keeping each one that still fits the time and the budget."""
+    memo: dict = {}
+    chosen: list[Candidate] = []
+    result = None
+    for spot in order:
+        trial = _shorter(trip, len(chosen) + 1)
+        plan = build_itinerary(trial, [*chosen, spot], cheap_meals=cheap_meals,
+                               memo=memo if trial is trip else None)
+        if plan and (budget is None or plan.planning_cost <= budget):
+            chosen.append(spot)
+            result = plan if trial is trip else None
+            if len(chosen) == trip.days * trip.spots_per_day:
+                break
+    return result
+
+
+def _cheapest(trip: Trip, spots: list[Candidate]) -> PlanResult | None:
+    """One place a day, each time adding whichever costs least."""
+    chosen: list[Candidate] = []
+    result = None
+    for n in range(1, trip.days + 1):
+        trial, memo = _shorter(trip, n), {}
+        plans = [(p, s) for s in spots if s not in chosen
+                 if (p := build_itinerary(trial, [*chosen, s], cheap_meals=True, memo=memo))]
+        if not plans:
+            return None
+        result, spot = min(plans, key=lambda x: x[0].planning_cost)
+        chosen.append(spot)
+    return result
+
+
+@dataclass
+class Choice:
+    plan: PlanResult
+    adjusted: bool       # not the first choice, because of the budget
+
+
+def choose(trip: Trip, ranked: list[Candidate]) -> Choice | None:
+    """The best plan from `ranked` (most suitable first) that fits the days and the budget.
+
+    Without any that fits the budget, the cheapest there is; None if nothing fits the days.
+    """
+    target = trip.days * trip.spots_per_day
+    wanted = min(target, sum(c.match > 0 for c in ranked))
+
+    def quality(p: PlanResult) -> tuple:
+        return sum(s.match > 0 for s in p.spots), len(p.spots), sum(s.trend_score for s in p.spots)
+
+    def near(c: Candidate) -> float:
+        return haversine_m(*trip.origin, *c.point)
+
+    def cost(c: Candidate) -> int:
+        return trip.price(c) + 2 * trip.leg(trip.origin, c.point)[1]
+
+    def search(orders: list[list[Candidate]], budget: int | None, meals: tuple[bool, ...]) -> PlanResult | None:
+        best = None
+        for cheap in meals:
+            for order in orders:
+                plan = _fill(trip, order, cheap, budget)
+                if plan and (best is None or quality(plan) > quality(best)):
+                    best = plan
+                if best and quality(best)[:2] == (wanted, target):
+                    return best
+        return best
+
+    by_distance = sorted(ranked, key=lambda c: (-min(c.match, 1), near(c)))
+    first = search([ranked, by_distance], None, (False,))
+    if first is None:
+        return None
+    if trip.budget is None or first.planning_cost <= trip.budget:
+        return Choice(first, False)
+    least = _cheapest(trip, ranked) or first
+    by_cost = sorted(ranked, key=lambda c: (-min(c.match, 1), cost(c)))
+    around_least = sorted(ranked, key=lambda c: (c not in least.spots, -min(c.match, 1), cost(c)))
+    fitting = search([ranked, by_distance, by_cost, sorted(ranked, key=cost), around_least],
+                     trip.budget, (False, True))
+    if fitting:
+        return Choice(fitting, True)
+    return Choice(min(least, first, key=lambda p: p.planning_cost), True)
 
 
 # Purpose keyword -> preferred spot tags (08 example: 絶景, 写真映え ...)

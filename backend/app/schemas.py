@@ -123,18 +123,19 @@ class PlanRequest(BaseModel):
     origin_lat: float | None = Field(default=None, ge=-90, le=90)
     origin_lng: float | None = Field(default=None, ge=-180, le=180)
     start_date: date | None = None
-    days: int = Field(default=1, ge=1, le=1)   # only day trips can be planned so far
+    days: int = Field(default=1, ge=1, le=5)
     budget: int | None = Field(default=5000, ge=0, le=10_000_000)
     party_size: int = Field(default=1, ge=1, le=20)
     transport: Literal["train", "car", "walk"] = "train"
     purpose: str | None = Field(default=None, max_length=100)     # e.g. "絶景"
     food: str | None = Field(default=None, max_length=100)        # e.g. "魚"
     travel_type: str | None = Field(default=None, max_length=30)  # e.g. "couple"
-    max_spots: int = Field(default=3, ge=1, le=4)
+    max_spots: int = Field(default=3, ge=1, le=4)  # per day
 
 
 class PlanItemOut(BaseModel):
     sequence: int
+    day: int = 1
     kind: str
     label: str
     start_time: str | None = None
@@ -149,6 +150,7 @@ class PlanItemOut(BaseModel):
 class PlanOut(BaseModel):
     id: uuid.UUID
     origin: str
+    start_date: date | None = None
     days: int
     budget: int | None = None
     party_size: int

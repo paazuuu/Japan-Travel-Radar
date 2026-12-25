@@ -8,7 +8,7 @@ from typing import get_args
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from geoalchemy2 import Geography, Geometry
-from sqlalchemy import cast, func, select
+from sqlalchemy import cast, func, select, text
 from sqlalchemy.orm import Session
 
 from app.db import get_db
@@ -87,14 +87,20 @@ def nearby_spots(
     db: Session = Depends(get_db),
 ) -> list[SpotOut]:
     point = _geog_point(lat, lng)
-    distance = func.ST_Distance(Spot.location, point)
-    stmt = (
-        _base_select(distance.label("distance_m"))
+    # Limited before anything is joined: how many are in the radius gets badly
+    # underestimated, and joining on that basis took seconds with many spots.
+    near = (
+        select(Spot.id, func.ST_Distance(Spot.location, point).label("distance_m"))
         .where(Spot.status == "published")
-        .where(Spot.location.isnot(None))
         .where(func.ST_DWithin(Spot.location, point, radius))
-        .order_by(distance.asc())
+        .order_by(text("distance_m"), Spot.id)
         .limit(limit)
+        .subquery()
+    )
+    stmt = (
+        _base_select(near.c.distance_m)
+        .join(near, near.c.id == Spot.id)
+        .order_by(near.c.distance_m, Spot.id)
     )
     return [_row_to_out(r, with_distance=True) for r in db.execute(stmt).all()]
 
