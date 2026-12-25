@@ -49,6 +49,35 @@ class SpotPin(BaseModel):
     trend_score: float | None = None
 
 
+class RestaurantPin(BaseModel):
+    """Minimal restaurant for map markers."""
+
+    id: uuid.UUID
+    name: str
+    category: str | None = None
+    lat: float
+    lng: float
+    price_min: int | None = None
+    price_max: int | None = None
+    url: str | None = None
+
+
+class Facet(BaseModel):
+    value: str
+    label: str
+    count: int
+
+
+class FacetsOut(BaseModel):
+    """What the spots can actually be filtered by, with how many there are."""
+
+    total: int
+    with_budget: int
+    prefectures: list[Facet]
+    categories: list[Facet]
+    travel_types: list[Facet]
+
+
 class AnalysisOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -154,6 +183,9 @@ class RankingItem(BaseModel):
     name: str
     category: str | None = None
     prefecture_id: uuid.UUID | None = None
+    prefecture: str | None = None
+    estimated_budget_min: int | None = None
+    estimated_budget_max: int | None = None
     lat: float | None = None
     lng: float | None = None
     image_url: str | None = None

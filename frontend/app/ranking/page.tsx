@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { api } from "../../lib/api";
-import { CATEGORIES } from "../../lib/categories";
+import { RankingFilters } from "../../components/RankingFilters";
 import { RankingCard } from "../../components/SpotCard";
+import { api } from "../../lib/api";
+import { BUDGETS, TRAVEL_TYPES } from "../../lib/categories";
+import { rankingHref } from "../../lib/ranking";
 
 const KINDS: [string, string][] = [
   ["trending", "総合"],
@@ -15,29 +17,54 @@ const KINDS: [string, string][] = [
 export default async function RankingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ kind?: string; category?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-  const kind = KINDS.some((k) => k[0] === sp.kind) ? sp.kind! : "trending";
-  // Known categories only: each distinct value is cached separately.
-  const category = CATEGORIES.some(([c]) => c === sp.category) ? sp.category! : "";
-  const items = await api.rankings(kind, category);
+  const facets = await api.facets();
+  // Known values only: each distinct combination is cached separately.
+  const pick = (key: string, known: string[]) => {
+    const value = sp[key];
+    return typeof value === "string" && known.includes(value) ? value : "";
+  };
+  const kind = pick("kind", KINDS.map(([k]) => k)) || "trending";
+  const values = {
+    prefecture: pick("prefecture", (facets?.prefectures ?? []).map((f) => f.value)),
+    category: pick("category", (facets?.categories ?? []).map((f) => f.value)),
+    travel_type: pick("travel_type", Object.keys(TRAVEL_TYPES)),
+    max_budget: pick("max_budget", Object.keys(BUDGETS)),
+  };
+  const filtered = Object.values(values).some(Boolean);
+  const items = await api.rankings(kind, values, 30);
 
   return (
     <main>
       <h1>ランキング</h1>
       <div className="tabs">
         {KINDS.map(([k, label]) => (
-          <Link key={k} href={`/ranking?kind=${k}`} className={k === kind ? "active" : ""}>{label}</Link>
+          <Link key={k} href={rankingHref(k, values)} className={k === kind ? "active" : ""}>{label}</Link>
         ))}
       </div>
+      <RankingFilters kind={kind} values={values} facets={facets} />
+      {values.max_budget && facets && (
+        <p className="small muted">
+          予算が分かるスポット（全{facets.total.toLocaleString()}件中{facets.with_budget.toLocaleString()}件）だけを対象にしています。
+        </p>
+      )}
+      {values.travel_type && <p className="small muted">旅行タイプは、場所の種類と説明から自動で判定した目安です。</p>}
       <p className="small muted">
         スコアは日次更新。サンプルや情報源が少ない項目は「参考値」表示です（更新日: {items?.[0]?.score_date ?? "—"}）。
       </p>
       <div className="grid">
         {(items ?? []).map((it, i) => <RankingCard key={it.id} item={it} rank={i + 1} />)}
       </div>
-      {(!items || items.length === 0) && <p className="muted">データがありません。scripts/rank.sh を実行してください。</p>}
+      {items === null && <p className="muted">ランキングを読み込めませんでした。時間をおいて再度お試しください。</p>}
+      {items?.length === 0 && (
+        <p className="muted">
+          {filtered || kind === "food"
+            ? <>条件に合うスポットがありません。<Link href="/ranking" className="link-inline">すべての総合ランキングを見る</Link></>
+            : "データがありません。scripts/rank.sh を実行してください。"}
+        </p>
+      )}
     </main>
   );
 }

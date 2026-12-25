@@ -24,6 +24,8 @@ def test_openapi_lists_mvp1_routes():
         "/api/v1/spots/{spot_id}",
         "/api/v1/spots/nearby",
         "/api/v1/spots/pins",
+        "/api/v1/spots/facets",
+        "/api/v1/restaurants/pins",
         "/api/v1/spots/{spot_id}/similar",
         "/api/v1/restaurants",
         "/api/v1/restaurants/nearby",

@@ -258,3 +258,48 @@ assert db.prune_events(conn, "bodik:test", {"today"}) == 1
 
     collect('put("long", -30, 60)')
     assert "T-long" in shown()  # listed again
+
+
+def test_ranking_and_map_filters(client):
+    def get(path, **params):
+        r = client.get(f"/api/v1/{path}", params=params)
+        assert r.status_code == 200, r.text
+        return r.json()
+
+    every = get("rankings/trending", limit=100)
+    kyoto = get("rankings/trending", limit=100, prefecture="26")
+    assert kyoto and len(kyoto) < len(every) and {i["prefecture"] for i in kyoto} == {"京都府"}
+    assert {p["id"] for p in get("spots/pins", prefecture="26")} == {i["id"] for i in kyoto}
+
+    cheap = get("rankings/trending", limit=100, max_budget=1000)
+    assert cheap and all(i["estimated_budget_min"] <= 1000 for i in cheap)  # unknown is left out
+    free = get("rankings/trending", limit=100, max_budget=0)
+    assert free and all(i["estimated_budget_min"] == 0 for i in free)
+
+    couples = {i["id"] for i in get("rankings/rising", limit=100, travel_type="couple")}
+    typed = {s["id"] for s in client.get("/api/v1/spots?limit=200").json() if "couple" in s["travel_types"]}
+    assert couples == typed and couples
+
+    both = get("rankings/trending", limit=100, prefecture="26", travel_type="solo", category="sightseeing")
+    assert both and all(i["category"] == "sightseeing" and i["prefecture"] == "京都府" for i in both)
+
+    for bad in ({"travel_type": "nope"}, {"prefecture": "Kyoto"}, {"max_budget": -1}):
+        assert client.get("/api/v1/rankings/trending", params=bad).status_code == 422
+
+
+def test_facets_match_the_filters(client):
+    facets = client.get("/api/v1/spots/facets").json()
+    assert facets["total"] >= facets["with_budget"] > 0
+    for field, param in (("prefectures", "prefecture"), ("categories", "category"),
+                         ("travel_types", "travel_type")):
+        assert facets[field]
+        for f in facets[field]:
+            rows = client.get("/api/v1/rankings/trending", params={param: f["value"], "limit": 100}).json()
+            assert len(rows) == f["count"], (param, f)
+
+
+def test_restaurant_pins(client):
+    pins = client.get("/api/v1/restaurants/pins").json()
+    assert pins and all(p["lat"] and p["lng"] for p in pins)
+    osaka = client.get("/api/v1/restaurants/pins?prefecture=27").json()
+    assert 0 < len(osaka) < len(pins)

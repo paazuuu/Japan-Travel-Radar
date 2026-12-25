@@ -10,8 +10,9 @@ from sqlalchemy import cast, func, select
 from sqlalchemy.orm import Session
 
 from app.db import get_db
+from app.filters import prefecture_id
 from app.models import Restaurant
-from app.schemas import RestaurantOut
+from app.schemas import RestaurantOut, RestaurantPin
 
 router = APIRouter(prefix="/restaurants", tags=["restaurants"])
 
@@ -48,6 +49,28 @@ def list_restaurants(
         stmt = stmt.where(Restaurant.fish.is_(fish))
     stmt = stmt.order_by(Restaurant.updated_at.desc()).limit(limit).offset(offset)
     return [_row_to_out(r) for r in db.execute(stmt).all()]
+
+
+@router.get("/pins", response_model=list[RestaurantPin])
+def restaurant_pins(
+    db: Session = Depends(get_db),
+    prefecture: str | None = Query(default=None, pattern=r"^\d{2}$"),
+    limit: int = Query(default=5000, ge=1, le=10000),
+) -> list[RestaurantPin]:
+    """Every restaurant with a location, reduced to what a map marker needs."""
+    stmt = (
+        select(Restaurant.id, Restaurant.name, Restaurant.category, _LAT, _LNG, Restaurant.price_min,
+               Restaurant.price_max, func.coalesce(Restaurant.official_url, Restaurant.source_url))
+        .where(Restaurant.location.isnot(None))
+    )
+    if prefecture:
+        stmt = stmt.where(Restaurant.prefecture_id == prefecture_id(prefecture))
+    stmt = stmt.order_by(Restaurant.updated_at.desc(), Restaurant.id).limit(limit)
+    return [
+        RestaurantPin(id=r[0], name=r[1], category=r[2], lat=r[3], lng=r[4],
+                      price_min=r[5], price_max=r[6], url=r[7])
+        for r in db.execute(stmt).all()
+    ]
 
 
 @router.get("/nearby", response_model=list[RestaurantOut])

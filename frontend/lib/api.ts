@@ -43,10 +43,34 @@ export interface SpotPin {
   trend_score?: number | null;
 }
 
+export interface RestaurantPin {
+  id: string;
+  name: string;
+  category?: string | null;
+  lat: number;
+  lng: number;
+  price_min?: number | null;
+  price_max?: number | null;
+  url?: string | null;
+}
+
+export interface Facet { value: string; label: string; count: number; }
+/** Filter values that some spot actually has; from /spots/facets. */
+export interface Facets {
+  total: number;
+  with_budget: number;
+  prefectures: Facet[];
+  categories: Facet[];
+  travel_types: Facet[];
+}
+
 export interface RankingItem {
   id: string;
   name: string;
   category?: string | null;
+  prefecture?: string | null;
+  estimated_budget_min?: number | null;
+  estimated_budget_max?: number | null;
   lat?: number | null;
   lng?: number | null;
   image_url?: string | null;
@@ -141,8 +165,12 @@ const getAdmin = <T>(path: string) => {
 
 // ---- server-side fetchers ----
 export const api = {
-  rankings: (kind: string, category = "") =>
-    getPublic<RankingItem[]>(`rankings/${kind}?limit=12${category ? `&category=${category}` : ""}`),
+  rankings: (kind: string, filters: object = {}, limit = 12) => {
+    const query = new URLSearchParams({ limit: String(limit) });
+    for (const [key, value] of Object.entries(filters)) if (value) query.set(key, value);
+    return getPublic<RankingItem[]>(`rankings/${kind}?${query}`);
+  },
+  facets: () => getPublic<Facets>("spots/facets"),
   spot: (id: string) => getPublic<Spot>(`spots/${encodeURIComponent(id)}`),
   similarSpots: (id: string, limit = 6) =>
     getPublic<Spot[]>(`spots/${encodeURIComponent(id)}/similar?limit=${limit}`),
@@ -161,5 +189,12 @@ export const api = {
   events: (params = "") => getPublic<EventItem[]>(`events?${params}`),
   admin: getAdmin,
 };
+
+/** 無料 / ¥400 / ¥800–¥20,000; null when nothing is known. */
+export function priceRange(min?: number | null, max?: number | null): string | null {
+  if (min == null && max == null) return null;
+  if ((max ?? min) === 0) return "無料";
+  return min === max || max == null || min == null ? yen(min ?? max) : `${yen(min)}–${yen(max)}`;
+}
 
 export const yen = (n?: number | null) => (n == null ? "—" : `¥${n.toLocaleString()}`);

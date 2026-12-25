@@ -19,19 +19,26 @@ def connect() -> psycopg.Connection:
     return psycopg.connect(_dsn())
 
 
-def fetch_spots_needing_analysis(conn: psycopg.Connection, limit: int = 500) -> list[tuple]:
-    """Spots with no analysis yet, or edited after their last analysis."""
+def fetch_spots_needing_analysis(conn: psycopg.Connection, limit: int = 500,
+                                 current_rules: str | None = None) -> list[tuple]:
+    """Spots with no analysis yet, or edited after their last analysis.
+
+    With `current_rules`, also those analysed by an older version of the rules.
+    """
     with conn.cursor() as cur:
         cur.execute(
             """
-            SELECT s.id, s.name, s.description, s.category
+            SELECT s.id, s.name, s.description, s.category, s.subcategory
             FROM spots s
             LEFT JOIN spot_analyses a ON a.spot_id = s.id
-            WHERE a.id IS NULL OR (a.reviewed = false AND s.updated_at > a.generated_at)
+            WHERE a.id IS NULL
+               OR (a.reviewed = false
+                   AND (s.updated_at > a.generated_at
+                        OR (a.model LIKE 'rule-based/%%' AND a.model <> %s::text)))
             ORDER BY s.updated_at DESC
             LIMIT %s
             """,
-            (limit,),
+            (current_rules, limit),
         )
         return cur.fetchall()
 

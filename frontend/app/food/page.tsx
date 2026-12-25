@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { api, yen } from "../../lib/api";
+import { api, priceRange } from "../../lib/api";
 import { Thumb } from "../../components/SpotCard";
 
 function attrs(r: {
@@ -35,7 +35,7 @@ export default async function FoodPage({
           <div key={r.id} className="card">
             <Thumb src={r.image_url} alt={r.name} emoji="🍽" />
             <div className="title">{r.name}</div>
-            <div className="meta">{r.category ?? "—"} · {yen(r.price_min)}–{yen(r.price_max)}</div>
+            <div className="meta">{r.category ?? "—"} · {priceRange(r.price_min, r.price_max) ?? "価格不明"}</div>
             <div className="tagrow">{attrs(r).map((a) => <span key={a} className="badge">{a}</span>)}</div>
             {r.source_url && (
               <a className="badge official small" href={r.source_url} target="_blank" rel="noreferrer">出典</a>

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import uuid
+from typing import get_args
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from geoalchemy2 import Geography, Geometry
@@ -11,8 +12,9 @@ from sqlalchemy import cast, func, select
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.models import Spot, SpotAnalysis, TrendScore
-from app.schemas import AnalysisOut, SpotOut, SpotPin
+from app.filters import SpotFilter, TravelType
+from app.models import Prefecture, Spot, SpotAnalysis, TrendScore
+from app.schemas import AnalysisOut, Facet, FacetsOut, SpotOut, SpotPin
 
 router = APIRouter(prefix="/spots", tags=["spots"])
 
@@ -100,7 +102,7 @@ def nearby_spots(
 @router.get("/pins", response_model=list[SpotPin])
 def spot_pins(
     db: Session = Depends(get_db),
-    category: str | None = Query(default=None),
+    where: SpotFilter = Depends(),
     limit: int = Query(default=5000, ge=1, le=10000),
 ) -> list[SpotPin]:
     """Every published spot with a location, reduced to what a map marker needs."""
@@ -110,17 +112,46 @@ def spot_pins(
         .outerjoin(
             TrendScore, (TrendScore.spot_id == Spot.id) & (TrendScore.score_date == latest)
         )
+        .outerjoin(_A, _A.spot_id == Spot.id)
         .where(Spot.status == "published")
         .where(Spot.location.isnot(None))
     )
-    if category:
-        stmt = stmt.where(Spot.category == category)
-    stmt = stmt.order_by(TrendScore.trend_score.desc().nulls_last(), Spot.id).limit(limit)
+    stmt = where.apply(stmt).order_by(TrendScore.trend_score.desc().nulls_last(), Spot.id).limit(limit)
     return [
         SpotPin(id=r[0], name=r[1], category=r[2], lat=r[3], lng=r[4],
                 trend_score=float(r[5]) if r[5] is not None else None)
         for r in db.execute(stmt).all()
     ]
+
+
+@router.get("/facets", response_model=FacetsOut)
+def spot_facets(db: Session = Depends(get_db)) -> FacetsOut:
+    """Filter choices that lead somewhere: only values some published spot has."""
+    published = Spot.status == "published"
+    total, with_budget = db.execute(
+        select(func.count(), func.count(Spot.estimated_budget_min)).where(published)
+    ).one()
+    prefectures = db.execute(
+        select(Prefecture.code, Prefecture.name, func.count())
+        .join(Spot, Spot.prefecture_id == Prefecture.id).where(published)
+        .group_by(Prefecture.code, Prefecture.name).order_by(Prefecture.code)
+    ).all()
+    categories = db.execute(
+        select(Spot.category, func.count()).where(published, Spot.category.isnot(None))
+        .group_by(Spot.category).order_by(func.count().desc(), Spot.category)
+    ).all()
+    kinds = (
+        select(func.jsonb_array_elements_text(_A.travel_types).label("kind"))
+        .join(Spot, Spot.id == _A.spot_id).where(published).subquery()
+    )
+    travel_types = dict(db.execute(select(kinds.c.kind, func.count()).group_by(kinds.c.kind)).all())
+    return FacetsOut(
+        total=total, with_budget=with_budget,
+        prefectures=[Facet(value=c, label=n, count=k) for c, n, k in prefectures],
+        categories=[Facet(value=c, label=c, count=k) for c, k in categories],
+        travel_types=[Facet(value=t, label=t, count=travel_types[t])
+                      for t in get_args(TravelType) if t in travel_types],
+    )
 
 
 def _haversine_km(a_lat, a_lng, b_lat, b_lng) -> float | None:

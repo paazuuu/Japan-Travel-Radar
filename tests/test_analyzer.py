@@ -41,3 +41,16 @@ def test_structured_output_shape():
     for key in ["summary", "categories", "tags", "best_season",
                 "travel_types", "food_tags", "confidence"]:
         assert key in r
+
+
+def test_travel_types_come_from_the_kind_of_place_too():
+    # Collected spots often have only a name and a kind.
+    assert {"couple"} <= set(analyze("清滝山", None, "sightseeing", "viewpoint").travel_types)
+    assert {"family", "couple"} <= set(analyze("X", None, None, "aquarium").travel_types)
+    assert "solo" in analyze("平等院", None, "sightseeing", "temple").travel_types
+    assert analyze("X", None, None, "attraction").travel_types == []
+
+
+def test_prefecture_names_are_not_read_as_landscape():
+    assert "山" not in analyze("和歌山県立近代美術館", None, "culture").tags
+    assert "山" in analyze("六甲山", None, "nature").tags

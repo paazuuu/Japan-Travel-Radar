@@ -11,9 +11,11 @@ invent facts (hours, prices, "open now") — see 05 "行わせない".
 
 from __future__ import annotations
 
+import re
 from dataclasses import asdict, dataclass, field
 
-MODEL_ID = "rule-based/v1"
+# Bump when the rules change: rows from older rules are then analysed again.
+MODEL_ID = "rule-based/v2"
 
 # Keyword -> spot tag (05 スポットタグ)
 _TAG_RULES: dict[str, list[str]] = {
@@ -87,6 +89,21 @@ class AnalysisResult:
         return asdict(self)
 
 
+# Kind of place (our seeds and OSM tags) -> travel type. Collected spots often have
+# no description, so for them this is the only signal.
+_TRAVEL_BY_KIND: dict[str, set[str]] = {
+    "family": {"aquarium", "zoo", "theme_park", "themepark", "park", "beach", "ferriswheel", "garden"},
+    "couple": {"viewpoint", "tower", "ferriswheel", "waterfront", "aquarium", "garden", "scenery"},
+    "solo": {"temple", "shrine", "buddhist", "shinto", "museum", "art-museum", "gallery", "castle",
+             "castle-ruins", "ruins", "architecture"},
+    "day_trip": {"castle", "castle-ruins", "shrine", "shinto", "park", "hotspring", "waterfall", "beach",
+                 "peak", "mountain", "island", "lake", "scenery", "theme_park", "themepark"},
+}
+
+# Prefecture names that contain rule words: 和歌山 is not a mountain, 広島 no island.
+_PLACE_NAMES = re.compile("和歌山|岡山|富山|山形|山梨|山口|福島|広島|徳島|鹿児島|島根|愛媛|宮城|茨城")
+
+
 def _match(text: str, rules) -> list[str]:
     hits: list[str] = []
     for label, kws in (rules.items() if isinstance(rules, dict) else rules):
@@ -96,9 +113,9 @@ def _match(text: str, rules) -> list[str]:
 
 
 def analyze(name: str, description: str | None = None,
-            category: str | None = None) -> AnalysisResult:
+            category: str | None = None, subcategory: str | None = None) -> AnalysisResult:
     """Rule-based classification. Deterministic and side-effect free."""
-    text = f"{name} {description or ''} {category or ''}".lower()
+    text = _PLACE_NAMES.sub("", f"{name} {description or ''} {category or ''}").lower()
 
     tags = _match(text, _TAG_RULES)
     categories = [c for c, kws in _CATEGORY_RULES if any(kw.lower() in text for kw in kws)]
@@ -106,10 +123,11 @@ def analyze(name: str, description: str | None = None,
         categories.insert(0, category)
     best_season = _match(text, _SEASON_RULES)
     travel_types = _match(text, _TRAVEL_RULES)
+    travel_types += [t for t, kinds in _TRAVEL_BY_KIND.items() if (subcategory or "").lower() in kinds]
     food_tags = _match(text, _FOOD_RULES)
 
     # Confidence reflects how much signal we found (05: 根拠がなければ低信頼).
-    signals = len(tags) + len(categories) + len(best_season) + len(travel_types)
+    signals = len(tags) + len(categories) + len(best_season) + len(set(travel_types))
     if signals == 0:
         confidence = 0.2
         evidence = "no keyword signal; classification is a weak guess"

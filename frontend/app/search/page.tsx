@@ -33,7 +33,7 @@ export default async function SearchPage({
 
       {q && (
         <div className="tabs">
-          {CATEGORIES.map(([c, label]) => (
+          {[["", "すべて"], ...Object.entries(CATEGORIES)].map(([c, label]) => (
             <Link key={c || "all"} href={href(c)} className={c === category ? "active" : ""}>{label}</Link>
           ))}
         </div>

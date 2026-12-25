@@ -9,6 +9,7 @@ import os
 import time
 
 import db as dbmod
+from analyzer import MODEL_ID
 from llm import analyze_best, llm_available
 from ranking import run_ranking_once
 
@@ -16,14 +17,17 @@ from ranking import run_ranking_once
 def run_analysis_once() -> int:
     conn = dbmod.connect()
     done: set = set()
+    # Refresh results of older rules, unless each one would be a paid LLM call.
+    rules = None if llm_available() else MODEL_ID
     try:
         while True:
             # Skipping ids already done guarantees this ends even for a row that
             # keeps looking stale (e.g. an updated_at in the future).
-            spots = [s for s in dbmod.fetch_spots_needing_analysis(conn) if s[0] not in done]
-            for spot_id, name, description, category in spots:
+            pending = dbmod.fetch_spots_needing_analysis(conn, current_rules=rules)
+            spots = [s for s in pending if s[0] not in done]
+            for spot_id, name, description, category, subcategory in spots:
                 # LLM when AI_API_KEY is set, else deterministic rule-based fallback.
-                result = analyze_best(name, description, category)
+                result = analyze_best(name, description, category, subcategory)
                 dbmod.upsert_analysis(conn, spot_id, result)
                 done.add(spot_id)
             # The free rule-based path clears the whole backlog; the paid LLM
