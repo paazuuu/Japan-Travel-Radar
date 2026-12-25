@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import uuid
+from datetime import date
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -117,18 +119,18 @@ class UserOut(BaseModel):
 
 
 class PlanRequest(BaseModel):
-    origin: str = "大阪"
-    origin_lat: float | None = None
-    origin_lng: float | None = None
-    start_date: str | None = None
-    days: int = 1
-    budget: int | None = 5000
-    party_size: int = 1
-    transport: str = "train"          # train / car / walk
-    purpose: str | None = None        # e.g. "絶景"
-    food: str | None = None           # e.g. "魚"
-    travel_type: str | None = None    # e.g. "couple"
-    max_spots: int = 3
+    origin: str = Field(default="大阪", min_length=1, max_length=100)
+    origin_lat: float | None = Field(default=None, ge=-90, le=90)
+    origin_lng: float | None = Field(default=None, ge=-180, le=180)
+    start_date: date | None = None
+    days: int = Field(default=1, ge=1, le=1)   # only day trips can be planned so far
+    budget: int | None = Field(default=5000, ge=0, le=10_000_000)
+    party_size: int = Field(default=1, ge=1, le=20)
+    transport: Literal["train", "car", "walk"] = "train"
+    purpose: str | None = Field(default=None, max_length=100)     # e.g. "絶景"
+    food: str | None = Field(default=None, max_length=100)        # e.g. "魚"
+    travel_type: str | None = Field(default=None, max_length=30)  # e.g. "couple"
+    max_spots: int = Field(default=3, ge=1, le=4)
 
 
 class PlanItemOut(BaseModel):
@@ -137,7 +139,7 @@ class PlanItemOut(BaseModel):
     label: str
     start_time: str | None = None
     end_time: str | None = None
-    estimated_cost: int = 0
+    estimated_cost: int | None = None  # None = price not known
     travel_time: int = 0
     spot_id: uuid.UUID | None = None
     restaurant_id: uuid.UUID | None = None
@@ -153,7 +155,7 @@ class PlanOut(BaseModel):
     transport: str
     summary: str | None = None
     total_cost: int | None = None
-    within_budget: bool | None = None
+    within_budget: bool | None = None  # None = cannot be told
     items: list[PlanItemOut] = []
 
 

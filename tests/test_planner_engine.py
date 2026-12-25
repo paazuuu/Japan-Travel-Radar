@@ -81,3 +81,29 @@ def test_shortest_loop_beats_nearest_neighbour():
     assert sorted(c.id for c in best) == ["e1", "e2", "w1", "w2"]
     assert length(best) < length(engine.order_by_nearest(origin, cands))
     assert engine.order_shortest_loop(origin, []) == []
+
+
+def _trip(spots, restaurant=None, **kw):
+    return engine.build_itinerary(origin=(34.70, 135.50), origin_name="大阪", ordered_spots=spots,
+                                  restaurant=restaurant, transport="train", party_size=2,
+                                  **{"budget": 100_000, **kw})
+
+
+def test_unknown_price_is_not_free():
+    known = engine.Candidate("a", "a", 34.71, 135.51, entrance=500)
+    unknown = engine.Candidate("b", "b", 34.72, 135.52, entrance=None)
+    assert _trip([known]).within_budget is True
+    res = _trip([known, unknown])
+    assert res.items[2].estimated_cost is None
+    assert (res.entrance_cost, res.unknown_costs, res.within_budget) == (1000, 1, None)
+    assert _trip([known, unknown], budget=1).within_budget is False  # already over without it
+    assert _trip([known], budget=None).within_budget is None
+
+
+def test_lunch_is_at_the_break_nearest_noon():
+    near = [engine.Candidate(str(i), str(i), 34.70, 135.50, stay_min=m) for i, m in enumerate((170, 240, 60))]
+    food = engine.Candidate("r", "店", 34.70, 135.50, entrance=1000)
+    res = _trip(near, food)
+    assert [i.kind for i in res.items] == ["depart", "spot", "meal", "spot", "spot", "return"]
+    assert res.items[2].start_time == "11:00"  # waits until restaurants open
+    assert _trip([], food).items[1].kind == "meal"

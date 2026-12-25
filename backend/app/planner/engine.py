@@ -19,6 +19,11 @@ TRANSPORT = {
 }
 DETOUR = 1.3          # straight-line -> real path factor
 DEFAULT_STAY_MIN = 90
+START_MIN = 8 * 60            # leave at 08:00
+NOON = 12 * 60
+RESTAURANT_OPENS = 11 * 60
+MEAL_MIN = 60
+LATEST_RETURN = 22 * 60       # a day trip is home by then
 
 
 def haversine_m(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
@@ -52,7 +57,7 @@ class Candidate:
     lat: float
     lng: float
     stay_min: int = DEFAULT_STAY_MIN
-    entrance: int = 0            # per person
+    entrance: int | None = 0     # per person (the meal price for a restaurant); None = not known
     trend_score: float = 0.0
     tags: list[str] = field(default_factory=list)
     source_url: str | None = None
@@ -94,11 +99,8 @@ def order_shortest_loop(origin: tuple[float, float], candidates: list[Candidate]
     return [candidates[i - 1] for i in best]
 
 
-def _add_minutes(hhmm: str, minutes: int) -> str:
-    h, m = map(int, hhmm.split(":"))
-    total = h * 60 + m + minutes
-    total %= 24 * 60
-    return f"{total // 60:02d}:{total % 60:02d}"
+def _hhmm(minutes: int) -> str:
+    return f"{minutes // 60 % 24:02d}:{minutes % 60:02d}"
 
 
 @dataclass
@@ -108,7 +110,7 @@ class PlanItem:
     label: str
     start_time: str
     end_time: str
-    estimated_cost: int
+    estimated_cost: int | None   # None = price not known
     travel_time: int
     ref_id: str | None = None
     source_url: str | None = None
@@ -120,8 +122,25 @@ class PlanResult:
     transport_cost: int
     food_cost: int
     entrance_cost: int
-    total_cost: int
-    within_budget: bool
+    total_cost: int              # of what is known
+    unknown_costs: int           # stops whose price is not known, so not in the total
+    within_budget: bool | None   # None: no budget given, or it cannot be told
+    end_min: int                 # minutes after midnight of the first day
+
+
+def _leg_min(a: tuple[float, float], b: tuple[float, float], transport: str) -> int:
+    return travel_time_min(haversine_m(*a, *b), transport)
+
+
+def lunch_position(origin: tuple[float, float], ordered_spots: list[Candidate], transport: str) -> int:
+    """After how many spots to have lunch: the break between spots nearest to noon."""
+    clock, cur, best, best_gap = START_MIN, origin, 0, None
+    for i, spot in enumerate(ordered_spots, 1):
+        clock += _leg_min(cur, (spot.lat, spot.lng), transport) + spot.stay_min
+        cur = (spot.lat, spot.lng)
+        if best_gap is None or abs(clock - NOON) < best_gap:
+            best, best_gap = i, abs(clock - NOON)
+    return best
 
 
 def build_itinerary(
@@ -133,70 +152,50 @@ def build_itinerary(
     transport: str,
     party_size: int,
     budget: int | None,
-    start_time: str = "08:00",
 ) -> PlanResult:
     """Assemble a single-day itinerary with times, legs, and a budget breakdown."""
-    items: list[PlanItem] = []
-    seq = 0
-    transport_cost = food_cost = entrance_cost = 0
-    clock = start_time
-    cur = origin
+    clock, cur = START_MIN, origin
+    items = [PlanItem(0, "depart", f"{origin_name} 出発", _hhmm(clock), _hhmm(clock), 0, 0)]
+    transport_cost = food_cost = entrance_cost = unknown = 0
 
-    items.append(PlanItem(seq, "depart", f"{origin_name} 出発", clock, clock, 0, 0))
-    seq += 1
+    stops: list[Candidate] = list(ordered_spots)
+    if restaurant:
+        stops.insert(lunch_position(origin, ordered_spots, transport), restaurant)
 
-    lunch_inserted = False
+    for stop in stops:
+        meal = stop is restaurant
+        travel = _leg_min(cur, (stop.lat, stop.lng), transport)
+        transport_cost += leg_cost(haversine_m(*cur, stop.lat, stop.lng), transport, party_size)
+        arrive = clock + travel
+        if meal:
+            arrive = max(arrive, RESTAURANT_OPENS)
+        clock = arrive + (MEAL_MIN if meal else stop.stay_min)
+        cur = (stop.lat, stop.lng)
 
-    def insert_lunch(seq_i: int, clk: str, position: tuple[float, float]):
-        nonlocal transport_cost, food_cost
-        rdist = haversine_m(position[0], position[1], restaurant.lat, restaurant.lng)
-        rtmin = travel_time_min(rdist, transport)
-        transport_cost += leg_cost(rdist, transport, party_size)
-        meal_start = _add_minutes(clk, rtmin)
-        meal_end = _add_minutes(meal_start, 60)
-        mcost = restaurant.entrance * party_size  # `entrance` carries the meal price for restaurants
-        food_cost += mcost
-        items.append(PlanItem(seq_i, "meal", f"昼食: {restaurant.name}", meal_start, meal_end,
-                              mcost, rtmin, restaurant.id, restaurant.source_url))
-        return meal_end, (restaurant.lat, restaurant.lng)
+        cost = None if stop.entrance is None else stop.entrance * party_size
+        if cost is None:
+            unknown += 1
+        elif meal:
+            food_cost += cost
+        else:
+            entrance_cost += cost
+        what = ("昼食" if arrive < 15 * 60 else "食事") if meal else "観光"
+        items.append(PlanItem(len(items), "meal" if meal else "spot", f"{what}: {stop.name}",
+                              _hhmm(arrive), _hhmm(clock), cost, travel, stop.id, stop.source_url))
 
-    for spot in ordered_spots:
-        # Insert lunch around midday, before heading to the next spot.
-        if restaurant and not lunch_inserted and clock >= "11:30":
-            clock, cur = insert_lunch(seq, clock, cur)
-            seq += 1
-            lunch_inserted = True
-
-        dist = haversine_m(cur[0], cur[1], spot.lat, spot.lng)
-        tmin = travel_time_min(dist, transport)
-        transport_cost += leg_cost(dist, transport, party_size)
-        arrive = _add_minutes(clock, tmin)
-        depart_spot = _add_minutes(arrive, spot.stay_min)
-        ecost = spot.entrance * party_size
-        entrance_cost += ecost
-        items.append(PlanItem(seq, "spot", f"観光: {spot.name}", arrive, depart_spot,
-                              ecost, tmin, spot.id, spot.source_url))
-        seq += 1
-        clock = depart_spot
-        cur = (spot.lat, spot.lng)
-
-    # Fallback: ensure a meal is included when a restaurant is available.
-    if restaurant and not lunch_inserted:
-        clock, cur = insert_lunch(seq, clock, cur)
-        seq += 1
-        lunch_inserted = True
-
-    # Return leg to origin.
-    dist = haversine_m(cur[0], cur[1], origin[0], origin[1])
-    tmin = travel_time_min(dist, transport)
-    tcost = leg_cost(dist, transport, party_size)
-    transport_cost += tcost
-    ret = _add_minutes(clock, tmin)
-    items.append(PlanItem(seq, "return", f"{origin_name} 着", ret, ret, 0, tmin))
+    travel = _leg_min(cur, origin, transport)
+    transport_cost += leg_cost(haversine_m(*cur, *origin), transport, party_size)
+    clock += travel
+    items.append(PlanItem(len(items), "return", f"{origin_name} 着", _hhmm(clock), _hhmm(clock), 0, travel))
 
     total = transport_cost + food_cost + entrance_cost
-    within = budget is None or total <= budget
-    return PlanResult(items, transport_cost, food_cost, entrance_cost, total, within)
+    if budget is None:
+        within = None
+    elif total > budget:
+        within = False
+    else:
+        within = None if unknown else True
+    return PlanResult(items, transport_cost, food_cost, entrance_cost, total, unknown, within, clock)
 
 
 # Purpose keyword -> preferred spot tags (08 example: 絶景, 写真映え ...)

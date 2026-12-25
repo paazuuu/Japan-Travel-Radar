@@ -11,7 +11,7 @@ interface PlanItem {
   label: string;
   start_time?: string | null;
   end_time?: string | null;
-  estimated_cost: number;
+  estimated_cost: number | null;
   travel_time: number;
   spot_id?: string | null;
   source_url?: string | null;
@@ -26,6 +26,7 @@ interface Plan {
   items: PlanItem[];
 }
 
+const ORIGINS = ["大阪", "梅田", "新大阪", "難波", "天王寺", "関西空港", "京都", "神戸", "三宮", "姫路", "奈良", "和歌山", "大津"];
 const ICON: Record<string, string> = { depart: "🚉", spot: "📸", meal: "🍽", cafe: "☕", return: "🏠" };
 
 export default function PlannerPage() {
@@ -55,18 +56,22 @@ export default function PlannerPage() {
         body: JSON.stringify({ ...form, days: 1 }),
       });
       if (!res.ok) {
-        setError(`生成に失敗しました (${res.status})。seedデータが必要です。`);
+        const detail = (await res.json().catch(() => null))?.detail;
+        setError(typeof detail === "string" ? detail : res.status === 422
+          ? "入力内容を確認してください（予算は0円以上、人数は1〜20人、スポット数は1〜4）"
+          : `生成に失敗しました (${res.status})`);
         return;
       }
       setPlan(await res.json());
-    } catch (e: any) {
-      setError(String(e));
+    } catch {
+      setError("サーバーに接続できませんでした。時間をおいてもう一度お試しください。");
     } finally {
       setLoading(false);
     }
   }
 
   const set = (k: string, v: string | number) => setForm({ ...form, [k]: v });
+  const unknown = plan?.items.filter((i) => i.estimated_cost == null).length ?? 0;
   const sources = plan?.items.filter((i) => i.source_url) ?? [];
 
   return (
@@ -76,17 +81,18 @@ export default function PlannerPage() {
 
       <div className="card" style={{ gap: "0.6rem" }}>
         <label className="small">出発地
-          <input value={form.origin} onChange={(e) => set("origin", e.target.value)} style={inp} />
+          <input value={form.origin} list="origins" onChange={(e) => set("origin", e.target.value)} style={inp} />
+          <datalist id="origins">{ORIGINS.map((o) => <option key={o} value={o} />)}</datalist>
         </label>
         <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
           <label className="small">予算(円)
-            <input type="number" value={form.budget} onChange={(e) => set("budget", Number(e.target.value))} style={inp} />
+            <input type="number" min={0} value={form.budget} onChange={(e) => set("budget", Number(e.target.value))} style={inp} />
           </label>
           <label className="small">人数
-            <input type="number" value={form.party_size} onChange={(e) => set("party_size", Number(e.target.value))} style={inp} />
+            <input type="number" min={1} max={20} value={form.party_size} onChange={(e) => set("party_size", Number(e.target.value))} style={inp} />
           </label>
           <label className="small">スポット数
-            <input type="number" value={form.max_spots} onChange={(e) => set("max_spots", Number(e.target.value))} style={inp} />
+            <input type="number" min={1} max={4} value={form.max_spots} onChange={(e) => set("max_spots", Number(e.target.value))} style={inp} />
           </label>
         </div>
         <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
@@ -114,8 +120,9 @@ export default function PlannerPage() {
           <h2>プラン</h2>
           <p>{plan.summary}</p>
           <div className="tagrow">
-            <span className={`badge ${plan.within_budget ? "official" : "hot"}`}>
-              合計 {yen(plan.total_cost)}（{plan.within_budget ? "予算内" : "予算超過"}）
+            <span className={`badge ${plan.within_budget ? "official" : plan.within_budget === false ? "hot" : ""}`}>
+              合計 約{yen(plan.total_cost)}{unknown > 0 && `＋料金不明${unknown}件`}
+              {plan.within_budget != null && `（${plan.within_budget ? "予算内" : "予算超過"}）`}
             </span>
             <button
               className="fav"
@@ -135,7 +142,7 @@ export default function PlannerPage() {
                 <div>
                   <div className="title">{ICON[it.kind] ?? "•"} {it.start_time} {it.label}</div>
                   <div className="small muted">
-                    {it.travel_time > 0 ? `移動 ${it.travel_time}分` : ""}{it.estimated_cost > 0 ? ` · ${yen(it.estimated_cost)}` : ""}
+                    {it.travel_time > 0 ? `移動 ${it.travel_time}分` : ""}{it.estimated_cost == null ? " · 料金不明" : it.estimated_cost > 0 ? ` · ${yen(it.estimated_cost)}` : ""}
                     {it.spot_id ? " · " : ""}
                     {it.spot_id && <Link href={`/spots/${it.spot_id}`}>詳細</Link>}
                   </div>

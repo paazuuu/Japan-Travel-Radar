@@ -8,6 +8,7 @@ Everything produced is a DRAFT — never auto-published; a human reviews first.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 MODEL_ID = "template-zh/v1"
@@ -26,6 +27,9 @@ PHOTO_HINT_ZH = {
     "絶景": "登高远眺的观景台", "夜景": "傍晚到入夜的城市灯光", "桜": "樱花树下",
     "紅葉": "红叶背景", "海": "海边地平线", "写真映え": "标志性地标前",
 }
+
+
+_KANA = re.compile(r"[ぁ-ゖァ-ヺ]")
 
 
 @dataclass
@@ -48,21 +52,36 @@ def _zh_name(f: SpotFacts) -> str:
 
 
 def _tags_zh(f: SpotFacts) -> list[str]:
-    return [TAG_ZH.get(t, t) for t in f.tags]
+    return [t for t in (TAG_ZH.get(t, t) for t in f.tags) if not _KANA.search(t)]
+
+
+def _summary_zh(f: SpotFacts) -> str | None:
+    """The summary, unless it is still Japanese (no LLM to translate it)."""
+    summary = (f.summary or "").strip()
+    return summary if summary and not _KANA.search(summary) else None
+
+
+def _access_zh(f: SpotFacts) -> str | None:
+    """Station names are needed as they are, so Japanese is kept and marked."""
+    if f.access and _KANA.search(f.access):
+        return f"{f.access}（日语原文）"
+    return f.access
 
 
 def _seasons_zh(f: SpotFacts) -> str:
     if not f.best_season:
-        return "四季皆宜"
+        return "请查询官方信息"
     return "、".join(SEASON_ZH.get(s, s) for s in f.best_season)
 
 
 def _budget_zh(f: SpotFacts) -> str:
     if f.budget_min is None and f.budget_max is None:
-        return "免费或低消费"
+        return "请查询官方信息"
     lo = f.budget_min or 0
-    hi = f.budget_max or lo
-    return f"约 ¥{lo}–{hi}（日元）"
+    hi = max(lo, f.budget_max or 0)
+    if hi == 0:
+        return "免费"
+    return f"约 ¥{lo}（日元）" if lo == hi else f"约 ¥{lo}–{hi}（日元）"
 
 
 def _photo_zh(f: SpotFacts) -> str:
@@ -82,8 +101,8 @@ def xiaohongshu(f: SpotFacts) -> dict:
     return {
         "标题": f"【关西宝藏】{name}｜{('・'.join(tags[:2])) or '值得一去'}",
         "地点": f"{name}（日本·关西）",
-        "为什么值得去": f.summary or f"{name} 是关西地区的{CATEGORY_ZH.get(f.category or '', '热门')}地点。",
-        "交通": f.access or "建议查询官方交通信息",
+        "为什么值得去": _summary_zh(f) or f"{name} 是关西地区的{CATEGORY_ZH.get(f.category or '', '热门')}地点。",
+        "交通": _access_zh(f) or "建议查询官方交通信息",
         "预算": _budget_zh(f),
         "推荐时间": _seasons_zh(f),
         "拍照位置": _photo_zh(f),
@@ -98,10 +117,10 @@ def wechat(f: SpotFacts) -> dict:
     name = _zh_name(f)
     paras = [
         f"{name} 位于日本关西地区，是一处{CATEGORY_ZH.get(f.category or '', '值得一游')}的目的地。",
-        (f.summary or "").strip() or f"{name} 以其独特的景观吸引着众多旅行者。",
+        _summary_zh(f) or f"{name} 以其独特的景观吸引着众多旅行者。",
         f"最佳前往时间：{_seasons_zh(f)}。建议停留 {f.stay_min or 90} 分钟左右。",
         f"预算参考：{_budget_zh(f)}。",
-        f"交通：{f.access or '请参考官方信息'}。",
+        f"交通：{_access_zh(f) or '请参考官方信息'}。",
         f"信息来源：{f.source_url or '本站数据库'}。{_needs_review_note()}",
     ]
     return {
@@ -117,9 +136,9 @@ def video_script(f: SpotFacts) -> dict:
     scenes = [
         {"time": "0-3秒", "type": "Hook", "text": f"你还没去过关西的{name}？"},
         {"time": "3-10秒", "type": "场所介绍", "text": f"{name}，日本关西的{CATEGORY_ZH.get(f.category or '', '人气')}地点。"},
-        {"time": "10-30秒", "type": "见どころ", "text": (f.summary or f"{name}的看点：{('、'.join(tags[:3])) or '绝美风景'}。")},
+        {"time": "10-30秒", "type": "看点", "text": (_summary_zh(f) or f"{name}的看点：{('、'.join(tags[:3])) or '绝美风景'}。")},
         {"time": "30-45秒", "type": "美食", "text": "别忘了品尝周边的当地美食。"},
-        {"time": "45-60秒", "type": "交通・预算", "text": f"交通：{f.access or '见官方信息'}；预算 {_budget_zh(f)}。"},
+        {"time": "45-60秒", "type": "交通·预算", "text": f"交通：{_access_zh(f) or '见官方信息'}；预算 {_budget_zh(f)}。"},
     ]
     return {"标题": f"60秒玩转 {name}", "scenes": scenes, "note": _needs_review_note(), "_source_url": f.source_url}
 
