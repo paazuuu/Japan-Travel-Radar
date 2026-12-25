@@ -49,6 +49,7 @@ GET /spots/{id}/similar?limit=6
 GET /spots/pins?category=onsen&limit=5000
 ```
 
+- 絞り込みはランキングと共通（下記）。飲食店は `GET /restaurants/pins?prefecture=27`。
 - 位置情報のある公開スポットを、マーカーに必要な項目（id / name / category / lat / lng / trend_score）だけでスコア順に返す。
 
 ## キャッシュとレート制限
@@ -70,7 +71,12 @@ GET /rankings/trending
 GET /rankings/popular
 GET /rankings/seasonal
 GET /rankings/food
+GET /rankings/trending?prefecture=26&category=sightseeing&travel_type=solo&max_budget=1000
+GET /spots/facets
 ```
+
+- 絞り込み: `prefecture`（JIS都道府県コード）、`category`、`travel_type`（family / couple / solo / day_trip）、`max_budget`（円。最低予算がこの額以下。予算不明は含めない）。
+- `/spots/facets` は、実際にスポットがある選択肢と件数を返す。
 
 ## Events
 

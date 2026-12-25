@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { api, yen } from "../lib/api";
+import { api, priceRange } from "../lib/api";
 import { EventCard } from "../components/EventCard";
 import { RankingCard, SpotCard, Thumb } from "../components/SpotCard";
 
@@ -76,7 +76,7 @@ export default async function Home() {
                 <Link key={r.id} href="/food" className="card">
                   <Thumb src={r.image_url} alt={r.name} emoji="🍽" />
                   <div className="title clamp-2">{r.name}</div>
-                  <div className="meta">{r.category ?? "—"} · {yen(r.price_min)}–{yen(r.price_max)}</div>
+                  <div className="meta">{r.category ?? "—"} · {priceRange(r.price_min, r.price_max) ?? "価格不明"}</div>
                 </Link>
               ))}
         </div>

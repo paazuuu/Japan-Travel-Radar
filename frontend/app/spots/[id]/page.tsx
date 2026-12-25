@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { api, yen } from "../../../lib/api";
+import { api, priceRange } from "../../../lib/api";
+import { categoryLabel } from "../../../lib/categories";
 import { SpotCard, Tags, Thumb } from "../../../components/SpotCard";
 import { SpotActions } from "../../../components/SpotActions";
 import { Weather } from "../../../components/Weather";
@@ -42,7 +43,7 @@ export default async function SpotDetail({
         {spot.trend_score != null && <span className="badge hot">🔥 {spot.trend_score.toFixed(0)}</span>}
       </div>
       <div className="meta">
-        {spot.category ?? "—"}{spot.subcategory ? ` / ${spot.subcategory}` : ""}
+        {categoryLabel(spot.category)}{spot.subcategory ? ` / ${spot.subcategory}` : ""}
         {spot.best_season ? ` · おすすめ: ${spot.best_season}` : ""}
       </div>
 
@@ -59,7 +60,7 @@ export default async function SpotDetail({
 
       <div className="card" style={{ marginTop: "1rem" }}>
         <div className="meta">滞在目安: {spot.recommended_stay_minutes ?? "—"} 分</div>
-        <div className="meta">予算: {yen(spot.estimated_budget_min)}–{yen(spot.estimated_budget_max)}</div>
+        <div className="meta">予算: {priceRange(spot.estimated_budget_min, spot.estimated_budget_max) ?? "—"}</div>
         <div className="meta">アクセス: {spot.access_text ?? "—"}</div>
         <div className="tagrow">
           {spot.official_url && <a className="badge official" href={spot.official_url} target="_blank" rel="noreferrer">公式サイト</a>}
@@ -99,7 +100,7 @@ export default async function SpotDetail({
         {(nearbySpots ?? []).filter((s) => s.id !== spot.id).slice(0, 6).map((s) => (
           <Link key={s.id} href={`/spots/${s.id}`} className="card">
             <div className="title">{s.name}</div>
-            <div className="meta">{s.category ?? "—"} · {(s.distance_m! / 1000).toFixed(1)}km</div>
+            <div className="meta">{categoryLabel(s.category)} · {(s.distance_m! / 1000).toFixed(1)}km</div>
           </Link>
         ))}
       </div>

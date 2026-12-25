@@ -72,11 +72,13 @@ def complete_json(system: str, user: str, max_tokens: int = 1024) -> dict | None
         return None
 
 
-def analyze_llm(name: str, description: str | None, category: str | None) -> AnalysisResult | None:
+def analyze_llm(name: str, description: str | None, category: str | None,
+                subcategory: str | None = None) -> AnalysisResult | None:
     """LLM-backed analysis; returns None to signal 'use the rule-based fallback'."""
     prompt = (
         "次のスポットを分析し、JSONで返してください。\n"
-        f"名称: {name}\n説明: {description or '（なし）'}\nカテゴリ: {category or '（不明）'}\n\n"
+        f"名称: {name}\n説明: {description or '（なし）'}\nカテゴリ: {category or '（不明）'}\n"
+        f"種類: {subcategory or '（不明）'}\n\n"
         "JSONスキーマ:\n"
         "{\n"
         '  "summary": "1文の要約(日本語, 事実のみ)",\n'
@@ -115,9 +117,11 @@ def analyze_llm(name: str, description: str | None, category: str | None) -> Ana
     )
 
 
-def analyze_best(name: str, description: str | None, category: str | None) -> AnalysisResult:
+def analyze_best(name: str, description: str | None, category: str | None,
+                 subcategory: str | None = None) -> AnalysisResult:
     """LLM when configured, else deterministic rule-based (never fails)."""
-    return analyze_llm(name, description, category) or analyze(name, description, category)
+    return (analyze_llm(name, description, category, subcategory)
+            or analyze(name, description, category, subcategory))
 
 
 __all__ = ["complete_json", "llm_available", "analyze_llm", "analyze_best", "MODEL_ID"]
