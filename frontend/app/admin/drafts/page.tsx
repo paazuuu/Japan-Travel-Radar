@@ -2,7 +2,7 @@ import { AdminList } from "../../../components/admin/AdminList";
 import { DraftButtons } from "../../../components/admin/DraftButtons";
 import { adminPage, requireAdmin } from "../../../lib/admin";
 
-const PLATFORMS: Record<string, string> = { xiaohongshu: "📕 小红书", wechat: "📗 微信公众号", video_script: "🎬 60秒動画台本" };
+const PLATFORMS: Record<string, string> = { xiaohongshu: "小红书", wechat: "微信公众号", video_script: "60秒動画台本" };
 const STATUSES = { draft: "未確認", approved: "承認済み", rejected: "却下" };
 
 interface Draft { spot_id: string; spot_name: string; platform: string; title: string | null; body: Record<string, unknown>; status: keyof typeof STATUSES; }

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Scene } from "../../components/Scene";
 import {
   CHANGED, getFavorites, getPlans, getRecent, getToken, removePlan,
   type SavedPlan, type SavedSpot,
@@ -30,48 +31,48 @@ export default function SavedPage() {
     setPlans(getPlans());
   }
 
-  const SpotList = ({ list }: { list: SavedSpot[] }) =>
-    list.length === 0 ? (
-      <p className="muted small">まだありません。</p>
-    ) : (
-      <div className="grid">
+  const SpotList = ({ list, empty }: { list: SavedSpot[]; empty: string }) =>
+    list.length === 0 ? <p className="muted">{empty}</p> : (
+      <ul className="columns">
         {list.map((s) => (
-          <Link key={s.id} href={`/spots/${s.id}`} className="card">
-            <div className="title">{s.name}</div>
-          </Link>
+          <li key={s.id}>
+            <Link href={`/spots/${s.id}`} className="row plain">
+              <div className="place-pic"><Scene name={s.name} /></div><h3>{s.name}</h3>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
     );
 
   return (
     <main>
       <h1>保存済み</h1>
 
-      <h2>⭐ お気に入り</h2>
-      <SpotList list={favorites} />
+      <h2>お気に入り</h2>
+      <SpotList list={favorites} empty="スポットのページで「お気に入り」を押すと、ここに並びます。" />
 
-      <h2>🕘 最近見たスポット</h2>
-      <SpotList list={recent} />
+      <h2>最近見たスポット</h2>
+      <SpotList list={recent} empty="まだありません。" />
 
-      <h2>🧳 保存した旅行プラン</h2>
+      <h2>保存した旅プラン</h2>
       {plans.length === 0 ? (
-        <p className="muted small">プランはまだありません。<Link href="/planner">プランを作成</Link>して保存できます。</p>
+        <p className="muted">まだありません。<Link href="/planner" className="link-inline">旅プランを作る</Link></p>
       ) : (
-        <div className="grid">
+        <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))" }}>
           {plans.map((p) => (
             <div key={p.id} className="card">
               <Link href={`/planner?plan=${p.id}`} className="title">{p.origin} のプラン</Link>
               <div className="small muted">{p.summary}</div>
-              <button className="fav" onClick={() => drop(p.id)}>削除</button>
+              <button className="fav" style={{ marginTop: "auto", alignSelf: "flex-start" }} onClick={() => drop(p.id)}>削除</button>
             </div>
           ))}
         </div>
       )}
 
-      <p className="small muted" style={{ marginTop: "1.5rem" }}>
+      <p className="note" style={{ marginTop: "2.5rem" }}>
         {signedIn
-          ? "※ お気に入りと保存プランはアカウントに保存され、他の端末でも見られます。履歴はこの端末だけに保存されます。"
-          : <>※ この端末のブラウザに保存されています。<Link href="/login">ログイン</Link>すると、お気に入りと保存プランを他の端末でも見られます。</>}
+          ? "お気に入りと保存プランはアカウントに保存され、他の端末でも見られます。履歴はこの端末だけに保存されます。"
+          : <>この端末のブラウザに保存されています。<Link href="/login" className="link-inline">ログイン</Link>すると、お気に入りと保存プランを他の端末でも見られます。</>}
       </p>
     </main>
   );
