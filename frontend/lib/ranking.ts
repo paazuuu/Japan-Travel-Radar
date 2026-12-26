@@ -4,6 +4,10 @@ export interface RankingFilterValues {
   category: string;
   travel_type: string;
   max_budget: string;
+  theme: string;
+  food: string;
+  transport: string;
+  period: string;
 }
 
 export function rankingHref(kind: string, values: RankingFilterValues): string {

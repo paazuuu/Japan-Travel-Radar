@@ -45,6 +45,16 @@ GET /spots/{id}/similar?limit=6
 - コンテンツベース推薦: 共通AIタグ（×3）＋共通旅行タイプ（×1）＋同カテゴリ（+2）＋近さ（〜100km で最大 +1）。
 - 自分自身は含まない。存在しない `id` は `404`。
 
+## 絞り込み（ランキング・地図で共通）
+
+- `prefecture`（JIS都道府県コード）、`category`、`travel_type`（family / couple / solo / day_trip）
+- `max_budget`（円。最低予算がこの額以下。予算不明は含めない）
+- `theme`: 絶景 / 写真映え / 夜景 / 花 / 桜 / 紅葉 / 海 / 山 / 温泉 / 歴史
+- `food`: fish / meat / local / vegetarian / vegan（約1km以内にお店がある）
+- `transport`: transit（車なしで行ける）/ station（駅から徒歩15分以内）。行き方が分からない場所は含まない
+- ランキングのみ `period`: day（最新）/ week / month（その期間の平均）
+- 選べる値と件数は `GET /spots/facets`
+
 ## Map pins（地図用）
 
 ```http
@@ -77,7 +87,7 @@ GET /rankings/trending?prefecture=26&category=sightseeing&travel_type=solo&max_b
 GET /spots/facets
 ```
 
-- 絞り込み: `prefecture`（JIS都道府県コード）、`category`、`travel_type`（family / couple / solo / day_trip）、`max_budget`（円。最低予算がこの額以下。予算不明は含めない）。
+- 絞り込みは下の「絞り込み（ランキング・地図で共通）」を参照。
 - `/spots/facets` は、実際にスポットがある選択肢と件数を返す。
 
 ## Events

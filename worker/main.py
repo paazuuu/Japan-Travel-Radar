@@ -11,6 +11,7 @@ import time
 import db as dbmod
 from analyzer import MODEL_ID
 from llm import analyze_best, llm_available
+from places import update_places
 from ranking import run_ranking_once
 
 
@@ -40,18 +41,28 @@ def run_analysis_once() -> int:
         conn.close()
 
 
+def run_places_once() -> None:
+    conn = dbmod.connect()
+    try:
+        print(f"[worker] places done. updated={update_places(conn)}", flush=True)
+    finally:
+        conn.close()
+
+
 def main() -> None:
     mode = os.environ.get("RUN_MODE", "schedule")
     interval = int(os.environ.get("WORKER_INTERVAL_SECONDS", str(3600)))
 
     if mode == "once":
         run_analysis_once()
+        run_places_once()
         run_ranking_once()
         return
 
     while True:
         try:
             run_analysis_once()
+            run_places_once()
             run_ranking_once()
         except Exception as exc:
             print(f"[worker] job failed: {exc}", flush=True)

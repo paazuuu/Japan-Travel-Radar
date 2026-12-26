@@ -12,6 +12,8 @@ Each item includes the component breakdown and an `is_reference` flag (06).
 
 from __future__ import annotations
 
+from typing import Literal
+
 from fastapi import APIRouter, Depends, Query
 from geoalchemy2 import Geometry
 from sqlalchemy import cast, func, select
@@ -30,60 +32,68 @@ _TS = TrendScore
 _A = SpotAnalysis
 
 _ORDER = {
-    "trending": _TS.trend_score,
-    "rising": _TS.growth_score,
-    "new": _TS.novelty_score,
-    "seasonal": _TS.seasonality_score,
-    "popular": _TS.engagement_score,
+    "trending": "trend_score",
+    "rising": "growth_score",
+    "new": "novelty_score",
+    "seasonal": "seasonality_score",
+    "popular": "engagement_score",
 }
 
 
-def _latest_date_subq():
-    return select(func.max(_TS.score_date)).scalar_subquery()
+Period = Literal["day", "week", "month"]
+_DAYS = {"week": 7, "month": 30}
+_COMPONENTS = ("trend_score", "growth_score", "engagement_score", "recency_score", "seasonality_score",
+               "source_diversity_score", "novelty_score", "data_confidence_score")
 
 
-def _query(order_col, db: Session, where: SpotFilter, limit: int, food_only: bool = False):
+def _scores(period: Period):
+    """The scores to rank by: the latest ones, or their average over the period."""
+    latest = select(func.max(_TS.score_date)).scalar_subquery()
+    if period == "day":
+        return select(_TS.spot_id, *(getattr(_TS, c) for c in _COMPONENTS), _TS.is_reference, _TS.score_date).where(
+            _TS.score_date == latest).subquery()
+    return (
+        select(_TS.spot_id, *(func.avg(getattr(_TS, c)).label(c) for c in _COMPONENTS),
+               func.bool_and(_TS.is_reference).label("is_reference"), func.max(_TS.score_date).label("score_date"))
+        .where(_TS.score_date > latest - _DAYS[period])
+        .group_by(_TS.spot_id).subquery()
+    )
+
+
+def _query(kind: str, period: Period, db: Session, where: SpotFilter, limit: int):
+    ts = _scores(period)
     stmt = (
-        select(Spot, _LAT, _LNG, _A.summary, _A.confidence, _TS, Spot.image_url, Prefecture.name)
-        .join(_TS, _TS.spot_id == Spot.id)
+        select(Spot, _LAT, _LNG, _A.summary, _A.confidence, Prefecture.name, ts)
+        .join(ts, ts.c.spot_id == Spot.id)
         .outerjoin(_A, _A.spot_id == Spot.id)
         .outerjoin(Prefecture, Prefecture.id == Spot.prefecture_id)
         .where(Spot.status == "published")
-        .where(_TS.score_date == _latest_date_subq())
     )
     stmt = where.apply(stmt)
-    if food_only:
+    if kind == "food":
         stmt = stmt.where(func.jsonb_array_length(_A.food_tags) > 0)
-    stmt = stmt.order_by(order_col.desc(), _TS.trend_score.desc(), Spot.id).limit(limit)
+    stmt = stmt.order_by(ts.c[_ORDER.get(kind, "trend_score")].desc(), ts.c.trend_score.desc(), Spot.id).limit(limit)
     return db.execute(stmt).all()
 
 
 def _to_item(row) -> RankingItem:
     spot: Spot = row[0]
-    ts: TrendScore = row[5]
     return RankingItem(
         id=spot.id,
         name=spot.name,
         category=spot.category,
         prefecture_id=spot.prefecture_id,
-        prefecture=row[7],
+        prefecture=row[5],
         estimated_budget_min=spot.estimated_budget_min,
         estimated_budget_max=spot.estimated_budget_max,
         lat=row[1],
         lng=row[2],
-        image_url=row[6],
+        image_url=spot.image_url,
         ai_summary=row[3],
         ai_confidence=float(row[4]) if row[4] is not None else None,
-        trend_score=float(ts.trend_score),
-        growth_score=float(ts.growth_score),
-        engagement_score=float(ts.engagement_score),
-        recency_score=float(ts.recency_score),
-        seasonality_score=float(ts.seasonality_score),
-        source_diversity_score=float(ts.source_diversity_score),
-        novelty_score=float(ts.novelty_score),
-        data_confidence_score=float(ts.data_confidence_score),
-        is_reference=ts.is_reference,
-        score_date=str(ts.score_date),
+        **{c: round(float(getattr(row, c)), 2) for c in _COMPONENTS},
+        is_reference=row.is_reference,
+        score_date=str(row.score_date),
     )
 
 
@@ -92,7 +102,7 @@ def ranking(
     kind: str,
     db: Session = Depends(get_db),
     where: SpotFilter = Depends(),
+    period: Period = Query(default="day", description="the latest scores, or their average over a week or month"),
     limit: int = Query(default=20, ge=1, le=100),
 ) -> list[RankingItem]:
-    order_col = _ORDER.get(kind, _TS.trend_score)
-    return [_to_item(r) for r in _query(order_col, db, where, limit, food_only=kind == "food")]
+    return [_to_item(r) for r in _query(kind, period, db, where, limit)]

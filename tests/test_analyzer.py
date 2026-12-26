@@ -54,3 +54,21 @@ def test_travel_types_come_from_the_kind_of_place_too():
 def test_prefecture_names_are_not_read_as_landscape():
     assert "山" not in analyze("和歌山県立近代美術館", None, "culture").tags
     assert "山" in analyze("六甲山", None, "nature").tags
+
+
+def test_themes_are_found_in_long_descriptions():
+    text = "聖徳太子が創建したと伝わる古刹で、東海道を行く人々の信仰を集めた。" * 3
+    r = analyze("某寺", text + "境内は紅葉の名所で、夜はライトアップされる。五月にはつつじが咲く。", "sightseeing", "temple")
+    assert {"紅葉", "夜景", "写真映え", "花", "歴史"} <= set(r.tags)
+    assert "海" not in r.tags and "桜" not in r.tags  # 東海道 is no sea
+    assert r.best_season == ["autumn"]
+
+
+def test_lookalikes_are_no_theme():
+    assert analyze("桜井駅跡", "桜島線の駅。", None).tags == []
+    assert "花" not in analyze("料理旅館", "冬はぼたん鍋、紅葉の季節は会席。", None).tags
+
+
+def test_kind_gives_tags_when_the_text_does_not():
+    assert "絶景" in analyze("清滝", None, "nature", "viewpoint").tags
+    assert "歴史" in analyze("三十三間堂", None, None, "temple").tags

@@ -57,3 +57,12 @@ def test_local_places_come_first_and_chains_are_left_out():
     elements = [el(1), el(2, cuisine="ramen", website="https://example.jp"), el(3, cuisine="burger", brand="チェーン")]
     assert [e["id"] for e in pick(elements)] == [2, 1]
     assert parse_restaurants(pick(elements), "26")[0].extra["opening_hours"] == "11:00-20:00"
+
+
+def test_vegetarian_is_only_claimed_when_stated():
+    assert not infer_food("japanese", "おばんざい 湯葉")["vegetarian"]
+    assert infer_food("vegan", "X")["vegetarian"]  # vegan food is vegetarian
+    tags = {"name": "X", "opening_hours": "24/7", "cuisine": "ramen", "diet:vegan": "yes", "diet:vegetarian": "no"}
+    (r,) = parse_restaurants([{"type": "node", "id": 1, "lat": 35.0, "lon": 135.7, "tags": tags}], "26")
+    food = infer_food(r.category, r.name)
+    assert food["vegan"] and food["category"] == "ramen"

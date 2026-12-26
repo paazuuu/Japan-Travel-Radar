@@ -79,6 +79,9 @@ export interface Facets {
   prefectures: Facet[];
   categories: Facet[];
   travel_types: Facet[];
+  themes: Facet[];
+  foods: Facet[];
+  transports: Facet[];
 }
 
 export interface RankingItem {

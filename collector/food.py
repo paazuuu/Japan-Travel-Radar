@@ -10,7 +10,8 @@ from __future__ import annotations
 _FISH = ["sushi", "seafood", "fish", "寿司", "鮨", "海鮮", "魚", "まぐろ", "kaisen"]
 _MEAT = ["yakiniku", "steak", "barbecue", "bbq", "burger", "meat", "焼肉", "ステーキ",
          "串カツ", "とんかつ", "唐揚"]
-_VEG = ["vegetarian", "野菜", "湯葉", "おばんざい", "精進"]
+# A claim people rely on: vegetable dishes (湯葉, おばんざい) are often made with fish stock.
+_VEG = ["vegetarian", "ベジタリアン", "精進料理"]
 _VEGAN = ["vegan", "ヴィーガン", "ビーガン"]
 _LOCAL = ["japanese", "regional", "ramen", "udon", "soba", "okonomiyaki", "takoyaki",
           "郷土", "名物", "ラーメン", "うどん", "そば", "お好み焼", "たこ焼", "郷土料理"]
@@ -33,8 +34,8 @@ def infer_food(cuisine: str | None, name: str | None = None) -> dict:
 
     fish = _hit(text, _FISH)
     meat = _hit(text, _MEAT)
-    veg = _hit(text, _VEG)
     vegan = _hit(text, _VEGAN)
+    veg = vegan or _hit(text, _VEG)
     local = _hit(text, _LOCAL)
 
     category = None
@@ -54,7 +55,7 @@ def infer_food(cuisine: str | None, name: str | None = None) -> dict:
         tags.append("肉")
     if _hit(text, ["ramen", "udon", "soba", "noodle", "ラーメン", "うどん", "そば", "麺"]):
         tags.append("麺")
-    if veg:
+    if veg or _hit(text, ["野菜", "湯葉", "おばんざい"]):
         tags.append("野菜")
     if vegan:
         tags.append("ヴィーガン")

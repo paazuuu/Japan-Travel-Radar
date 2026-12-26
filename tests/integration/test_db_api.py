@@ -361,11 +361,60 @@ def test_ranking_and_map_filters(client):
         assert client.get("/api/v1/rankings/trending", params=bad).status_code == 422
 
 
+def test_theme_food_and_transport_filters(client):
+    def get(**params):
+        r = client.get("/api/v1/rankings/trending", params={"limit": 100, **params})
+        assert r.status_code == 200, r.text
+        return {i["name"] for i in r.json()}
+
+    everything = get()
+    assert "箕面大滝" in get(theme="紅葉") < everything
+    # かに道楽 is a short walk from 道頓堀, not from the castle
+    assert "道頓堀" in get(food="fish") and "大阪城" not in get(food="fish")
+    assert "通天閣" in get(food="meat")
+    assert "道頓堀" in get(transport="station") <= get(transport="transit") < everything
+    assert "東大寺" in get(transport="transit") - get(transport="station")   # 奈良駅よりバス
+    pins = {p["name"] for p in client.get("/api/v1/spots/pins", params={"theme": "紅葉"}).json()}
+    assert pins == get(theme="紅葉")
+    for bad in ({"theme": "宇宙"}, {"food": "x"}, {"transport": "car"}, {"period": "year"}):
+        assert client.get("/api/v1/rankings/trending", params=bad).status_code == 422
+
+
+def test_ranking_over_a_period_uses_the_average(client):
+    from sqlalchemy import text
+    from app.db import SessionLocal
+
+    top = client.get("/api/v1/rankings/trending").json()[0]
+    with SessionLocal() as db:
+        add = text("""INSERT INTO trend_scores (spot_id, score_date, trend_score, growth_score, engagement_score, recency_score,
+                      seasonality_score, source_diversity_score, novelty_score, data_confidence_score, sample_size, is_reference)
+                      SELECT spot_id, score_date - CAST(:ago AS int), 0, 0, 0, 0, 0, 0, 0, 0, 0, true FROM trend_scores
+                      WHERE spot_id = :id AND score_date = (SELECT max(score_date) FROM trend_scores)""")
+        for ago in (3, 20, 40):
+            db.execute(add, {"id": top["id"], "ago": ago})
+        db.commit()
+    try:
+        def score(period):
+            items = client.get("/api/v1/rankings/trending", params={"limit": 100, "period": period}).json()
+            found = next(i for i in items if i["id"] == top["id"])
+            assert found["score_date"] == top["score_date"]
+            return found["trend_score"]
+
+        assert score("day") == top["trend_score"]
+        assert score("week") == pytest.approx(top["trend_score"] / 2, abs=0.01)
+        assert score("month") == pytest.approx(top["trend_score"] / 3, abs=0.01)
+    finally:
+        with SessionLocal() as db:
+            db.execute(text("DELETE FROM trend_scores WHERE spot_id = :id AND trend_score = 0"), {"id": top["id"]})
+            db.commit()
+
+
 def test_facets_match_the_filters(client):
     facets = client.get("/api/v1/spots/facets").json()
     assert facets["total"] >= facets["with_budget"] > 0
     for field, param in (("prefectures", "prefecture"), ("categories", "category"),
-                         ("travel_types", "travel_type")):
+                         ("travel_types", "travel_type"), ("themes", "theme"), ("foods", "food"),
+                         ("transports", "transport")):
         assert facets[field]
         for f in facets[field]:
             rows = client.get("/api/v1/rankings/trending", params={param: f["value"], "limit": 100}).json()

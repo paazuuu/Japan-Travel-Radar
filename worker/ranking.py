@@ -49,6 +49,7 @@ def _features_sql() -> str:
         EXTRACT(EPOCH FROM (now() - s.updated_at)) / 86400.0 AS updated_days_ago,
         EXTRACT(EPOCH FROM (now() - s.created_at)) / 86400.0 AS created_days_ago,
         lo.current_val,
+        s.fame,
         po.previous_val,
         COALESCE(oc.n, 0) AS sample_size,
         COALESCE(sd.source_count, 1) AS source_count
@@ -84,7 +85,9 @@ def run_ranking_once() -> int:
             breakdown = compute({
                 "current_metric": float(r["current_val"]) if r["current_val"] is not None else None,
                 "previous_metric": float(r["previous_val"]) if r["previous_val"] is not None else None,
-                "engagement_count": float(r["current_val"]) if r["current_val"] is not None else 0,
+                # Without reactions of our own, how many languages Wikipedia covers
+                # the place in is the best sign of how well known it is.
+                "engagement_count": float(r["current_val"] if r["current_val"] is not None else r["fame"] or 0),
                 "updated_days_ago": float(r["updated_days_ago"] or 999),
                 "created_days_ago": float(r["created_days_ago"] or 999),
                 "best_seasons": seasons,
