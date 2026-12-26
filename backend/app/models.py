@@ -101,6 +101,7 @@ class Spot(Base):
     hours_note: Mapped[str | None] = mapped_column(Text)
     price_text: Mapped[str | None] = mapped_column(Text)
     facts: Mapped[dict] = mapped_column(JSONB, nullable=False, server_default="{}")
+    fame: Mapped[int | None] = mapped_column(Integer)
     food_near: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False, server_default="{}")
     car_free: Mapped[str | None] = mapped_column(Text)
     source_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("sources.id"))

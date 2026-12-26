@@ -205,6 +205,8 @@ export const api = {
     ),
   nearbySpots: (lat: number, lng: number, radius = 8000, limit = 7) =>
     getPublic<Spot[]>(`spots/nearby?lat=${lat}&lng=${lng}&radius=${radius}&limit=${limit}`),
+  popularNear: (lat: number, lng: number, radius: number, limit: number) =>
+    getPublic<Spot[]>(`spots/nearby?lat=${lat}&lng=${lng}&radius=${radius}&limit=${limit}&sort=popular`),
   nearbyRestaurants: (lat: number, lng: number, extra = "") =>
     getPublic<Restaurant[]>(`restaurants/nearby?lat=${lat}&lng=${lng}&limit=6${extra}`),
   restaurants: (params = "") => getPublic<Restaurant[]>(`restaurants?${params}`),

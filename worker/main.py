@@ -49,24 +49,54 @@ def run_places_once() -> None:
         conn.close()
 
 
+JOBS = (run_analysis_once, run_places_once, run_ranking_once)
+
+
+def run(jobs) -> None:
+    """Every job once. One failing does not keep the others from running."""
+    for job in jobs:
+        try:
+            job()
+        except Exception as exc:
+            print(f"[worker] {job.__name__} failed: {exc}", flush=True)
+
+
+def spots_waiting() -> bool:
+    """Whether there are spots the site cannot rank yet, e.g. just collected ones."""
+    try:
+        conn = dbmod.connect()
+        try:
+            return dbmod.has_new_spots(conn, need_analysis=not llm_available())
+        finally:
+            conn.close()
+    except Exception as exc:
+        print(f"[worker] check failed: {exc}", flush=True)
+        return False
+
+
 def main() -> None:
     mode = os.environ.get("RUN_MODE", "schedule")
     interval = int(os.environ.get("WORKER_INTERVAL_SECONDS", str(3600)))
+    # New spots do not wait for the hour: on a new server the first run finds an
+    # empty database, and the rankings would stay empty until the next one.
+    check_every = int(os.environ.get("WORKER_CHECK_SECONDS", "60"))
+    min_gap = int(os.environ.get("WORKER_MIN_GAP_SECONDS", "300"))
 
-    if mode == "once":
-        run_analysis_once()
-        run_places_once()
-        run_ranking_once()
+    if mode == "once":  # used by scripts and CI: a failure must show
+        for job in JOBS:
+            job()
         return
 
     while True:
-        try:
-            run_analysis_once()
-            run_places_once()
-            run_ranking_once()
-        except Exception as exc:
-            print(f"[worker] job failed: {exc}", flush=True)
-        time.sleep(interval)
+        run(JOBS)
+        last_run = started = time.monotonic()
+        while time.monotonic() - started < interval:
+            time.sleep(min(check_every, interval))
+            if time.monotonic() - last_run >= min_gap and spots_waiting():
+                print("[worker] new spots found", flush=True)
+                # With an LLM each analysis is a paid call, so those stay hourly.
+                run(JOBS[1:] if llm_available() else JOBS)
+                last_run = time.monotonic()
 
 
 if __name__ == "__main__":

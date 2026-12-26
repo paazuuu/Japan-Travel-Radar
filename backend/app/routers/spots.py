@@ -5,11 +5,11 @@ from __future__ import annotations
 import math
 import uuid
 from datetime import datetime
-from typing import get_args
+from typing import Literal, get_args
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from geoalchemy2 import Geography, Geometry
-from sqlalchemy import cast, func, select, text
+from sqlalchemy import cast, func, literal, select, text
 from sqlalchemy.orm import Session
 
 from app import hours
@@ -86,23 +86,30 @@ def nearby_spots(
     lng: float = Query(..., ge=-180, le=180),
     radius: int = Query(default=5000, ge=1, le=100000, description="meters"),
     limit: int = Query(default=50, ge=1, le=200),
+    sort: Literal["distance", "popular"] = Query(default="distance"),
     db: Session = Depends(get_db),
 ) -> list[SpotOut]:
     point = _geog_point(lat, lng)
+    popularity = literal(0)
+    if sort == "popular":  # like the planner: trend score plus how widely known it is
+        latest = select(func.max(TrendScore.score_date)).scalar_subquery()
+        trend = select(TrendScore.trend_score).where(
+            TrendScore.spot_id == Spot.id, TrendScore.score_date == latest).scalar_subquery()
+        popularity = func.coalesce(trend, 0) + func.least(func.coalesce(Spot.fame, 0), 60)
     # Limited before anything is joined: how many are in the radius gets badly
     # underestimated, and joining on that basis took seconds with many spots.
     near = (
-        select(Spot.id, func.ST_Distance(Spot.location, point).label("distance_m"))
+        select(Spot.id, func.ST_Distance(Spot.location, point).label("distance_m"), popularity.label("popularity"))
         .where(Spot.status == "published")
         .where(func.ST_DWithin(Spot.location, point, radius))
-        .order_by(text("distance_m"), Spot.id)
+        .order_by(text("popularity DESC"), text("distance_m"), Spot.id)
         .limit(limit)
         .subquery()
     )
     stmt = (
         _base_select(near.c.distance_m)
         .join(near, near.c.id == Spot.id)
-        .order_by(near.c.distance_m, Spot.id)
+        .order_by(near.c.popularity.desc(), near.c.distance_m, Spot.id)
     )
     return [_row_to_out(r, with_distance=True) for r in db.execute(stmt).all()]
 

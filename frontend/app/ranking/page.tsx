@@ -80,7 +80,7 @@ export default async function RankingPage({
         <p className="muted">
           {filtered || kind === "food"
             ? <>条件に合うスポットがありません。<Link href="/ranking" className="link-inline">すべての総合ランキングを見る</Link></>
-            : "データがありません。scripts/rank.sh を実行してください。"}
+            : "集計中です。スポットが集まってから数分で表示されます。"}
         </p>
       )}
     </main>
