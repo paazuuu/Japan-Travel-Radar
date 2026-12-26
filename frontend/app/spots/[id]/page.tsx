@@ -8,7 +8,7 @@ import { SpotActions } from "../../../components/SpotActions";
 import { Weather } from "../../../components/Weather";
 
 const FACT_LABELS: Record<string, string> = {
-  price: "料金", price_text: "料金", hours: "営業時間", access: "アクセス", website: "公式サイト",
+  about: "説明", price: "料金", price_text: "料金", hours: "営業時間", access: "アクセス", website: "公式サイト",
 };
 
 /** Credits for the collected values, with how old they are when the source says so. */

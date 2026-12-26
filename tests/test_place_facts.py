@@ -238,3 +238,15 @@ def test_other_server_is_tried_and_broken_answers_repeated(monkeypatch):
 def test_a_refusal_is_not_argued_with(monkeypatch):
     got, asked, waits = _ask(monkeypatch, [_Answer(403)])
     assert isinstance(got, PermissionError) and asked == ["a"] and waits == []
+
+
+def test_a_town_describes_better_than_wikidata():
+    town = _fact("城", priority=F.MUNICIPAL, description="桜の名所。")
+    assert F.plan_changes(_spot(), [town], "d")[0] == {"description": "桜の名所。"}
+    assert F.plan_changes(_spot(description="見本の説明"), [town], "d")[0] == {}
+    spot = _spot(description="京都市の寺院。別名: 金閣寺")
+    spot.from_wikidata = True
+    values, origin, _ = F.plan_changes(spot, [town], "d")
+    assert values["description"] == "桜の名所。\n別名: 金閣寺" and "about" in origin
+    spot.known["description"], spot.facts = values["description"], {"about": {}}
+    assert F.plan_changes(spot, [town], "d")[0] == {}  # settled: not written again every day

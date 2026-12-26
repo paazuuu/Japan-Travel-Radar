@@ -13,7 +13,7 @@ from __future__ import annotations
 import os
 import re
 
-from facts import WIKIDATA, Fact
+from facts import OTHER_NAMES, WIKIDATA, Fact
 from polite import error_type, request_json
 from records import RawRecord
 from sources.base import SourceAdapter
@@ -111,7 +111,7 @@ def parse_details(rows: list[dict], picked: dict[str, tuple[str, int]],
         # Chinese-only and romanised names do not help Japanese readers.
         shown = [a for a in aliases if re.search(r"[ぁ-ヺ一-鿿]", a)][:3]
         about = row.get("about", "").strip()
-        description = "。".join(p for p in (about, f"別名: {'、'.join(shown)}" if shown else "") if p) or None
+        description = "。".join(p for p in (about, f"{OTHER_NAMES}{'、'.join(shown)}" if shown else "") if p) or None
         lat, lng = float(row["lat"]), float(row["lng"])
         site = row.get("site")
         page = f"https://www.wikidata.org/wiki/{qid}"

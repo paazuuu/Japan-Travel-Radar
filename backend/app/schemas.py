@@ -90,6 +90,9 @@ class FacetsOut(BaseModel):
     prefectures: list[Facet]
     categories: list[Facet]
     travel_types: list[Facet]
+    themes: list[Facet]
+    foods: list[Facet]
+    transports: list[Facet]
 
 
 class AnalysisOut(BaseModel):

@@ -139,6 +139,7 @@ def _filters(alias: str, q: str | None, status: str | None, locked: bool | None)
 
 # What the collector fills in (collector/facts.py) -> the columns it consists of.
 _FACT_COLUMNS = {
+    "about": {"description"},
     "price": {"estimated_budget_min", "estimated_budget_max", "price_text"},
     "hours": {"opening_hours", "hours_note"},
     "access": {"access_text"},

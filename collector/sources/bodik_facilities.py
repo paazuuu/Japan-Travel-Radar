@@ -29,6 +29,7 @@ COLUMNS: dict[str, list[str]] = {
     "price": ["料金(基本)", "料金（基本）"],
     "price_detail": ["料金(詳細)", "料金（詳細）"],
     "access": ["アクセス方法"],
+    "about": ["説明"],
     "url": ["URL", "url"],
 }
 _MAX_FILES = 40
@@ -73,9 +74,10 @@ def map_facts(rows: list[dict], credit: str, page: str, as_of: str, today: date 
             opening_hours=(hours_from_columns(text["days"], text["opens"], text["closes"], text["note"])
                            or hours_from_note(text["note"])),
             hours_note=_short(text["note"], 200), access_text=_short(text["access"], 200),
+            description=_short(text["about"], 600),
             official_url=url if re.fullmatch(r"https?://\S+", url) else None,
         )
-        if fact.price_text or fact.opening_hours or fact.hours_note or fact.access_text or fact.official_url:
+        if fact.description or fact.price_text or fact.opening_hours or fact.hours_note or fact.access_text or fact.official_url:
             out.append(fact)
     return out
 

@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from app import hours
 from app.db import get_db
-from app.filters import SpotFilter, TravelType
+from app.filters import Food, SpotFilter, Theme, Transport, TravelType
 from app.models import Prefecture, Spot, SpotAnalysis, TrendScore
 from app.schemas import AnalysisOut, Facet, FacetsOut, SpotDetailOut, SpotOut, SpotPin
 
@@ -148,17 +148,25 @@ def spot_facets(db: Session = Depends(get_db)) -> FacetsOut:
         select(Spot.category, func.count()).where(published, Spot.category.isnot(None))
         .group_by(Spot.category).order_by(func.count().desc(), Spot.category)
     ).all()
-    kinds = (
-        select(func.jsonb_array_elements_text(_A.travel_types).label("kind"))
-        .join(Spot, Spot.id == _A.spot_id).where(published).subquery()
-    )
-    travel_types = dict(db.execute(select(kinds.c.kind, func.count()).group_by(kinds.c.kind)).all())
+
+    def counted(items, choices) -> list[Facet]:
+        """How many spots have each choice; `items` yields every value of every spot."""
+        rows = select(items.label("v")).select_from(Spot).outerjoin(_A, _A.spot_id == Spot.id).where(published).subquery()
+        counts = dict(db.execute(select(rows.c.v, func.count()).group_by(rows.c.v)).all())
+        return [Facet(value=c, label=c, count=counts[c]) for c in get_args(choices) if c in counts]
+
+    transports = counted(Spot.car_free, Transport)
+    if transports:  # whoever can walk from the station needs no car either
+        transports = [Facet(value="transit", label="transit", count=sum(f.count for f in transports)),
+                      *(f for f in transports if f.value != "transit")]
     return FacetsOut(
         total=total, with_budget=with_budget,
         prefectures=[Facet(value=c, label=n, count=k) for c, n, k in prefectures],
         categories=[Facet(value=c, label=c, count=k) for c, k in categories],
-        travel_types=[Facet(value=t, label=t, count=travel_types[t])
-                      for t in get_args(TravelType) if t in travel_types],
+        travel_types=counted(func.jsonb_array_elements_text(_A.travel_types), TravelType),
+        themes=counted(func.jsonb_array_elements_text(_A.tags), Theme),
+        foods=counted(func.unnest(Spot.food_near), Food),
+        transports=transports,
     )
 
 

@@ -24,6 +24,7 @@ from normalizer import normalize_name
 # Lower wins when several sources know the same thing. Some towns have not
 # updated their list for years; then OpenStreetMap is the better bet.
 MUNICIPAL, OSM, OLD_MUNICIPAL, WIKIDATA = 0, 1, 2, 3
+OTHER_NAMES = "別名: "        # how a description ends when a place has several names
 
 
 @dataclass
@@ -39,6 +40,7 @@ class Fact:
     wikidata_id: str | None = None
     price: tuple[int, int] | None = None     # adult admission in yen, lowest and highest
     price_text: str | None = None
+    description: str | None = None
     opening_hours: str | None = None         # OpenStreetMap syntax
     hours_note: str | None = None
     access_text: str | None = None
@@ -284,12 +286,13 @@ class _Spot:
     lat: float
     lng: float
     sample: bool
-    known: dict
+    known: dict                   # the columns below as they are now
     facts: dict = field(default_factory=dict)
+    from_wikidata: bool = False
 
 
 _COLUMNS = ("wikidata_id", "estimated_budget_min", "estimated_budget_max", "price_text", "opening_hours",
-            "hours_note", "access_text", "official_url", "image_url", "fame")
+            "hours_note", "access_text", "official_url", "image_url", "fame", "description")
 
 
 def plan_changes(spot: _Spot, facts: list[Fact], today: str) -> tuple[dict, dict, str | None]:
@@ -322,6 +325,14 @@ def plan_changes(spot: _Spot, facts: list[Fact], today: str) -> tuple[dict, dict
         if fact and may_fill(group, column):
             take(group, fact, {column: getattr(fact, column)})
 
+    # Wikidata only says "a temple in Kyoto"; a town describes what there is to see.
+    about = next((f for f in facts if f.description), None)
+    own = spot.known.get("description") or ""
+    if about and (may_fill("about", "description") or spot.from_wikidata):
+        other_names = own[i:] if (i := own.rfind(OTHER_NAMES)) >= 0 else ""
+        text = about.description + (f"\n{other_names}" if other_names else "")
+        take("about", about, {"description": text})
+
     wikidata = next((f for f in facts if f.priority == WIKIDATA), None)
     if wikidata:
         for column, value in (("wikidata_id", wikidata.wikidata_id), ("fame", wikidata.fame)):
@@ -349,7 +360,7 @@ def apply(conn, facts: list[Fact], find_photos, today: date | None = None) -> di
         for id_, name, lat, lng, sample, known_facts, qid, *known in cur.fetchall():
             row = dict(zip(_COLUMNS, known))
             row["_id"] = qid or row["wikidata_id"]
-            spots.append(_Spot(str(id_), name, lat, lng, sample, row, known_facts or {}))
+            spots.append(_Spot(str(id_), name, lat, lng, sample, row, known_facts or {}, qid is not None))
 
     by_wikidata = FactIndex([f for f in facts if f.priority == WIKIDATA])
     others = FactIndex([f for f in facts if f.priority != WIKIDATA])
@@ -374,6 +385,8 @@ def apply(conn, facts: list[Fact], find_photos, today: date | None = None) -> di
             if not values:
                 continue
             sets = ", ".join(f"{c} = %({c})s" for c in values)
+            if "description" in values:
+                sets += ", updated_at = now()"  # has the worker look at it again
             cur.execute(f"UPDATE spots SET {sets}, facts = facts || %(facts)s::jsonb WHERE id = %(id)s AND locked = false",
                         {**values, "facts": json.dumps(origin, ensure_ascii=False), "id": spot.id})
             count["spots"] += cur.rowcount

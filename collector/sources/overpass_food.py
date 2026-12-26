@@ -26,6 +26,7 @@ def parse_restaurants(elements: list[dict], prefecture_code: str) -> list[RawRec
         if not name or where is None:
             continue
         cuisine = tags.get("cuisine") or tags.get("amenity") or ""
+        cuisine += "".join(f";{diet}" for diet in ("vegetarian", "vegan") if tags.get(f"diet:{diet}") in ("yes", "only"))
         out.append(RawRecord(
             source_key="osm_restaurants",
             external_id=f"{el.get('type')}/{el.get('id')}",

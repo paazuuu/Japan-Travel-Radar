@@ -21,7 +21,7 @@ from sqlalchemy import (
     Text,
     func,
 )
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
@@ -101,6 +101,8 @@ class Spot(Base):
     hours_note: Mapped[str | None] = mapped_column(Text)
     price_text: Mapped[str | None] = mapped_column(Text)
     facts: Mapped[dict] = mapped_column(JSONB, nullable=False, server_default="{}")
+    food_near: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False, server_default="{}")
+    car_free: Mapped[str | None] = mapped_column(Text)
     source_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("sources.id"))
     source_url: Mapped[str | None] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String, nullable=False, server_default="published")

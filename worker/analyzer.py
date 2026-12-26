@@ -15,22 +15,35 @@ import re
 from dataclasses import asdict, dataclass, field
 
 # Bump when the rules change: rows from older rules are then analysed again.
-MODEL_ID = "rule-based/v2"
+MODEL_ID = "rule-based/v3"
+
+# Words that say what is special about a place. They are clear enough to be looked
+# for in a long description, which the rules below are not: there, 海 is found in
+# 東海道 and 山 in the name of the founder.
+_CHERRY = ["桜の", "桜が", "桜と", "桜や", "桜、", "桜・", "桜並木", "桜園", "夜桜", "花見", "しだれ桜", "ソメイヨシノ"]
+_AUTUMN = ["紅葉", "もみじ", "モミジ"]
+_NIGHT = ["夜景", "ルミナリエ", "イルミネーション", "ライトアップ", "花灯路"]
+_THEME_RULES: dict[str, list[str]] = {
+    "絶景": ["絶景", "展望", "眺望", "一望", "眺めが", "眺めは", "眺めを", "見晴らし", "パノラマ", "夜景", "大観覧車", "海峡大橋"],
+    "写真映え": ["映え", "インスタ", "フォトジェニック", "撮影スポット", *_CHERRY, *_AUTUMN, *_NIGHT],
+    "夜景": _NIGHT,
+    "桜": _CHERRY,
+    "紅葉": _AUTUMN,
+    "花": [*_CHERRY, "梅林", "梅園", "梅の名所", "あじさい", "アジサイ", "紫陽花", "つつじ", "ツツジ", "バラ園", "ばら園",
+          "バラが", "バラの", "ひまわり", "コスモス", "花しょうぶ", "花菖蒲", "牡丹の", "牡丹が", "ぼたん園", "藤棚",
+          "藤の花", "藤の名所", "萩の", "椿の", "花の寺", "花畑", "植物園", "四季折々の花", "季節の花"],
+}
 
 # Keyword -> spot tag (05 スポットタグ)
 _TAG_RULES: dict[str, list[str]] = {
-    "絶景": ["絶景", "展望", "夜景", "パノラマ", "大観覧車", "タワー", "大橋", "滝"],
-    "写真映え": ["映え", "紅葉", "桜", "イルミ", "ライトアップ", "花灯路", "ルミナリエ"],
+    "絶景": ["タワー", "滝"],
     "歴史": ["城", "城跡", "神社", "大社", "寺", "寺院", "遺跡", "史跡", "博物館"],
     "文化": ["美術館", "博物館", "文化", "図書館", "建築"],
     "自然": ["公園", "山", "湖", "滝", "海", "ビーチ", "島", "植物園", "高原"],
     "温泉": ["温泉", "湯"],
-    "夜景": ["夜景", "ルミナリエ", "イルミ"],
     "海": ["海", "ビーチ", "海峡", "港", "水族館", "島"],
     "山": ["山", "高原", "六甲", "高野"],
     "家族向け": ["水族館", "動物", "テーマパーク", "科学館", "公園", "パンダ"],
-    "紅葉": ["紅葉", "もみじ"],
-    "桜": ["桜", "花見"],
 }
 
 # Keyword -> category (normalized)
@@ -45,9 +58,9 @@ _CATEGORY_RULES: list[tuple[str, list[str]]] = [
 
 # Keyword -> season
 _SEASON_RULES: dict[str, list[str]] = {
-    "spring": ["桜", "花見", "春"],
+    "spring": ["春"],
     "summer": ["海", "ビーチ", "祭", "花火", "夏"],
-    "autumn": ["紅葉", "もみじ", "秋"],
+    "autumn": ["秋"],
     "winter": ["温泉", "イルミ", "ルミナリエ", "雪", "冬"],
 }
 
@@ -100,8 +113,20 @@ _TRAVEL_BY_KIND: dict[str, set[str]] = {
                  "peak", "mountain", "island", "lake", "scenery", "theme_park", "themepark"},
 }
 
-# Prefecture names that contain rule words: 和歌山 is not a mountain, 広島 no island.
-_PLACE_NAMES = re.compile("和歌山|岡山|富山|山形|山梨|山口|福島|広島|徳島|鹿児島|島根|愛媛|宮城|茨城")
+# The same for tags.
+_TAGS_BY_KIND: dict[str, set[str]] = {
+    "歴史": {"temple", "shrine", "buddhist", "shinto", "castle", "castle-ruins", "ruins", "museum"},
+    "文化": {"museum", "art-museum", "gallery", "architecture"},
+    "自然": {"park", "garden", "peak", "mountain", "waterfall", "beach", "lake", "island", "cave"},
+    "絶景": {"viewpoint", "waterfall", "ferriswheel", "tower"},
+    "海": {"beach"}, "山": {"peak", "mountain"}, "温泉": {"onsen", "hotspring", "hot_spring"},
+    "家族向け": {"aquarium", "zoo", "theme_park", "themepark"},
+}
+_LONG = 80   # a description over this tells a story; its single words mean little
+
+# Names that contain rule words: 和歌山 is not a mountain, 広島 no island and
+# 桜井 no cherry tree.
+_PLACE_NAMES = re.compile("桜井|桜島|桜橋|桜ノ宮|桜之宮|桜川|菖蒲池|和歌山|岡山|富山|山形|山梨|山口|福島|広島|徳島|鹿児島|島根|愛媛|宮城|茨城")
 
 
 def _match(text: str, rules) -> list[str]:
@@ -115,19 +140,23 @@ def _match(text: str, rules) -> list[str]:
 def analyze(name: str, description: str | None = None,
             category: str | None = None, subcategory: str | None = None) -> AnalysisResult:
     """Rule-based classification. Deterministic and side-effect free."""
-    text = _PLACE_NAMES.sub("", f"{name} {description or ''} {category or ''}").lower()
+    full = _PLACE_NAMES.sub("", f"{name} {description or ''}").lower()
+    about = description if description and len(description) <= _LONG else ""
+    text = _PLACE_NAMES.sub("", f"{name} {about} {category or ''}").lower()
+    kind = (subcategory or "").lower()
 
-    tags = _match(text, _TAG_RULES)
+    tags = _match(text, _TAG_RULES) + _match(full, _THEME_RULES)
+    tags += [t for t, kinds in _TAGS_BY_KIND.items() if kind in kinds]
     categories = [c for c, kws in _CATEGORY_RULES if any(kw.lower() in text for kw in kws)]
     if category and category not in categories:
         categories.insert(0, category)
-    best_season = _match(text, _SEASON_RULES)
+    best_season = _match(text, _SEASON_RULES) + _match(full, {"spring": _CHERRY, "autumn": _AUTUMN})
     travel_types = _match(text, _TRAVEL_RULES)
-    travel_types += [t for t, kinds in _TRAVEL_BY_KIND.items() if (subcategory or "").lower() in kinds]
+    travel_types += [t for t, kinds in _TRAVEL_BY_KIND.items() if kind in kinds]
     food_tags = _match(text, _FOOD_RULES)
 
     # Confidence reflects how much signal we found (05: 根拠がなければ低信頼).
-    signals = len(tags) + len(categories) + len(best_season) + len(set(travel_types))
+    signals = len(set(tags)) + len(categories) + len(set(best_season)) + len(set(travel_types))
     if signals == 0:
         confidence = 0.2
         evidence = "no keyword signal; classification is a weak guess"

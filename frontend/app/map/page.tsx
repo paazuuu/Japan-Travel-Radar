@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FilterSelect, facetOptions } from "../../components/FilterSelect";
 import { browserBase, priceRange, type Facets, type RestaurantPin, type SpotPin } from "../../lib/api";
-import { CATEGORIES, categoryLabel } from "../../lib/categories";
+import { CATEGORIES, THEMES, categoryLabel } from "../../lib/categories";
 import { distanceKm, type Point } from "../../lib/geo";
 
 // The best-scored pins are sent when there are more than this.
@@ -88,6 +88,7 @@ export default function MapPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [prefecture, setPrefecture] = useState("");
   const [category, setCategory] = useState("");
+  const [theme, setTheme] = useState("");
   const [showFood, setShowFood] = useState(false);
   const [here, setHere] = useState<(Point & { accuracy: number }) | null>(null);
   const [radius, setRadius] = useState("");
@@ -98,6 +99,7 @@ export default function MapPage() {
   if (prefecture) query.set("prefecture", prefecture);
   const foodPath = showFood ? `restaurants/pins?${query}` : null;
   if (category) query.set("category", category);
+  if (theme) query.set("theme", theme);
   const facets = usePins<Facets>("spots/facets").data;
   const spots = usePins<SpotPin[]>(`spots/pins?${query}`);
   const food = usePins<RestaurantPin[]>(foodPath);
@@ -207,6 +209,8 @@ export default function MapPage() {
           options={facetOptions(facets?.prefectures)} onChange={setPrefecture} />
         <FilterSelect label="カテゴリ" name="category" value={category}
           options={facetOptions(facets?.categories, CATEGORIES)} onChange={setCategory} />
+        <FilterSelect label="テーマ" name="theme" value={theme}
+          options={facetOptions(facets?.themes, THEMES)} onChange={setTheme} />
         {here && (
           <FilterSelect label="現在地から" name="radius" value={radius} all="指定なし" options={RADII} onChange={setRadius} />
         )}

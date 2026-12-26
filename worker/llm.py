@@ -83,7 +83,7 @@ def analyze_llm(name: str, description: str | None, category: str | None,
         "{\n"
         '  "summary": "1文の要約(日本語, 事実のみ)",\n'
         '  "categories": ["nature|sightseeing|onsen|culture|event|gourmet のいずれか"],\n'
-        '  "tags": ["絶景/写真映え/歴史/文化/自然/温泉/夜景/海/山/家族向け/紅葉/桜 等"],\n'
+        '  "tags": ["絶景/写真映え/歴史/文化/自然/温泉/夜景/海/山/家族向け/紅葉/桜/花 等"],\n'
         '  "best_season": ["spring|summer|autumn|winter の該当"],\n'
         '  "travel_types": ["family|couple|solo|day_trip の該当"],\n'
         '  "food_tags": ["魚/寿司/海鮮/肉/麺/郷土料理/野菜/スイーツ/カフェ 等(該当時のみ)"],\n'
