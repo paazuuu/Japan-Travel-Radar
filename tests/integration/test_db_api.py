@@ -361,6 +361,17 @@ def test_ranking_and_map_filters(client):
         assert client.get("/api/v1/rankings/trending", params=bad).status_code == 422
 
 
+def test_popular_places_near_a_point(client):
+    where = {"lat": 34.7025, "lng": 135.4959, "radius": 60000, "limit": 6}
+    near = client.get("/api/v1/spots/nearby", params=where).json()
+    popular = client.get("/api/v1/spots/nearby", params={**where, "sort": "popular"}).json()
+    assert [s["distance_m"] for s in near] == sorted(s["distance_m"] for s in near)
+    names = [s["name"] for s in popular]
+    ranked = [i["name"] for i in client.get("/api/v1/rankings/trending?limit=100").json()]
+    assert len(names) == 6 and names != [s["name"] for s in near]
+    assert names == sorted(names, key=ranked.index) and all(s["distance_m"] <= 60000 for s in popular)
+
+
 def test_theme_food_and_transport_filters(client):
     def get(**params):
         r = client.get("/api/v1/rankings/trending", params={"limit": 100, **params})

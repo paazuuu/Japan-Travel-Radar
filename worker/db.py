@@ -43,6 +43,21 @@ def fetch_spots_needing_analysis(conn: psycopg.Connection, limit: int = 500,
         return cur.fetchall()
 
 
+def has_new_spots(conn: psycopg.Connection, need_analysis: bool) -> bool:
+    """Published spots that were never ranked (or, if asked, never analysed)."""
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT EXISTS (
+                SELECT 1 FROM spots s WHERE s.status = 'published' AND (
+                    NOT EXISTS (SELECT 1 FROM trend_scores t WHERE t.spot_id = s.id)
+                    OR (%s AND NOT EXISTS (SELECT 1 FROM spot_analyses a WHERE a.spot_id = s.id))))
+            """,
+            (need_analysis,),
+        )
+        return cur.fetchone()[0]
+
+
 def upsert_analysis(conn: psycopg.Connection, spot_id: str, result: AnalysisResult) -> None:
     with conn.cursor() as cur:
         # Do not clobber a human-reviewed analysis.
