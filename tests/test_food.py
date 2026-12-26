@@ -8,7 +8,7 @@ sys.path.insert(0, COLLECTOR)
 
 from food import infer_food  # noqa: E402
 from sources import build_sources  # noqa: E402
-from sources.overpass_food import parse_restaurants  # noqa: E402
+from sources.overpass_food import parse_restaurants, pick  # noqa: E402
 
 
 def test_infer_food_sushi_is_fish_and_seafood():
@@ -48,3 +48,12 @@ def test_restaurant_source_registered_as_writer():
     by_key = {s.key: s for s in build_sources()}
     assert "osm_restaurants" in by_key
     assert by_key["osm_restaurants"].writes_restaurants is True
+
+
+def test_local_places_come_first_and_chains_are_left_out():
+    def el(i, **tags):
+        return {"type": "node", "id": i, "lat": 35.0, "lon": 135.7, "tags": {"name": str(i), "opening_hours": "11:00-20:00", **tags}}
+
+    elements = [el(1), el(2, cuisine="ramen", website="https://example.jp"), el(3, cuisine="burger", brand="チェーン")]
+    assert [e["id"] for e in pick(elements)] == [2, 1]
+    assert parse_restaurants(pick(elements), "26")[0].extra["opening_hours"] == "11:00-20:00"

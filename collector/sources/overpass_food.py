@@ -1,35 +1,29 @@
-"""OpenStreetMap Overpass restaurants (real data, tier 2, ODbL).
+"""OpenStreetMap restaurants via Overpass (real data, tier 2, ODbL).
 
-Collects amenity=restaurant/cafe/fast_food POIs with a name, per Kansai
-prefecture, mapping the OSM `cuisine` tag to food attributes. Writes to the
-restaurants table (writes_restaurants). Degrades gracefully like the spot
-Overpass source. `parse_restaurants` is unit-tested offline.
+Restaurants, cafes and fast food that state their opening hours, per Kansai
+prefecture, the best described first. The `cuisine` tag becomes food attributes.
+Writes to the restaurants table. Degrades like the spot Overpass source.
 """
 
 from __future__ import annotations
 
 import os
 
+from facts import clean_hours
+from polite import error_type
 from records import RawRecord
 from sources.base import SourceAdapter
-from sources.overpass import KANSAI, _image_from_tags
+from sources.overpass import CREDIT, KANSAI, ask, point
 
-DEFAULT_ENDPOINT = "https://overpass-api.de/api/interpreter"
+PER_PREFECTURE = 300
 
 
 def parse_restaurants(elements: list[dict], prefecture_code: str) -> list[RawRecord]:
     out: list[RawRecord] = []
     for el in elements:
         tags = el.get("tags") or {}
-        name = tags.get("name")
-        if not name:
-            continue
-        if el.get("type") == "node":
-            lat, lng = el.get("lat"), el.get("lon")
-        else:
-            center = el.get("center") or {}
-            lat, lng = center.get("lat"), center.get("lon")
-        if lat is None or lng is None:
+        name, where = tags.get("name"), point(el)
+        if not name or where is None:
             continue
         cuisine = tags.get("cuisine") or tags.get("amenity") or ""
         out.append(RawRecord(
@@ -38,24 +32,31 @@ def parse_restaurants(elements: list[dict], prefecture_code: str) -> list[RawRec
             name=name,
             url=tags.get("website"),
             description=None,
-            lat=float(lat), lng=float(lng),
+            lat=where[0], lng=where[1],
             category=cuisine.replace(";", ","),
             prefecture_code=prefecture_code,
             official_url=tags.get("website"),
-            image_url=_image_from_tags(tags),
-            license_note="© OpenStreetMap contributors, ODbL 1.0",
+            license_note=CREDIT,
+            extra={"opening_hours": clean_hours(tags.get("opening_hours"))},
         ))
     return out
 
 
+def pick(elements: list[dict]) -> list[dict]:
+    """The best described ones, without the chains found in every town."""
+    def described(el: dict) -> int:
+        return sum(k in el.get("tags", {}) for k in ("cuisine", "website", "phone", "name:en", "payment:cash"))
+
+    local = [el for el in elements if not {"brand", "brand:wikidata"} & el.get("tags", {}).keys()]
+    return sorted(local, key=lambda el: (-described(el), el["id"]))[:PER_PREFECTURE]
+
+
 def _query(pref_name: str) -> str:
     return f"""
-[out:json][timeout:60];
+[out:json][timeout:150];
 area["name"="{pref_name}"]["admin_level"="4"]->.a;
-(
-  nwr["amenity"~"restaurant|cafe|fast_food"]["name"](area.a);
-);
-out center 120;
+nwr["amenity"~"^(restaurant|cafe|fast_food)$"]["name"]["opening_hours"](area.a);
+out center;
 """.strip()
 
 
@@ -66,29 +67,17 @@ class OverpassRestaurantSource(SourceAdapter):
     tier = 2
     writes_restaurants = True
     source_url = "https://www.openstreetmap.org/copyright"
-    license_note = "© OpenStreetMap contributors, ODbL 1.0"
+    license_note = CREDIT
 
     def __init__(self) -> None:
-        self.endpoint = os.environ.get("OVERPASS_URL", DEFAULT_ENDPOINT)
         self.disabled = os.environ.get("COLLECTOR_DISABLE_NETWORK") == "1"
         self.errors: list[tuple[str, str]] = []
 
     def fetch(self) -> list[RawRecord]:
-        if self.disabled:
-            return []
-        try:
-            import httpx
-        except Exception as exc:  # pragma: no cover
-            self.errors.append(("parse", f"httpx unavailable: {exc}"))
-            return []
         records: list[RawRecord] = []
-        headers = {"User-Agent": "JapanTravelRadar/0.1 (collector; +https://github.com/paazuuu/japan-travel-radar)"}
-        for pref_name, code in KANSAI.items():
+        for pref_name, code in () if self.disabled else KANSAI.items():
             try:
-                resp = httpx.post(self.endpoint, data={"data": _query(pref_name)}, timeout=90.0, headers=headers)
-                resp.raise_for_status()
-                records.extend(parse_restaurants(resp.json().get("elements", []), code))
+                records += parse_restaurants(pick(ask(_query(pref_name))), code)
             except Exception as exc:  # noqa: BLE001
-                etype = "timeout" if "Timeout" in type(exc).__name__ else "http"
-                self.errors.append((etype, f"overpass-food {pref_name}: {exc}"))
+                self.errors.append((error_type(exc), f"overpass-food {pref_name}: {exc}"))
         return records

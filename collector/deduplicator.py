@@ -20,7 +20,8 @@ from typing import NamedTuple
 
 from rapidfuzz import fuzz
 
-from records import NormalizedSpot
+from normalizer import normalize_name
+from records import NormalizedSpot, RawRecord
 
 # Grid cell in degrees; larger than the name-match radius anywhere in Japan, so
 # a match is always in the same cell or one of its eight neighbours.
@@ -48,6 +49,17 @@ def match_key(name: str) -> str:
     return _IGNORED.sub("", name).translate(_VARIANTS)
 
 
+# 大阪城天守閣 = 大阪城, 元離宮二条城 = 二条城: words that add no other place.
+_AFFIXES = re.compile(r"^(?:元離宮|特別史跡|史跡|国宝|名勝|世界遺産)|(?:天守閣?)$")
+
+
+def place_key(name: str) -> str:
+    """`match_key` for recognising a place under a slightly different name."""
+    key = match_key(normalize_name(name))
+    bare = _AFFIXES.sub("", key)
+    return bare if len(bare) >= 3 else key
+
+
 def _cell(lat: float, lng: float) -> tuple[int, int]:
     return math.floor(lat / _CELL), math.floor(lng / _CELL)
 
@@ -62,6 +74,7 @@ class KnownKeys:
     ext_ids: set[str] = field(default_factory=set)
     # official URL -> the spots that use it
     url_owners: dict[str, list[UrlOwner]] = field(default_factory=dict)
+    wikidata_ids: set[str] = field(default_factory=set)
     # grid cell -> name points, so matching does not scan every known spot
     _grid: dict[tuple[int, int], list[tuple[str, float, float]]] = field(
         default_factory=dict, init=False, repr=False
@@ -78,10 +91,12 @@ class KnownKeys:
         self.name_points.append((name, lat, lng))
         self._index(name, lat, lng)
 
-    def near(self, lat: float, lng: float):
+    def near(self, lat: float, lng: float, radius_m: float = 150.0):
         row, col = _cell(lat, lng)
-        for r in (row - 1, row, row + 1):
-            for c in (col - 1, col, col + 1):
+        # A cell is over 150 m wide anywhere in Japan.
+        reach = math.ceil(radius_m / 150.0)
+        for r in range(row - reach, row + reach + 1):
+            for c in range(col - reach, col + reach + 1):
                 yield from self._grid.get((r, c), ())
 
 
@@ -107,6 +122,21 @@ def _same_place(spot: NormalizedSpot, owner: UrlOwner) -> bool:
     if _haversine_m(spot.lat, spot.lng, owner.lat, owner.lng) > _URL_RADIUS_M:
         return False
     return fuzz.ratio(match_key(spot.name_normalized), match_key(owner.name)) >= _URL_NAME_RATIO
+
+
+_ALIAS_RADIUS_M = 600.0
+
+
+def is_known_place(record: RawRecord, known: KnownKeys) -> bool:
+    """Whether we have this place already, going by its Wikidata id or its other names."""
+    qid = record.extra.get("wikidata")
+    if qid and record.source_key != "wikidata" and qid in known.wikidata_ids:
+        return True
+    if record.lat is None or record.lng is None:
+        return False
+    names = {place_key(n) for n in (record.name, *record.extra.get("aliases", ()))}
+    return any(place_key(name) in names and _haversine_m(record.lat, record.lng, lat, lng) <= _ALIAS_RADIUS_M
+               for name, lat, lng in known.near(record.lat, record.lng, _ALIAS_RADIUS_M))
 
 
 def is_duplicate(spot: NormalizedSpot, known: KnownKeys, radius_m: float = 150.0) -> bool:

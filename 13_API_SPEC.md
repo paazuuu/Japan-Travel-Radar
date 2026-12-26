@@ -22,6 +22,8 @@ PATCH /spots/{id}
 DELETE /spots/{id}
 ```
 
+- `GET /spots/{id}` には、営業時間（`hours_today`, `hours_week`, `hours_note`）、料金の説明（`price_text`）、写真のページ（`image_page_url`）と、集めた情報の出典（`facts`: 項目ごとに `source`, `url`, `as_of`）が付く。
+
 ## Search
 
 ```http

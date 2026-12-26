@@ -12,10 +12,11 @@ from datetime import date
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app import hours
 from app.auth import require_admin
 from app.db import get_db
 
@@ -73,7 +74,18 @@ class SpotEdit(_Edit):
     estimated_budget_max: Yen | None = None
     access_text: Long | None = None
     official_url: Url | None = None
+    opening_hours: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)] | None = None
+    hours_note: Short | None = None
+    price_text: Short | None = None
     analysis: AnalysisEdit | None = None
+
+
+    @field_validator("opening_hours")
+    @classmethod
+    def _readable_hours(cls, value: str | None) -> str | None:
+        if value and not hours.is_valid(value):
+            raise ValueError("営業時間を読み取れません。例: Tu-Su 09:00-17:00")
+        return value
 
 
 class EventEdit(_Edit):
@@ -125,6 +137,15 @@ def _filters(alias: str, q: str | None, status: str | None, locked: bool | None)
     return where, params
 
 
+# What the collector fills in (collector/facts.py) -> the columns it consists of.
+_FACT_COLUMNS = {
+    "price": {"estimated_budget_min", "estimated_budget_max", "price_text"},
+    "hours": {"opening_hours", "hours_note"},
+    "access": {"access_text"},
+    "website": {"official_url"},
+}
+
+
 def _update(db: Session, table: str, row_id: uuid.UUID, values: dict) -> None:
     # Column names come from the edit models above, never from the request.
     assignments = "".join(f"{column} = :{column}, " for column in values)
@@ -156,7 +177,7 @@ def get_spot(spot_id: uuid.UUID, db: Session = Depends(get_db)) -> dict:
     row = db.execute(text("""
         SELECT s.id, s.name, s.status, s.description, s.category, s.subcategory, s.best_season,
                s.recommended_stay_minutes, s.estimated_budget_min, s.estimated_budget_max,
-               s.access_text, s.official_url, s.source_url, s.source_key, s.locked, s.updated_at,
+               s.access_text, s.official_url, s.opening_hours, s.hours_note, s.price_text, s.source_url, s.source_key, s.locked, s.updated_at,
                p.name AS prefecture
         FROM spots s LEFT JOIN prefectures p ON p.id = s.prefecture_id WHERE s.id = :id
     """), {"id": spot_id}).mappings().first()
@@ -185,6 +206,11 @@ def edit_spot(spot_id: uuid.UUID, edit: SpotEdit, db: Session = Depends(get_db))
     fields = list(values)
     if values:
         _update(db, "spots", spot_id, values)
+        # These no longer come from where they were collected. Being listed still
+        # lets the collector fill them in again once the spot is unlocked.
+        by_hand = {group: {"source": "手入力"} for group, columns in _FACT_COLUMNS.items() if columns & values.keys()}
+        db.execute(text("UPDATE spots SET facts = facts || CAST(:facts AS JSONB) WHERE id = :id"),
+                   {"facts": json.dumps(by_hand, ensure_ascii=False), "id": spot_id})
     if edit.analysis:
         changes = edit.analysis.model_dump(exclude_unset=True)
         _edit_analysis(db, spot_id, changes)

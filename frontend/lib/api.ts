@@ -33,6 +33,23 @@ export interface Spot {
   trend_score?: number | null;
 }
 
+/** Where a collected value came from. */
+export interface FactSource {
+  source: string;
+  url?: string | null;
+  as_of?: string | null;
+}
+
+/** One spot with what is known about visiting it; from /spots/{id}. */
+export interface SpotDetail extends Spot {
+  hours_today?: string | null;
+  hours_week: string[];
+  hours_note?: string | null;
+  price_text?: string | null;
+  image_page_url?: string | null;
+  facts: Record<string, FactSource | undefined>;
+}
+
 /** What a map marker needs; from /spots/pins. */
 export interface SpotPin {
   id: string;
@@ -173,7 +190,7 @@ export const api = {
     return getPublic<RankingItem[]>(`rankings/${kind}?${query}`);
   },
   facets: () => getPublic<Facets>("spots/facets"),
-  spot: (id: string) => getPublic<Spot>(`spots/${encodeURIComponent(id)}`),
+  spot: (id: string) => getPublic<SpotDetail>(`spots/${encodeURIComponent(id)}`),
   similarSpots: (id: string, limit = 6) =>
     getPublic<Spot[]>(`spots/${encodeURIComponent(id)}/similar?limit=${limit}`),
   // Free text would grow the cache without bound, and it is driven directly by
