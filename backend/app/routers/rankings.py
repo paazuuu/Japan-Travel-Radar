@@ -63,7 +63,7 @@ def _scores(period: Period):
 def _query(kind: str, period: Period, db: Session, where: SpotFilter, limit: int):
     ts = _scores(period)
     stmt = (
-        select(Spot, _LAT, _LNG, _A.summary, _A.confidence, Prefecture.name, ts)
+        select(Spot, _LAT, _LNG, _A.summary, _A.confidence, Prefecture.name, _A.tags, ts)
         .join(ts, ts.c.spot_id == Spot.id)
         .outerjoin(_A, _A.spot_id == Spot.id)
         .outerjoin(Prefecture, Prefecture.id == Spot.prefecture_id)
@@ -82,6 +82,9 @@ def _to_item(row) -> RankingItem:
         id=spot.id,
         name=spot.name,
         category=spot.category,
+        subcategory=spot.subcategory,
+        tags=row[6] or [],
+        car_free=spot.car_free,
         prefecture_id=spot.prefecture_id,
         prefecture=row[5],
         estimated_budget_min=spot.estimated_budget_min,

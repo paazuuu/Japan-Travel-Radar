@@ -3,7 +3,7 @@
 //   /_next/static    cache-first: file names contain a content hash
 //   public API reads network-first, last copy offline
 // Anything personal (login, favourites, plans, admin) is never stored.
-const CACHE = "jtr-v2";
+const CACHE = "jtr-v3";
 const SHELL = ["/", "/ranking", "/map", "/planner", "/saved", "/manifest.webmanifest", "/icon.svg"];
 const PUBLIC_API = /^\/api\/v1\/(spots|restaurants|search|rankings|events)(\/|$)/;
 const PRIVATE_PAGE = /^\/(admin|login)(\/|$)/;

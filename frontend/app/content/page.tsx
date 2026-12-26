@@ -33,7 +33,7 @@ export default function ContentPage() {
         setSpots(data);
         setSpotId(preset || data[0]?.id || "");
       })
-      .catch(() => setError("スポット一覧を取得できません（seedが必要）。"));
+      .catch(() => setError("スポット一覧を取得できません。"));
   }, []);
 
   async function generate() {
@@ -45,11 +45,11 @@ export default function ContentPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ spot_id: spotId }),
       });
-      if (!res.ok) { setError(`生成に失敗 (${res.status})`); return; }
+      if (!res.ok) { setError(`下書きを作れませんでした（${res.status}）`); return; }
       const data = await res.json();
       setDrafts(data.drafts);
-    } catch (e: any) {
-      setError(String(e));
+    } catch {
+      setError("サーバーに接続できませんでした。");
     } finally {
       setLoading(false);
     }
@@ -62,13 +62,12 @@ export default function ContentPage() {
         DBの事実だけを使い、簡体字の下書きを生成します。<b>自動公開はしません</b>（各プラットフォーム規約の確認と人間レビューが必要）。
       </p>
 
-      <div className="card" style={{ flexDirection: "row", gap: "0.6rem", alignItems: "center", flexWrap: "wrap" }}>
-        <select value={spotId} onChange={(e) => setSpotId(e.target.value)}
-                style={{ padding: "0.4rem", background: "#0f1626", color: "inherit", border: "1px solid var(--border)", borderRadius: 8, minWidth: 200 }}>
+      <div className="panel plan-sum">
+        <label className="field" style={{ flex: "1 1 240px" }}>スポット
+        <select value={spotId} onChange={(e) => setSpotId(e.target.value)}>
           {spots.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-        </select>
-        <button onClick={generate} disabled={loading || !spotId}
-                style={{ padding: "0.5rem 1rem", background: "var(--accent)", color: "#04121f", border: "none", borderRadius: 8, fontWeight: 700, cursor: "pointer" }}>
+        </select></label>
+        <button onClick={generate} disabled={loading || !spotId} className="primary">
           {loading ? "生成中…" : "3種類を生成"}
         </button>
       </div>
@@ -77,7 +76,7 @@ export default function ContentPage() {
 
       {drafts && (
         <div style={{ marginTop: "1rem" }}>
-          <h2>📕 小红书</h2>
+          <h2>小红书</h2>
           <Section title={drafts.xiaohongshu["标题"]}>
             {["地点", "为什么值得去", "交通", "预算", "推荐时间", "拍照位置", "美食", "注意事项"].map((k) => (
               <div key={k} className="small"><b>{k}:</b> {String(drafts.xiaohongshu[k] ?? "")}</div>
@@ -87,12 +86,12 @@ export default function ContentPage() {
             </div>
           </Section>
 
-          <h2>📗 微信公众号</h2>
+          <h2>微信公众号</h2>
           <Section title={drafts.wechat["标题"]}>
             {drafts.wechat["正文"].map((p, i) => <p key={i} className="small">{p}</p>)}
           </Section>
 
-          <h2>🎬 60秒動画台本</h2>
+          <h2>60秒動画台本</h2>
           <Section title={drafts.video_script["标题"]}>
             {drafts.video_script.scenes.map((sc) => (
               <div key={sc.time} className="small"><b>{sc.time}</b>（{sc.type}）: {sc.text}</div>

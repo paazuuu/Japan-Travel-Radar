@@ -1,8 +1,9 @@
+import { Search } from "lucide-react";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { api } from "../../lib/api";
 import { CATEGORIES } from "../../lib/categories";
-import { SpotCard } from "../../components/SpotCard";
+import { Empty, SpotCard } from "../../components/SpotCard";
 
 export default async function SearchPage({
   searchParams,
@@ -18,17 +19,11 @@ export default async function SearchPage({
 
   return (
     <main>
-      <h1>スポット検索</h1>
-      <form action="/search" method="get" role="search" style={{ display: "flex", gap: "0.5rem", marginBottom: "1rem" }}>
-        <input
-          name="q"
-          defaultValue={q}
-          placeholder="名前・タグで検索（例: 京都 / 温泉 / 紅葉）"
-          aria-label="検索キーワード"
-          style={{ flex: 1, padding: "0.55rem 0.8rem", borderRadius: 999, border: "1px solid var(--border)", background: "var(--panel)", color: "var(--text)", fontSize: "1rem" }}
-        />
+      <h1>スポットを探す</h1>
+      <form action="/search" method="get" role="search" className="search-box" style={{ marginBottom: "1.75rem" }}>
+        <input name="q" type="search" defaultValue={q} placeholder="場所の名前、温泉、紅葉など" aria-label="検索キーワード" />
         {category && <input type="hidden" name="category" value={category} />}
-        <button type="submit" className="fav">検索</button>
+        <button type="submit" className="primary"><Search size={18} />検索</button>
       </form>
 
       {q && (
@@ -43,11 +38,11 @@ export default async function SearchPage({
       {q && results === null && <p className="muted">検索に失敗しました。時間をおいて再度お試しください。</p>}
       {q && results && (
         <>
-          <p className="small muted">「{q}」の検索結果: {results.length} 件（関連度順）</p>
+          <p className="small muted">「{q}」に近い順に {results.length} 件</p>
           <div className="grid">
             {results.map((s) => <SpotCard key={s.id} spot={s} />)}
           </div>
-          {results.length === 0 && <p className="muted">該当するスポットがありません。別のキーワードをお試しください。</p>}
+          {results.length === 0 && <Empty kind="mountain">該当するスポットがありません。別のキーワードをお試しください。</Empty>}
         </>
       )}
     </main>

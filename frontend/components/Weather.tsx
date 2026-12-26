@@ -20,11 +20,11 @@ export async function Weather({ lat, lng }: { lat: number; lng: number }) {
         {days.map((d) => {
           const { icon, label } = describe(d.code);
           return (
-            <li key={d.date} className="card">
-              <span className="small muted">{day.format(new Date(`${d.date}T00:00:00+09:00`))}</span>
+            <li key={d.date}>
+              <div className="small muted">{day.format(new Date(`${d.date}T00:00:00+09:00`))}</div>
               <span className="weather-icon" role="img" aria-label={label}>{icon}</span>
               <span>{Math.round(d.max)}° <span className="muted">/ {Math.round(d.min)}°</span></span>
-              {d.rain != null && <span className="small muted">☂ {d.rain}%</span>}
+              {d.rain != null && <div className="small muted">雨 {d.rain}%</div>}
             </li>
           );
         })}
