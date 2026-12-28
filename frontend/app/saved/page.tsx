@@ -27,17 +27,20 @@ export default function SavedPage() {
   }, []);
 
   function drop(id: string) {
+    if (!window.confirm("このプランを保存から消します。元に戻せませんが、よろしいですか？")) return;
     removePlan(id);
     setPlans(getPlans());
   }
 
-  const SpotList = ({ list, empty }: { list: SavedSpot[]; empty: string }) =>
-    list.length === 0 ? <p className="muted">{empty}</p> : (
+  const SpotList = ({ list, empty, action }: { list: SavedSpot[]; empty: string; action?: [string, string] }) =>
+    list.length === 0 ? (
+      <><p className="muted">{empty}</p>{action && <Link href={action[0]} className="fav">{action[1]}</Link>}</>
+    ) : (
       <ul className="columns">
         {list.map((s) => (
           <li key={s.id}>
             <Link href={`/spots/${s.id}`} className="row plain">
-              <div className="place-pic"><Scene name={s.name} /></div><h3>{s.name}</h3>
+              <div className="place-pic"><Scene name={s.name} /></div><h3 className="name">{s.name}</h3>
             </Link>
           </li>
         ))}
@@ -49,19 +52,19 @@ export default function SavedPage() {
       <h1>保存済み</h1>
 
       <h2>お気に入り</h2>
-      <SpotList list={favorites} empty="スポットのページで「お気に入り」を押すと、ここに並びます。" />
+      <SpotList list={favorites} empty="気になる場所で「お気に入り」を押すと、ここに並びます。" action={["/ranking", "場所を探す"]} />
 
       <h2>最近見たスポット</h2>
       <SpotList list={recent} empty="まだありません。" />
 
       <h2>保存した旅プラン</h2>
       {plans.length === 0 ? (
-        <p className="muted">まだありません。<Link href="/planner" className="link-inline">旅プランを作る</Link></p>
+        <><p className="muted">作ったプランを保存すると、ここから開けます。</p><Link href="/planner" className="fav">旅プランを作る</Link></>
       ) : (
         <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))" }}>
           {plans.map((p) => (
             <div key={p.id} className="card">
-              <Link href={`/planner?plan=${p.id}`} className="title">{p.origin} のプラン</Link>
+              <Link href={`/planner?plan=${p.id}`} className="title tap">{p.origin}発のプラン</Link>
               <div className="small muted">{p.summary}</div>
               <button className="fav" style={{ marginTop: "auto", alignSelf: "flex-start" }} onClick={() => drop(p.id)}>削除</button>
             </div>

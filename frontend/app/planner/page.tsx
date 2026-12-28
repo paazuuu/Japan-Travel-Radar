@@ -49,6 +49,24 @@ function planNotes({ origin, summary }: Plan): string[] {
   return (own ? sentences.slice(2) : sentences).map((t) => `${t}。`);
 }
 
+/** The outline of a plan while it is being made. */
+function PlanSkeleton() {
+  return (
+    <div className="spot" style={{ marginTop: "2.75rem" }} aria-hidden="true">
+      <ol className="timeline">
+        {[0, 1, 2, 3].map((i) => (
+          <li key={i}>
+            <span className="skeleton" style={{ height: "1.4rem", marginTop: "0.35rem" }} />
+            <span className="dot" />
+            <span className="skeleton" style={{ height: "3.2rem", maxWidth: "18rem" }} />
+          </li>
+        ))}
+      </ol>
+      <div className="skeleton" style={{ height: "13rem" }} />
+    </div>
+  );
+}
+
 export default function PlannerPage() {
   const [form, setForm] = useState({
     origin: "大阪", start_date: "", days: 1, budget: 10000, party_size: 2, transport: "train", purpose: "絶景", food: "魚", max_spots: 3,
@@ -90,6 +108,7 @@ export default function PlannerPage() {
     }
   }
 
+  const originError = !!error?.startsWith("出発地「");
   const set = (k: string, v: string | number) => setForm({ ...form, [k]: v });
   // The nights are never part of the total, so they are not "unknown" either.
   const unknown = plan?.items.filter((i) => i.estimated_cost == null && i.kind !== "stay").length ?? 0;
@@ -103,9 +122,11 @@ export default function PlannerPage() {
       <p className="lead">条件を入れると、登録されている場所だけを使って、時間と予算に合う回り方を組み立てます。</p>
 
       <form className="panel" onSubmit={(e) => { e.preventDefault(); generate(); }}>
+        {originError && <p id="origin-error" className="field-error" role="alert">{error}</p>}
         <div className="form-grid">
           <label className="field">出発地
-            <input value={form.origin} list="origins" onChange={(e) => set("origin", e.target.value)} />
+            <input value={form.origin} list="origins" required onChange={(e) => set("origin", e.target.value)}
+              aria-invalid={originError} aria-describedby={originError ? "origin-error" : undefined} />
             <datalist id="origins">{ORIGINS.map((o) => <option key={o} value={o} />)}</datalist>
           </label>
           <label className="field">日数
@@ -120,7 +141,7 @@ export default function PlannerPage() {
           <label className="field">人数
             <input type="number" min={1} max={20} value={form.party_size} onChange={(e) => set("party_size", Number(e.target.value))} />
           </label>
-          <label className="field">予算（全員の合計・円）
+          <label className="field">予算（全員・円）
             <input type="number" min={0} step={1000} value={form.budget} onChange={(e) => set("budget", Number(e.target.value))} />
           </label>
           <label className="field">移動
@@ -143,7 +164,9 @@ export default function PlannerPage() {
         </div>
       </form>
 
-      {error && <p className="alert" role="alert" style={{ marginTop: "1.25rem" }}>{error}</p>}
+      {error && !originError && <p className="alert" role="alert" style={{ marginTop: "1.25rem" }}>{error}</p>}
+      <p className="visually-hidden" role="status">{loading ? "プランを作っています" : plan ? "プランができました" : ""}</p>
+      {loading && <PlanSkeleton />}
 
       {plan && (
         <section>
@@ -162,7 +185,7 @@ export default function PlannerPage() {
                       <time>{it.start_time}</time>
                       <span className="dot"><Icon size={18} /></span>
                       <div>
-                        <h3>{it.spot_id ? <Link href={`/spots/${it.spot_id}`} className="link-inline">{name}</Link> : name}</h3>
+                        <h3 className="name">{it.spot_id ? <Link href={`/spots/${it.spot_id}`} className="link-inline tap">{name}</Link> : name}</h3>
                         <div className="facts-line">
                           {it.kind === "meal" && <span>{it.label.split(":")[0]}</span>}
                           {(it.kind === "spot" || it.kind === "meal") && <span>{it.end_time}まで</span>}

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Clock, ExternalLink, Hourglass, MapPin, TrainFront, Wallet } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -32,6 +33,16 @@ function Sources({ facts }: { facts: Record<string, FactSource | undefined> }) {
       </div>
     );
   });
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const spot = await api.spot((await params).id);
+  if (!spot) return { title: "スポットが見つかりません", robots: { index: false } };
+  const facts = [placeKind(spot), priceRange(spot.estimated_budget_min, spot.estimated_budget_max)].filter(Boolean).join("・");
+  const text = (spot.description ?? spot.ai_summary ?? "").replace(/\s+/g, " ");
+  const description = `${facts}。${text}`.slice(0, 120);
+  const images = [spot.image_url ?? "/og.png"];
+  return { title: spot.name, description, openGraph: { title: spot.name, description, type: "article", images } };
 }
 
 export default async function SpotDetail({
@@ -89,8 +100,8 @@ export default async function SpotDetail({
 
         <aside className="panel info" aria-label="訪れる前に">
           <dl>
-            <div><Wallet size={20} /><dt>料金</dt><dd>{price ?? "不明"}{spot.price_text && <p>{spot.price_text}</p>}</dd></div>
-            <div><Clock size={20} /><dt>営業時間</dt>
+            <div><dt><Wallet size={22} />料金</dt><dd>{price ?? "不明"}{spot.price_text && <p>{spot.price_text}</p>}</dd></div>
+            <div><dt><Clock size={22} />営業時間</dt>
               <dd>
                 {spot.hours_today ? `今日 ${spot.hours_today}` : spot.hours_note ? null : "不明"}
                 {spot.hours_week.length > 1 && <p>これから1週間: {spot.hours_week.join("／")}</p>}
@@ -98,8 +109,8 @@ export default async function SpotDetail({
                 {(spot.hours_today || spot.hours_note) && <p>定休日や臨時の変更は、公式サイトで確認してください。</p>}
               </dd>
             </div>
-            <div><TrainFront size={20} /><dt>行き方</dt><dd>{spot.access_text ? <p style={{ marginTop: 0, color: "var(--ink)" }}>{spot.access_text}</p> : "不明"}</dd></div>
-            {spot.recommended_stay_minutes != null && <div><Hourglass size={20} /><dt>滞在の目安</dt><dd>{spot.recommended_stay_minutes}分</dd></div>}
+            <div><dt><TrainFront size={22} />行き方</dt><dd>{spot.access_text ? <p style={{ marginTop: 0, color: "var(--ink)" }}>{spot.access_text}</p> : "不明"}</dd></div>
+            {spot.recommended_stay_minutes != null && <div><dt><Hourglass size={22} />滞在の目安</dt><dd>{spot.recommended_stay_minutes}分</dd></div>}
           </dl>
           <div className="info-actions">
             {spot.lat != null && spot.lng != null && (

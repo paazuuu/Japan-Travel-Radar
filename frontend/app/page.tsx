@@ -74,7 +74,7 @@ export default async function Home() {
             話題と季節をもとに選びました。料金や営業時間、行き方もまとめて確かめられます。
           </p>
           <form action="/search" method="get" role="search" className="search-box">
-            <input name="q" type="search" placeholder="場所の名前、温泉、紅葉など" aria-label="スポットを検索" />
+            <input name="q" type="search" placeholder="場所、温泉、紅葉など" aria-label="スポットを検索" />
             <button type="submit" className="primary"><Search size={18} />検索</button>
           </form>
           {themes.length > 0 && (

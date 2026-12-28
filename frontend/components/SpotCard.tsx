@@ -55,23 +55,26 @@ export function Tags({ tags }: { tags?: string[] }) {
   );
 }
 
-export function SpotCard({ spot }: { spot: Spot }) {
+/** Headings follow on from the page: h2 in a plain list, h3 inside a titled section. */
+type Level = "h2" | "h3";
+
+export function SpotCard({ spot, level: Name = "h3" }: { spot: Spot; level?: Level }) {
   return (
     <Link href={`/spots/${spot.id}`} className="place">
       <div className="place-pic"><Picture src={spot.image_url} {...spot} /></div>
-      <h3 className="clamp-2">{spot.name}</h3>
+      <Name className="name clamp-2">{spot.name}</Name>
       <p className="place-meta">{where(spot)}</p>
       <Facts place={spot} />
     </Link>
   );
 }
 
-export function RankingCard({ item, rank, score, text = false }: {
+export function RankingCard({ item, rank, score, text = false, level: Name = "h3" }: {
   item: RankingItem;
   /** Left out where the order is not the point. */
   rank?: number;
   /** Which score the list is ordered by, if it is worth showing. */
-  score?: number; text?: boolean;
+  score?: number; text?: boolean; level?: Level;
 }) {
   return (
     <Link href={`/spots/${item.id}`} className={rank && rank <= 3 ? "place top3" : "place"}>
@@ -79,8 +82,9 @@ export function RankingCard({ item, rank, score, text = false }: {
         <Picture src={item.image_url} {...item} />
         {rank && <span className="place-rank">{rank}</span>}
       </div>
-      <h3 className="clamp-2">{item.name}</h3>
-      <p className="place-meta">{where(item)}{score != null && <>・<Score value={score} reference={item.is_reference} /></>}</p>
+      <Name className="name clamp-2">{item.name}</Name>
+      <p className="place-meta">{where(item)}</p>
+      {score != null && <p className="place-meta"><Score value={score} reference={item.is_reference} /></p>}
       <Facts place={item} />
       {text && item.ai_summary && item.ai_summary !== item.name && <p className="place-text clamp-2">{item.ai_summary}</p>}
     </Link>
@@ -95,7 +99,7 @@ export function FeatureCard({ item }: { item: RankingItem }) {
         <Picture src={item.image_url} {...item} />
         <span className="place-rank">1</span>
       </div>
-      <h3>{item.name}</h3>
+      <h3 className="name">{item.name}</h3>
       <p className="place-meta">{where(item)}</p>
       <Facts place={item} />
       {item.ai_summary && item.ai_summary !== item.name && <p className="place-text clamp-3">{item.ai_summary}</p>}
@@ -109,7 +113,7 @@ export function RankingRow({ item, rank }: { item: RankingItem; rank: number }) 
       <span className="row-rank">{rank}</span>
       <div className="place-pic"><Picture src={item.image_url} {...item} /></div>
       <div>
-        <h3 className="clamp-2">{item.name}</h3>
+        <h3 className="name clamp-2">{item.name}</h3>
         <p className="place-meta">{where(item)}</p>
         <Facts place={item} />
       </div>
@@ -117,6 +121,15 @@ export function RankingRow({ item, rank }: { item: RankingItem; rank: number }) 
   );
 }
 
-export function Empty({ kind = "street", children }: { kind?: SceneKind; children: React.ReactNode }) {
-  return <div className="empty"><Scene kind={kind} name="empty" /><p>{children}</p></div>;
+/** Nothing to show, and the one thing to do about it. */
+export function Empty({ kind = "street", action, children }: {
+  kind?: SceneKind; action?: [href: string, label: string]; children: React.ReactNode;
+}) {
+  return (
+    <div className="empty">
+      <Scene kind={kind} name="empty" />
+      <p>{children}</p>
+      {action && <Link href={action[0]} className="primary">{action[1]}</Link>}
+    </div>
+  );
 }
