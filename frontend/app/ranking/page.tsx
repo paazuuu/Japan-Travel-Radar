@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { RankingFilters } from "../../components/RankingFilters";
-import { RankingCard } from "../../components/SpotCard";
+import { Empty, RankingCard } from "../../components/SpotCard";
 import { api } from "../../lib/api";
 import { BUDGETS, FOODS, PERIODS, TRAVEL_TYPES } from "../../lib/categories";
 import { rankingHref } from "../../lib/ranking";
@@ -13,6 +13,11 @@ const KINDS: [string, string][] = [
   ["popular", "人気"],
   ["food", "食"],
 ];
+
+// The score a list is ordered by; 総合 and 食 use the overall one.
+const SCORES = {
+  rising: "growth_score", new: "novelty_score", seasonal: "seasonality_score", popular: "engagement_score",
+} as Record<string, "growth_score" | "novelty_score" | "seasonality_score" | "engagement_score">;
 
 export default async function RankingPage({
   searchParams,
@@ -40,6 +45,15 @@ export default async function RankingPage({
   const filtered = Object.values(values).some(Boolean);
   const items = await api.rankings(kind, values, 30);
 
+  const notes = [
+    values.max_budget && facets && `予算が分かるスポット（全${facets.total.toLocaleString()}件中${facets.with_budget.toLocaleString()}件）だけを対象にしています。`,
+    (values.travel_type || values.theme) && "テーマと旅行タイプは、場所の種類と説明から自動で判定した目安です。",
+    values.food && "歩いて約1km以内に、選んだ料理のお店があるスポットです。",
+    ["vegetarian", "vegan"].includes(values.food) && "食材の制限がある方は、行く前にお店へ確認してください。",
+    values.transport && facets && `行き方が分かるスポット（全${facets.total.toLocaleString()}件中${(facets.transports[0]?.count ?? 0).toLocaleString()}件）だけを対象にしています。`,
+    values.transport === "station" && "「駅から歩ける」は、駅から徒歩15分以内が目安です。",
+  ].filter((n): n is string => Boolean(n));
+
   return (
     <main>
       <h1>ランキング</h1>
@@ -49,38 +63,23 @@ export default async function RankingPage({
         ))}
       </div>
       <RankingFilters kind={kind} values={values} facets={facets} />
-      {values.max_budget && facets && (
-        <p className="small muted">
-          予算が分かるスポット（全{facets.total.toLocaleString()}件中{facets.with_budget.toLocaleString()}件）だけを対象にしています。
-        </p>
+      {notes.length > 0 && <div className="note">{notes.map((n) => <p key={n}>{n}</p>)}</div>}
+      {items && items.length > 0 && (
+        <div className="grid">
+          {items.map((it, i) => <RankingCard key={it.id} item={it} rank={i + 1} score={it[SCORES[kind] ?? "trend_score"]} text />)}
+        </div>
       )}
-      {(values.travel_type || values.theme) && (
-        <p className="small muted">テーマと旅行タイプは、場所の種類と説明から自動で判定した目安です。</p>
-      )}
-      {values.food && (
-        <p className="small muted">
-          歩いて約1km以内に、選んだ料理のお店があるスポットです。
-          {["vegetarian", "vegan"].includes(values.food) && "食材の制限がある方は、行く前にお店へ確認してください。"}
-        </p>
-      )}
-      {values.transport && facets && (
-        <p className="small muted">
-          行き方が分かるスポット（全{facets.total.toLocaleString()}件中{(facets.transports[0]?.count ?? 0).toLocaleString()}件）だけを対象にしています。
-          {values.transport === "station" && "駅から徒歩15分以内が目安です。"}
-        </p>
-      )}
-      <p className="small muted">
-        スコアは日次更新。サンプルや情報源が少ない項目は「参考値」表示です（更新日: {items?.[0]?.score_date ?? "—"}）。
-      </p>
-      <div className="grid">
-        {(items ?? []).map((it, i) => <RankingCard key={it.id} item={it} rank={i + 1} />)}
-      </div>
       {items === null && <p className="muted">ランキングを読み込めませんでした。時間をおいて再度お試しください。</p>}
       {items?.length === 0 && (
-        <p className="muted">
+        <Empty kind="mountain">
           {filtered || kind === "food"
             ? <>条件に合うスポットがありません。<Link href="/ranking" className="link-inline">すべての総合ランキングを見る</Link></>
             : "集計中です。スポットが集まってから数分で表示されます。"}
+        </Empty>
+      )}
+      {!!items?.length && (
+        <p className="small muted" style={{ marginTop: "2rem" }}>
+          点数は1日1回更新しています（更新日: {items[0].score_date}）。サンプルや情報源が少ないものは「参考値」と表示します。
         </p>
       )}
     </main>

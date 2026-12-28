@@ -1,5 +1,6 @@
 "use client";
 
+import { Heart, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CHANGED, isFavorite, pushRecent, toggleFavorite } from "../lib/store";
 
@@ -32,14 +33,15 @@ export function SpotActions({ id, name }: { id: string; name: string }) {
   }
 
   return (
-    <div className="tagrow" style={{ margin: "0.5rem 0" }}>
+    <div className="tagrow">
       <button
         className={`fav ${fav ? "on" : ""}`}
+        aria-pressed={fav}
         onClick={() => setFav(toggleFavorite({ id, name }))}
       >
-        {fav ? "★ お気に入り済み" : "☆ お気に入り"}
+        <Heart size={17} fill={fav ? "currentColor" : "none"} />{fav ? "お気に入り済み" : "お気に入り"}
       </button>
-      <button className="fav" onClick={share}>🔗 共有</button>
+      <button className="fav" onClick={share}><Share2 size={17} />共有</button>
       {msg && <span className="small muted" style={{ alignSelf: "center" }}>{msg}</span>}
     </div>
   );

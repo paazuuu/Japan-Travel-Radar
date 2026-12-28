@@ -4,12 +4,15 @@ import "leaflet/dist/leaflet.css";
 import "leaflet.markercluster/dist/MarkerCluster.css";
 import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 import type { LayerGroup, Map as LeafletMap } from "leaflet";
+import { LocateFixed, Utensils } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FilterSelect, facetOptions } from "../../components/FilterSelect";
+import { Scene } from "../../components/Scene";
 import { browserBase, priceRange, type Facets, type RestaurantPin, type SpotPin } from "../../lib/api";
 import { CATEGORIES, THEMES, categoryLabel } from "../../lib/categories";
 import { distanceKm, type Point } from "../../lib/geo";
+import { cuisineLabel } from "../../lib/labels";
 
 // The best-scored pins are sent when there are more than this.
 const MAX_PINS = 5000;
@@ -56,13 +59,13 @@ const directions = (p: Point): [string, string, boolean] => [
 ];
 
 const spotPopup = (s: SpotPin) =>
-  popup(s.name, `${categoryLabel(s.category)}${s.trend_score != null ? ` 🔥 ${s.trend_score.toFixed(0)}` : ""}`,
+  popup(s.name, `${categoryLabel(s.category)}${s.trend_score != null ? `・${s.trend_score.toFixed(0)}点` : ""}`,
     [["詳細 →", `/spots/${s.id}`, false], directions(s)]);
 
 const foodPopup = (r: RestaurantPin) => {
   const price = priceRange(r.price_min, r.price_max);
   const site: [string, string, boolean][] = r.url && /^https?:\/\//.test(r.url) ? [["サイト ↗", r.url, true]] : [];
-  return popup(r.name, `🍽 ${r.category ?? "飲食店"}${price ? ` ${price}` : ""}`, [...site, directions(r)]);
+  return popup(r.name, `${cuisineLabel(r.category)}${price ? ` ${price}` : ""}`, [...site, directions(r)]);
 };
 
 /** GET a list, again whenever the path changes; null path = nothing wanted. */
@@ -215,12 +218,12 @@ export default function MapPage() {
           <FilterSelect label="現在地から" name="radius" value={radius} all="指定なし" options={RADII} onChange={setRadius} />
         )}
         <button type="button" className={`fav ${showFood ? "on" : ""}`} aria-pressed={showFood}
-          onClick={() => setShowFood(!showFood)}>🍽 飲食店</button>
+          onClick={() => setShowFood(!showFood)}><Utensils size={17} />飲食店</button>
         {here ? (
           <button type="button" className="fav" onClick={() => { setHere(null); setRadius(""); }}>現在地を消す</button>
         ) : (
           <button type="button" className="fav" onClick={locate} disabled={locating}>
-            {locating ? "取得中…" : "📍 現在地"}
+            {locating ? "取得中…" : <><LocateFixed size={17} />現在地</>}
           </button>
         )}
       </div>
@@ -228,19 +231,24 @@ export default function MapPage() {
       {error && <p className="muted small">地図データの取得に失敗しました: {error}</p>}
       {spots.data && shownSpots.length === 0 && <p className="muted small">条件に合うスポットがありません。</p>}
       <div ref={mapEl} className="map" />
-      <p className="small muted">数字の丸は近くの場所のまとまりです。タップで拡大、ピンのタップで詳細へ。</p>
+      <p className="small muted" style={{ marginTop: "0.75rem" }}>数字の丸は近くの場所のまとまりです。タップで拡大、ピンのタップで詳細へ。</p>
 
       {nearest.length > 0 && here && (
         <section>
           <h2>現在地から近い順</h2>
-          <div className="grid">
+          <ul className="columns">
             {nearest.map((s) => (
-              <Link key={s.id} href={`/spots/${s.id}`} className="card">
-                <div className="title clamp-2">{s.name}</div>
-                <div className="meta">{categoryLabel(s.category)} · 直線 {distanceKm(here, s).toFixed(1)}km</div>
-              </Link>
+              <li key={s.id}>
+                <Link href={`/spots/${s.id}`} className="row plain">
+                  <div className="place-pic"><Scene {...s} /></div>
+                  <div>
+                    <h3 className="clamp-2">{s.name}</h3>
+                    <p className="place-meta">{categoryLabel(s.category)}・直線 {distanceKm(here, s).toFixed(1)}km</p>
+                  </div>
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       )}
     </main>

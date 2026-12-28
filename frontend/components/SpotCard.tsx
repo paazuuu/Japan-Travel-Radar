@@ -1,76 +1,122 @@
 import Link from "next/link";
 import type { RankingItem, Spot } from "../lib/api";
 import { priceRange } from "../lib/api";
-import { categoryLabel } from "../lib/categories";
+import { THEMES, categoryLabel } from "../lib/categories";
+import { kindLabel } from "../lib/labels";
+import { Scene, kindFromName, type SceneFacts, type SceneKind } from "./Scene";
 
-// Image thumbnail with a graceful gradient fallback when no image_url exists.
-export function Thumb({ src, alt, emoji = "🗾" }: { src?: string | null; alt: string; emoji?: string }) {
-  if (src) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img className="thumb" src={src} alt={alt} loading="lazy" />;
-  }
-  return <div className="thumb thumb-ph" aria-hidden="true">{emoji}</div>;
+/** The place's photo, or a drawing of the kind of place it is. */
+export function Picture({ src, kind, ...facts }: SceneFacts & { src?: string | null; kind?: SceneKind }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return src ? <img src={src} alt={facts.name} loading="lazy" decoding="async" /> : <Scene kind={kind} {...facts} />;
 }
 
-export function ScoreBadge({ score, reference }: { score?: number | null; reference?: boolean }) {
-  if (score == null) return null;
+type Place = Spot | RankingItem;
+
+/** 寺院, 温泉, … as precisely as is known. */
+export const placeKind = (p: { name: string; category?: string | null; subcategory?: string | null }) =>
+  kindLabel(p.subcategory) ?? kindFromName(p.name) ?? categoryLabel(p.category);
+
+function where(p: Place): string {
+  const distance = "distance_m" in p && p.distance_m != null ? `${(p.distance_m / 1000).toFixed(1)}km` : null;
+  return [("prefecture" in p && p.prefecture) || null, placeKind(p), distance].filter(Boolean).join("・");
+}
+
+/** What decides whether to go: the price and whether a car is needed. Only what is known. */
+function Facts({ place: p }: { place: Place }) {
+  const price = priceRange(p.estimated_budget_min, p.estimated_budget_max);
+  const way = p.car_free === "station" ? "駅から歩ける" : p.car_free === "transit" ? "車なしOK" : null;
+  if (!price && !way) return null;
   return (
-    <span className={`badge ${reference ? "ref" : "hot"}`} title={reference ? "参考値 (サンプル/情報源が少ない)" : "Trend Score"}>
-      🔥 {score.toFixed(0)}{reference ? " 参考" : ""}
+    <p className="place-facts">
+      {price && <span className={price === "無料" ? "free" : undefined}>{price}</span>}
+      {way && <span>{way}</span>}
+    </p>
+  );
+}
+
+export function Score({ value, reference }: { value?: number | null; reference?: boolean }) {
+  if (value == null) return null;
+  return (
+    <span className="score" title={reference ? "サンプルや情報源が少ないため、参考値です" : undefined}>
+      {reference && <span className="score-note">参考 </span>}{value.toFixed(0)}点
     </span>
   );
 }
 
 export function Tags({ tags }: { tags?: string[] }) {
-  if (!tags || tags.length === 0) return null;
+  if (!tags?.length) return null;
   return (
     <div className="tagrow">
-      {tags.slice(0, 5).map((t) => (
-        <span key={t} className="badge">#{t}</span>
-      ))}
+      {tags.slice(0, 8).map((t) => (THEMES[t] || ["絶景", "花", "桜", "紅葉", "海", "山", "温泉", "歴史"].includes(t)
+        ? <Link key={t} href={`/ranking?theme=${encodeURIComponent(t)}`} className="badge official">{THEMES[t] ?? t}</Link>
+        : <span key={t} className="badge">{t}</span>))}
     </div>
   );
 }
 
 export function SpotCard({ spot }: { spot: Spot }) {
   return (
-    <Link href={`/spots/${spot.id}`} className="card">
-      <Thumb src={spot.image_url} alt={spot.name} />
-      <div className="section-head">
-        <span className="title clamp-2">{spot.name}</span>
-        <ScoreBadge score={spot.trend_score} />
-      </div>
-      <div className="meta">
-        {categoryLabel(spot.category)}
-        {spot.distance_m != null ? ` · ${(spot.distance_m / 1000).toFixed(1)}km` : ""}
-        {spot.best_season ? ` · ${spot.best_season}` : ""}
-      </div>
-      {spot.ai_summary && (
-        <div className="small muted clamp-3">
-          <span className="badge ai" style={{ marginRight: "0.35rem" }}>AI</span>
-          {spot.ai_summary}
-        </div>
-      )}
-      <div className="meta">予算 {priceRange(spot.estimated_budget_min, spot.estimated_budget_max) ?? "—"}</div>
-      <Tags tags={spot.tags} />
+    <Link href={`/spots/${spot.id}`} className="place">
+      <div className="place-pic"><Picture src={spot.image_url} {...spot} /></div>
+      <h3 className="clamp-2">{spot.name}</h3>
+      <p className="place-meta">{where(spot)}</p>
+      <Facts place={spot} />
     </Link>
   );
 }
 
-export function RankingCard({ item, rank }: { item: RankingItem; rank: number }) {
-  const itemPrice = priceRange(item.estimated_budget_min, item.estimated_budget_max);
+export function RankingCard({ item, rank, score, text = false }: {
+  item: RankingItem;
+  /** Left out where the order is not the point. */
+  rank?: number;
+  /** Which score the list is ordered by, if it is worth showing. */
+  score?: number; text?: boolean;
+}) {
   return (
-    <Link href={`/spots/${item.id}`} className="card">
-      <Thumb src={item.image_url} alt={item.name} />
-      <div className="section-head">
-        <span className="title clamp-2">{rank}. {item.name}</span>
-        <ScoreBadge score={item.trend_score} reference={item.is_reference} />
+    <Link href={`/spots/${item.id}`} className={rank && rank <= 3 ? "place top3" : "place"}>
+      <div className="place-pic">
+        <Picture src={item.image_url} {...item} />
+        {rank && <span className="place-rank">{rank}</span>}
       </div>
-      <div className="meta">{[item.prefecture, categoryLabel(item.category)].filter(Boolean).join(" · ")}</div>
-      {itemPrice && <div className="meta">予算 {itemPrice}</div>}
-      {item.ai_summary && <div className="small muted clamp-3">{item.ai_summary}</div>}
-      <div className="small muted">成長 {item.growth_score.toFixed(0)} · 季節 {item.seasonality_score.toFixed(0)} · 新規 {item.novelty_score.toFixed(0)}</div>
-      <div className="bar"><span style={{ width: `${Math.min(100, item.trend_score)}%` }} /></div>
+      <h3 className="clamp-2">{item.name}</h3>
+      <p className="place-meta">{where(item)}{score != null && <>・<Score value={score} reference={item.is_reference} /></>}</p>
+      <Facts place={item} />
+      {text && item.ai_summary && item.ai_summary !== item.name && <p className="place-text clamp-2">{item.ai_summary}</p>}
     </Link>
   );
+}
+
+/** The first place of a list, large. */
+export function FeatureCard({ item }: { item: RankingItem }) {
+  return (
+    <Link href={`/spots/${item.id}`} className="feature top3">
+      <div className="place-pic">
+        <Picture src={item.image_url} {...item} />
+        <span className="place-rank">1</span>
+      </div>
+      <h3>{item.name}</h3>
+      <p className="place-meta">{where(item)}</p>
+      <Facts place={item} />
+      {item.ai_summary && item.ai_summary !== item.name && <p className="place-text clamp-3">{item.ai_summary}</p>}
+    </Link>
+  );
+}
+
+export function RankingRow({ item, rank }: { item: RankingItem; rank: number }) {
+  return (
+    <Link href={`/spots/${item.id}`} className="row">
+      <span className="row-rank">{rank}</span>
+      <div className="place-pic"><Picture src={item.image_url} {...item} /></div>
+      <div>
+        <h3 className="clamp-2">{item.name}</h3>
+        <p className="place-meta">{where(item)}</p>
+        <Facts place={item} />
+      </div>
+    </Link>
+  );
+}
+
+export function Empty({ kind = "street", children }: { kind?: SceneKind; children: React.ReactNode }) {
+  return <div className="empty"><Scene kind={kind} name="empty" /><p>{children}</p></div>;
 }

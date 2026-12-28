@@ -11,6 +11,10 @@ interface Stats { spots: number; published_spots: number; restaurants: number; s
 
 const time = new Intl.DateTimeFormat("ja-JP", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Tokyo" });
 
+const STATS: Record<string, string> = {
+  spots: "スポット", published_spots: "公開中のスポット", restaurants: "飲食店", sources: "情報源", analyses: "AIの判定", trend_scores: "スコアの記録",
+};
+
 export default async function AdminPage() {
   await requireAdmin();
 
@@ -30,7 +34,7 @@ export default async function AdminPage() {
       {stats ? (
         <div className="grid">
           {Object.entries(stats).map(([k, v]) => (
-            <div key={k} className="card"><div className="meta">{k}</div><div className="score" style={{ fontSize: "1.4rem" }}>{v}</div></div>
+            <div key={k} className="card"><div className="meta">{STATS[k] ?? k}</div><div className="plan-total">{Number(v).toLocaleString()}</div></div>
           ))}
         </div>
       ) : <p className="muted">API未接続</p>}

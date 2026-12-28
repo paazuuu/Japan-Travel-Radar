@@ -18,6 +18,7 @@ export interface Spot {
   estimated_budget_min?: number | null;
   estimated_budget_max?: number | null;
   access_text?: string | null;
+  car_free?: string | null;
   official_url?: string | null;
   image_url?: string | null;
   image_license?: string | null;
@@ -88,6 +89,9 @@ export interface RankingItem {
   id: string;
   name: string;
   category?: string | null;
+  subcategory?: string | null;
+  tags: string[];
+  car_free?: string | null;
   prefecture?: string | null;
   estimated_budget_min?: number | null;
   estimated_budget_max?: number | null;

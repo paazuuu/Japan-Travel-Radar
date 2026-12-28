@@ -36,7 +36,7 @@ export function AdminList({ path, values, statuses, page, total, search = true, 
             </select>
           </label>
         )}
-        <button className="fav">絞り込む</button>
+        <button className="primary">絞り込む</button>
       </form>
       {total === null ? (
         <p className="muted">読み込めませんでした。</p>

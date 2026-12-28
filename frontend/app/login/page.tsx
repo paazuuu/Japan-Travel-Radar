@@ -43,7 +43,7 @@ export default function LoginPage() {
       }
       await signIn((await res.json()).access_token);
       await loadMe();
-    } catch (e: any) { setError(String(e)); }
+    } catch { setError("サーバーに接続できませんでした。時間をおいてもう一度お試しください。"); }
     finally { setBusy(false); }
   }
 
@@ -68,32 +68,28 @@ export default function LoginPage() {
   }
 
   return (
-    <main style={{ maxWidth: 420 }}>
-      <h1>ログイン / 登録</h1>
+    <main style={{ maxWidth: 440, marginInline: "auto" }}>
+      <h1>アカウント</h1>
       <div className="tabs">
         <button type="button" aria-pressed={mode === "login"} onClick={() => setMode("login")} className={mode === "login" ? "active" : ""}>ログイン</button>
         <button type="button" aria-pressed={mode === "register"} onClick={() => setMode("register")} className={mode === "register" ? "active" : ""}>新規登録</button>
       </div>
-      <div className="card" style={{ gap: "0.6rem" }}>
-        <input placeholder="メールアドレス" value={email} onChange={(e) => setEmail(e.target.value)} style={inp} />
-        <input type="password" placeholder="パスワード" value={password} onChange={(e) => setPassword(e.target.value)} style={inp} />
-        <button onClick={submit} disabled={busy || !email || !password} style={btn}>
-          {busy ? "処理中…" : mode === "login" ? "ログイン" : "登録"}
+      <form className="panel" style={{ display: "grid", gap: "1rem" }} onSubmit={(e) => { e.preventDefault(); submit(); }}>
+        <label className="field">メールアドレス
+          <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        </label>
+        <label className="field">パスワード（8文字以上）
+          <input type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required
+            value={password} onChange={(e) => setPassword(e.target.value)} />
+        </label>
+        {error && <div className="alert" role="alert">{error}</div>}
+        <button className="primary" disabled={busy || !email || !password}>
+          {busy ? "処理中…" : mode === "login" ? "ログインする" : "登録する"}
         </button>
-        {error && <div className="small muted">{error}</div>}
-      </div>
+      </form>
       <p className="small muted" style={{ marginTop: "1rem" }}>
         ログインすると、この端末のお気に入りと保存プランがアカウントに追加されます。無料です。
       </p>
     </main>
   );
 }
-
-const inp: React.CSSProperties = {
-  padding: "0.5rem 0.6rem", background: "#0f1626", color: "inherit",
-  border: "1px solid var(--border)", borderRadius: 8,
-};
-const btn: React.CSSProperties = {
-  padding: "0.6rem 1rem", background: "var(--accent)", color: "#04121f",
-  border: "none", borderRadius: 8, fontWeight: 700, cursor: "pointer",
-};

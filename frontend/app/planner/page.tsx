@@ -1,7 +1,9 @@
 "use client";
 
+import { BedDouble, Bookmark, Camera, Coffee, Flag, House, MapPin, Route, Utensils, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Scene } from "../../components/Scene";
 import { browserBase, yen } from "../../lib/api";
 import { savePlan } from "../../lib/store";
 
@@ -26,17 +28,25 @@ interface Plan {
   summary?: string | null;
   total_cost?: number | null;
   within_budget?: boolean | null;
+  budget?: number | null;
   items: PlanItem[];
 }
 
 const ORIGINS = ["大阪", "梅田", "新大阪", "難波", "天王寺", "関西空港", "京都", "神戸", "三宮", "姫路", "奈良", "和歌山", "大津"];
-const ICON: Record<string, string> = { depart: "🚉", spot: "📸", meal: "🍽", cafe: "☕", stay: "🏨", return: "🏠" };
+const ICON: Record<string, LucideIcon> = { depart: Flag, spot: Camera, meal: Utensils, cafe: Coffee, stay: BedDouble, return: House };
 
 /** "2日目 4月2日(金)" — dates are plain calendar days, so they are read as UTC. */
 function dayTitle(day: number, start?: string | null) {
   if (!start) return `${day}日目`;
   const date = new Date(Date.parse(start) + (day - 1) * 86_400_000);
   return `${day}日目 ${date.toLocaleDateString("ja-JP", { timeZone: "UTC", month: "long", day: "numeric", weekday: "short" })}`;
+}
+
+/** What the summary adds to the figures shown beside it: one remark per sentence. */
+function planNotes({ origin, summary }: Plan): string[] {
+  const sentences = (summary ?? "").replace("。行く前に", "、行く前に").split("。").map((t) => t.trim()).filter(Boolean);
+  const own = sentences[0]?.startsWith(`${origin}発 `) && sentences[1]?.includes("スポット、合計");
+  return (own ? sentences.slice(2) : sentences).map((t) => `${t}。`);
 }
 
 export default function PlannerPage() {
@@ -86,120 +96,115 @@ export default function PlannerPage() {
   const sum = (kind: string) => plan?.items.reduce((n, i) => n + (i.kind === kind ? i.estimated_cost ?? 0 : 0), 0) ?? 0;
   const [food, entrance] = [sum("meal"), sum("spot")];
   const days = [...new Set(plan?.items.map((i) => i.day))];
-  const sources = plan?.items.filter((i) => i.source_url) ?? [];
 
   return (
     <main>
-      <h1>AI旅行プランナー</h1>
-      <p className="small muted">DBに登録された実データだけでプランを作ります（存在しない場所は追加しません）。</p>
+      <h1>旅プランを作る</h1>
+      <p className="lead">条件を入れると、登録されている場所だけを使って、時間と予算に合う回り方を組み立てます。</p>
 
-      <div className="card" style={{ gap: "0.6rem" }}>
-        <label className="small">出発地
-          <input value={form.origin} list="origins" onChange={(e) => set("origin", e.target.value)} style={inp} />
-          <datalist id="origins">{ORIGINS.map((o) => <option key={o} value={o} />)}</datalist>
-        </label>
-        <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
-          <label className="small">日数
-            <select value={form.days} onChange={(e) => set("days", Number(e.target.value))} style={inp}>
+      <form className="panel" onSubmit={(e) => { e.preventDefault(); generate(); }}>
+        <div className="form-grid">
+          <label className="field">出発地
+            <input value={form.origin} list="origins" onChange={(e) => set("origin", e.target.value)} />
+            <datalist id="origins">{ORIGINS.map((o) => <option key={o} value={o} />)}</datalist>
+          </label>
+          <label className="field">日数
+            <select value={form.days} onChange={(e) => set("days", Number(e.target.value))}>
               <option value={1}>日帰り</option>
               {[2, 3, 4, 5].map((d) => <option key={d} value={d}>{d - 1}泊{d}日</option>)}
             </select>
           </label>
-          <label className="small">出発日（任意）
-            <input type="date" value={form.start_date} onChange={(e) => set("start_date", e.target.value)} style={inp} />
+          <label className="field">出発日（任意）
+            <input type="date" value={form.start_date} onChange={(e) => set("start_date", e.target.value)} />
           </label>
-          <label className="small">予算（全員の合計・円）
-            <input type="number" min={0} value={form.budget} onChange={(e) => set("budget", Number(e.target.value))} style={inp} />
+          <label className="field">人数
+            <input type="number" min={1} max={20} value={form.party_size} onChange={(e) => set("party_size", Number(e.target.value))} />
           </label>
-          <label className="small">人数
-            <input type="number" min={1} max={20} value={form.party_size} onChange={(e) => set("party_size", Number(e.target.value))} style={inp} />
+          <label className="field">予算（全員の合計・円）
+            <input type="number" min={0} step={1000} value={form.budget} onChange={(e) => set("budget", Number(e.target.value))} />
           </label>
-          <label className="small">1日のスポット数
-            <input type="number" min={1} max={4} value={form.max_spots} onChange={(e) => set("max_spots", Number(e.target.value))} style={inp} />
-          </label>
-        </div>
-        <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
-          <label className="small">移動
-            <select value={form.transport} onChange={(e) => set("transport", e.target.value)} style={inp}>
+          <label className="field">移動
+            <select value={form.transport} onChange={(e) => set("transport", e.target.value)}>
               <option value="train">電車</option><option value="car">車</option><option value="walk">徒歩</option>
             </select>
           </label>
-          <label className="small">目的
-            <input value={form.purpose} onChange={(e) => set("purpose", e.target.value)} style={inp} />
+          <label className="field">見たいもの
+            <input value={form.purpose} placeholder="絶景、歴史、温泉など" onChange={(e) => set("purpose", e.target.value)} />
           </label>
-          <label className="small">食事
-            <input value={form.food} onChange={(e) => set("food", e.target.value)} style={inp} />
+          <label className="field">食べたいもの
+            <input value={form.food} placeholder="魚、肉、ラーメンなど" onChange={(e) => set("food", e.target.value)} />
           </label>
+          <label className="field">1日に回る数
+            <input type="number" min={1} max={4} value={form.max_spots} onChange={(e) => set("max_spots", Number(e.target.value))} />
+          </label>
+          <button className="primary" disabled={loading}>
+            <Route size={18} />{loading ? "作っています…" : "プランを作る"}
+          </button>
         </div>
-        <button onClick={generate} disabled={loading} style={btn}>
-          {loading ? "生成中…" : "プランを生成"}
-        </button>
-      </div>
+      </form>
 
-      {error && <p className="muted small">{error}</p>}
+      {error && <p className="alert" role="alert" style={{ marginTop: "1.25rem" }}>{error}</p>}
 
       {plan && (
-        <section style={{ marginTop: "1.25rem" }}>
-          <h2>プラン</h2>
-          <p>{plan.summary}</p>
-          <div className="tagrow">
-            <span className={`badge ${plan.within_budget ? "official" : plan.within_budget === false ? "hot" : ""}`}>
-              合計 約{yen(plan.total_cost)}{unknown > 0 && `＋料金不明${unknown}件`}
-              {plan.within_budget != null && `（${plan.within_budget ? "予算内" : "予算超過"}）`}
-            </span>
-            <button
-              className="fav"
-              onClick={() => {
-                savePlan({ id: plan.id, origin: plan.origin, summary: plan.summary ?? undefined, at: Date.now() });
-                setSaved(true);
-                setTimeout(() => setSaved(false), 2000);
-              }}
-            >
-              {saved ? "★ 保存しました" : "☆ このプランを保存"}
-            </button>
-          </div>
-
-          <p className="small muted">
-            内訳: 交通 約{yen((plan.total_cost ?? 0) - food - entrance)}・昼食 {yen(food)}・入場 {yen(entrance)}
-            （目安。夕食{plan.days > 1 && "と宿泊費"}は含みません）
-          </p>
-
+        <section>
+          <h2>{plan.origin}発の{plan.days > 1 ? `${plan.days - 1}泊${plan.days}日` : "日帰り"}プラン</h2>
+          <div className="spot">
+            <div>
           {days.map((day) => (
-          <div key={day} style={{ marginTop: "1rem" }}>
-            {plan.days > 1 && <h3>{dayTitle(day, plan.start_date)}</h3>}
-            {plan.items.filter((it) => it.day === day).map((it) => (
-              <div key={it.sequence} className="card" style={{ marginBottom: "0.5rem", flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                <div>
-                  <div className="title">{ICON[it.kind] ?? "•"} {it.start_time} {it.label}</div>
-                  <div className="small muted">
-                    {[
-                      it.travel_time > 0 && `移動 ${it.travel_time}分`,
-                      it.kind === "stay" ? "宿は各自で予約してください"
-                        : it.estimated_cost == null ? "料金不明" : it.estimated_cost > 0 && yen(it.estimated_cost),
-                    ].filter(Boolean).join(" · ")}
-                    {it.spot_id && <> <Link href={`/spots/${it.spot_id}`}>詳細</Link></>}
-                  </div>
-                </div>
-                {it.source_url && <a className="badge" href={it.source_url} target="_blank" rel="noreferrer">出典</a>}
-              </div>
-            ))}
-          </div>
+            <div key={day}>
+              {plan.days > 1 && <h3 className="plan-day">{dayTitle(day, plan.start_date)}</h3>}
+              <ol className="timeline">
+                {plan.items.filter((it) => it.day === day).map((it) => {
+                  const Icon = ICON[it.kind] ?? MapPin;
+                  const name = it.label.replace(/^(観光|昼食|食事): /, "");
+                  return (
+                    <li key={it.sequence} className={it.kind === "spot" ? "spot-stop" : it.kind === "meal" ? "meal-stop" : undefined}>
+                      <time>{it.start_time}</time>
+                      <span className="dot"><Icon size={18} /></span>
+                      <div>
+                        <h3>{it.spot_id ? <Link href={`/spots/${it.spot_id}`} className="link-inline">{name}</Link> : name}</h3>
+                        <div className="facts-line">
+                          {it.kind === "meal" && <span>{it.label.split(":")[0]}</span>}
+                          {(it.kind === "spot" || it.kind === "meal") && <span>{it.end_time}まで</span>}
+                          {it.travel_time > 0 && <span>移動 {it.travel_time}分</span>}
+                          {it.kind === "stay" ? <span>宿は各自で予約してください</span>
+                            : it.estimated_cost == null ? <span>料金不明</span> : it.estimated_cost > 0 && <span>{yen(it.estimated_cost)}</span>}
+                          {it.source_url && <a className="link-inline" href={it.source_url} target="_blank" rel="noreferrer">出典</a>}
+                        </div>
+                      </div>
+                      {it.kind === "spot" && <div className="place-pic"><Scene name={name} /></div>}
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
           ))}
-
-          {sources.length > 0 && (
-            <p className="small muted">使用した情報源: {sources.length} 件（各項目の「出典」から確認できます）</p>
-          )}
+            </div>
+          <aside className="panel info" aria-label="費用と注意">
+            <div className="plan-sum">
+              <span className="plan-total">約{yen(plan.total_cost)}{unknown > 0 && <small>＋料金不明 {unknown}件</small>}</span>
+              {plan.within_budget != null && <span className={`badge ${plan.within_budget ? "official" : "hot"}`}>{plan.within_budget ? "予算内" : "予算超過"}</span>}
+              {plan.within_budget == null && plan.budget != null && <span className="badge ref">料金不明のため、予算内か判断できません</span>}
+              <button
+                type="button" className={`fav ${saved ? "on" : ""}`}
+                onClick={() => {
+                  savePlan({ id: plan.id, origin: plan.origin, summary: plan.summary ?? undefined, at: Date.now() });
+                  setSaved(true);
+                  setTimeout(() => setSaved(false), 2000);
+                }}
+              >
+                <Bookmark size={17} fill={saved ? "currentColor" : "none"} />{saved ? "保存しました" : "このプランを保存"}
+              </button>
+            </div>
+            <p className="small muted" style={{ margin: "0.4rem 0 0.9rem" }}>
+              交通 約{yen((plan.total_cost ?? 0) - food - entrance)}・昼食 {yen(food)}・入場 {yen(entrance)}
+              （目安。夕食{plan.days > 1 && "と宿泊費"}は含みません）
+            </p>
+            <ul className="plan-notes">{planNotes(plan).map((n) => <li key={n}>{n}</li>)}</ul>
+          </aside>
+          </div>
         </section>
       )}
     </main>
   );
 }
-
-const inp: React.CSSProperties = {
-  display: "block", marginTop: 4, padding: "0.4rem 0.5rem", background: "#0f1626",
-  color: "inherit", border: "1px solid var(--border)", borderRadius: 8, minWidth: 120,
-};
-const btn: React.CSSProperties = {
-  padding: "0.6rem 1rem", background: "var(--accent)", color: "#04121f", border: "none",
-  borderRadius: 8, fontWeight: 700, cursor: "pointer", alignSelf: "flex-start",
-};

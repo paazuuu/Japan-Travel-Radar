@@ -24,6 +24,7 @@ class SpotOut(BaseModel):
     estimated_budget_min: int | None = None
     estimated_budget_max: int | None = None
     access_text: str | None = None
+    car_free: str | None = None     # 'station': a short walk from one; 'transit': by train and bus
     official_url: str | None = None
     image_url: str | None = None
     image_license: str | None = None
@@ -201,6 +202,9 @@ class RankingItem(BaseModel):
     id: uuid.UUID
     name: str
     category: str | None = None
+    subcategory: str | None = None
+    tags: list[str] = []
+    car_free: str | None = None
     prefecture_id: uuid.UUID | None = None
     prefecture: str | None = None
     estimated_budget_min: int | None = None
