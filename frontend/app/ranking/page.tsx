@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { RankingFilters } from "../../components/RankingFilters";
 import { Empty, RankingCard } from "../../components/SpotCard";
@@ -18,6 +19,8 @@ const KINDS: [string, string][] = [
 const SCORES = {
   rising: "growth_score", new: "novelty_score", seasonal: "seasonality_score", popular: "engagement_score",
 } as Record<string, "growth_score" | "novelty_score" | "seasonality_score" | "engagement_score">;
+
+export const metadata: Metadata = { title: "ランキング", description: "関西の旅先を、総合・急上昇・季節などの点数で並べました。テーマ、予算、交通手段で絞り込めます。" };
 
 export default async function RankingPage({
   searchParams,
@@ -66,15 +69,13 @@ export default async function RankingPage({
       {notes.length > 0 && <div className="note">{notes.map((n) => <p key={n}>{n}</p>)}</div>}
       {items && items.length > 0 && (
         <div className="grid">
-          {items.map((it, i) => <RankingCard key={it.id} item={it} rank={i + 1} score={it[SCORES[kind] ?? "trend_score"]} text />)}
+          {items.map((it, i) => <RankingCard key={it.id} item={it} rank={i + 1} score={it[SCORES[kind] ?? "trend_score"]} text level="h2" />)}
         </div>
       )}
       {items === null && <p className="muted">ランキングを読み込めませんでした。時間をおいて再度お試しください。</p>}
       {items?.length === 0 && (
-        <Empty kind="mountain">
-          {filtered || kind === "food"
-            ? <>条件に合うスポットがありません。<Link href="/ranking" className="link-inline">すべての総合ランキングを見る</Link></>
-            : "集計中です。スポットが集まってから数分で表示されます。"}
+        <Empty kind="mountain" action={filtered || kind === "food" ? ["/ranking", "条件をすべて外す"] : undefined}>
+          {filtered || kind === "food" ? "条件に合うスポットがありません。" : "集計中です。スポットが集まってから数分で表示されます。"}
         </Empty>
       )}
       {!!items?.length && (

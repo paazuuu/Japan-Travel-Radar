@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -7,6 +8,8 @@ const PAGES: [string, string][] = [
   ["/admin/events", "イベント"],
   ["/admin/drafts", "中国語の下書き"],
 ];
+
+export const metadata: Metadata = { title: "管理", robots: { index: false } };
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (

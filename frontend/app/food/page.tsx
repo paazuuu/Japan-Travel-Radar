@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { FoodRow } from "../../components/FoodRow";
 import { Empty } from "../../components/SpotCard";
 import { api } from "../../lib/api";
+
+export const metadata: Metadata = { title: "グルメ", description: "関西で食べられる、魚・肉・郷土料理のお店の一覧です。" };
 
 export default async function FoodPage({
   searchParams,
@@ -21,8 +24,8 @@ export default async function FoodPage({
         <Link href="/food?fish=true" className={sp.fish === "true" ? "active" : ""}>魚・海鮮</Link>
       </div>
       {restaurants?.length
-        ? <ul className="columns">{restaurants.map((r) => <li key={r.id}><FoodRow restaurant={r} details /></li>)}</ul>
-        : <Empty kind="food">お店の情報を集めているところです。</Empty>}
+        ? <ul className="columns">{restaurants.map((r) => <li key={r.id}><FoodRow restaurant={r} details level="h2" /></li>)}</ul>
+        : <Empty kind="food" action={["/map", "地図で探す"]}>お店の情報を集めているところです。</Empty>}
     </main>
   );
 }

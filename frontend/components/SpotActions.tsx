@@ -42,7 +42,7 @@ export function SpotActions({ id, name }: { id: string; name: string }) {
         <Heart size={17} fill={fav ? "currentColor" : "none"} />{fav ? "お気に入り済み" : "お気に入り"}
       </button>
       <button className="fav" onClick={share}><Share2 size={17} />共有</button>
-      {msg && <span className="small muted" style={{ alignSelf: "center" }}>{msg}</span>}
+      {msg && <span className="small muted" role="status">{msg}</span>}
     </div>
   );
 }

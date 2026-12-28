@@ -230,7 +230,7 @@ export default function MapPage() {
       {notice && <p className="small" role="alert">{notice}</p>}
       {error && <p className="muted small">地図データの取得に失敗しました: {error}</p>}
       {spots.data && shownSpots.length === 0 && <p className="muted small">条件に合うスポットがありません。</p>}
-      <div ref={mapEl} className="map" />
+      <div ref={mapEl} className="map" role="region" aria-label="スポットの地図" />
       <p className="small muted" style={{ marginTop: "0.75rem" }}>数字の丸は近くの場所のまとまりです。タップで拡大、ピンのタップで詳細へ。</p>
 
       {nearest.length > 0 && here && (
@@ -242,7 +242,7 @@ export default function MapPage() {
                 <Link href={`/spots/${s.id}`} className="row plain">
                   <div className="place-pic"><Scene {...s} /></div>
                   <div>
-                    <h3 className="clamp-2">{s.name}</h3>
+                    <h3 className="name clamp-2">{s.name}</h3>
                     <p className="place-meta">{categoryLabel(s.category)}・直線 {distanceKm(here, s).toFixed(1)}km</p>
                   </div>
                 </Link>

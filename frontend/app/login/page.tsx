@@ -10,7 +10,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [me, setMe] = useState<{ email: string } | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ field: "email" | "password" | null; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function loadMe() {
@@ -36,14 +36,15 @@ export default function LoginPage() {
         body: JSON.stringify({ email, password }),
       });
       if (!res.ok) {
-        setError(res.status === 401 ? "メールまたはパスワードが違います" :
-                 res.status === 409 ? "このメールは登録済みです" :
-                 res.status === 422 ? "メールアドレスの形式と、8文字以上のパスワードを確認してください" : `失敗 (${res.status})`);
+        setError(res.status === 401 ? { field: "password", text: "メールアドレスかパスワードが違います" } :
+                 res.status === 409 ? { field: "email", text: "このメールアドレスは登録済みです。「ログイン」からお入りください" } :
+                 res.status === 422 ? { field: "email", text: "メールアドレスの形式を確認してください" } :
+                 { field: null, text: `うまくいきませんでした（${res.status}）。時間をおいてもう一度お試しください` });
         return;
       }
       await signIn((await res.json()).access_token);
       await loadMe();
-    } catch { setError("サーバーに接続できませんでした。時間をおいてもう一度お試しください。"); }
+    } catch { setError({ field: null, text: "サーバーに接続できませんでした。時間をおいてもう一度お試しください。" }); }
     finally { setBusy(false); }
   }
 
@@ -76,14 +77,18 @@ export default function LoginPage() {
       </div>
       <form className="panel" style={{ display: "grid", gap: "1rem" }} onSubmit={(e) => { e.preventDefault(); submit(); }}>
         <label className="field">メールアドレス
-          <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)}
+            aria-invalid={error?.field === "email"} aria-describedby={error?.field === "email" ? "login-error" : undefined} />
+          {error?.field === "email" && <span id="login-error" className="field-error" role="alert">{error.text}</span>}
         </label>
         <label className="field">パスワード（8文字以上）
-          <input type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required
+          <input type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={mode === "login" ? undefined : 8}
+            aria-invalid={error?.field === "password"} aria-describedby={error?.field === "password" ? "login-error" : undefined}
             value={password} onChange={(e) => setPassword(e.target.value)} />
+          {error?.field === "password" && <span id="login-error" className="field-error" role="alert">{error.text}</span>}
         </label>
-        {error && <div className="alert" role="alert">{error}</div>}
-        <button className="primary" disabled={busy || !email || !password}>
+        {error && !error.field && <div className="alert" role="alert">{error.text}</div>}
+        <button className="primary" disabled={busy}>
           {busy ? "処理中…" : mode === "login" ? "ログインする" : "登録する"}
         </button>
       </form>

@@ -61,10 +61,13 @@ services:
         # browser-side (client components / map) reaches backend via the host.
         # Compiled into the bundle: rebuild after changing it.
         NEXT_PUBLIC_BACKEND_URL: ${NEXT_PUBLIC_BACKEND_URL:-http://localhost:8000}
+        # the site's own address, for the picture shown when a page is shared
+        FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
     restart: unless-stopped
     environment:
       # server-side (SSR) reaches backend over the docker network
       BACKEND_URL: http://backend:8000
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
       # admin key stays server-side (SSR only), never shipped to the browser
       ADMIN_API_KEY: ${ADMIN_API_KEY}
       # exempts page rendering from the per-visitor API rate limit

@@ -12,6 +12,8 @@ COPY . .
 # to be known here; setting it only when the container starts has no effect.
 ARG NEXT_PUBLIC_BACKEND_URL=http://localhost:8000
 ENV NEXT_PUBLIC_BACKEND_URL=$NEXT_PUBLIC_BACKEND_URL
+ARG FRONTEND_URL=http://localhost:3000
+ENV FRONTEND_URL=$FRONTEND_URL
 RUN npm run build
 
 FROM base AS runner

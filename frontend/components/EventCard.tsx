@@ -26,14 +26,14 @@ function DateBlock({ event }: { event: EventItem }) {
   );
 }
 
-export function EventCard({ event: e }: { event: EventItem }) {
+export function EventCard({ event: e, level: Name = "h3" }: { event: EventItem; level?: "h2" | "h3" }) {
   const [, label] = EVENT_KINDS[e.subcategory ?? ""] ?? EVENT_KINDS.other;
   const place = [e.prefecture, e.venue].filter(Boolean).join(" ");
   return (
     <article className="event">
       <DateBlock event={e} />
       <div>
-        <h3>{e.name}</h3>
+        <Name className="name">{e.name}</Name>
         <div className="facts-line">
           <span className="with-icon"><CalendarDays size={15} />{period(e)}</span>
           {e.time_text && <span className="with-icon"><Clock size={15} />{e.time_text}</span>}
@@ -43,7 +43,7 @@ export function EventCard({ event: e }: { event: EventItem }) {
         {e.description && <p className="place-text clamp-3">{e.description}</p>}
         <div className="tagrow" style={{ marginTop: "0.5rem" }}>
           <span className="badge">{label}</span>
-          {e.official_url && <a className="link-inline small" href={e.official_url} target="_blank" rel="noreferrer">公式サイト</a>}
+          {e.official_url && <a className="link-inline tap" href={e.official_url} target="_blank" rel="noreferrer">公式サイト</a>}
         </div>
         {/* Open licences such as CC BY ask for this credit. */}
         {e.source_url && e.license_note && (
