@@ -1,26 +1,26 @@
-import { ChevronRight, Search } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
-import { EventCard } from "../components/EventCard";
+import { KansaiMap } from "../components/AreaMap";
+import { EventList } from "../components/EventList";
 import { FoodRow } from "../components/FoodRow";
-import { HeroArt } from "../components/Hero";
-import { sceneKind, type SceneFacts } from "../components/Scene";
-import { FeatureCard, RankingCard, RankingRow, SpotCard } from "../components/SpotCard";
-import { api } from "../lib/api";
+import { DistanceList, PlaceRow, placeKind } from "../components/Place";
+import { api, type RankingItem } from "../lib/api";
 import { THEMES } from "../lib/categories";
+import { outline } from "../lib/kansai";
+import { kindOf } from "../lib/kinds";
 import { currentSeason, seasonLabel } from "../lib/labels";
 
 // Osaka (Umeda) as the default day-trip origin for MVP.
 const OSAKA = { lat: 34.7025, lng: 135.4959 };
 
-function Section({ title, children, href, more = "もっと見る" }: {
+function Section({ title, children, href, more = "すべて見る" }: {
   title: string; children: React.ReactNode; href?: string; more?: string;
 }) {
   return (
     <section>
       <div className="section-head">
         <h2>{title}</h2>
-        {href && <Link className="more with-icon" href={href}>{more}<ChevronRight size={16} /></Link>}
+        {href && <Link className="link-inline tap" href={href} aria-label={`${title}: ${more}`}>{more}</Link>}
       </div>
       {children}
     </section>
@@ -32,99 +32,116 @@ function Pending() {
   return <p className="note">集計中です。スポットが集まってから数分で表示されます。</p>;
 }
 
+/** The season's places, prefecture by prefecture. */
+function ByPrefecture({ items }: { items: RankingItem[] }) {
+  const groups = new Map<string, RankingItem[]>();
+  for (const it of items) if (it.prefecture) groups.set(it.prefecture, [...(groups.get(it.prefecture) ?? []), it]);
+  return (
+    <div className="areas">
+      {[...groups].map(([name, list]) => (
+        <div key={name} className="area">
+          <div className="area-head">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {outline(name) && <img src={outline(name)!} alt="" />}
+            <h3 className="name">{name}</h3>
+          </div>
+          <ul>
+            {list.map((it) => (
+              <li key={it.id}><Link href={`/spots/${it.id}`}><span>{it.name}</span><span className="place-meta">{placeKind(it)}</span></Link></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default async function Home() {
   await connection(); // render per request: the backend is not running at build time
-  const [rising, trending, seasonal, dayTrip, events, restaurants, facets] = await Promise.all([
+  const [rising, trending, seasonal, dayTrip, events, restaurants, facets, pins] = await Promise.all([
     api.rankings("rising", {}, 20),
     api.rankings("trending"),
-    api.rankings("seasonal", {}, 60),
+    api.rankings("seasonal", {}, 100),
     api.popularNear(OSAKA.lat, OSAKA.lng, 60000, 60),
     api.events("upcoming=true&limit=4"),
-    api.restaurants("limit=6"),
+    api.restaurants("limit=8"),
     api.facets(),
+    api.pins(),
   ]);
+  const top = (trending ?? []).slice(0, 5);
   // A place that is near the top of several lists appears in the first of them only.
-  const shown = new Set((trending ?? []).slice(0, 5).map((it) => it.id));
-  // And no more than two or three of a kind, so that winter is not hot springs alone.
-  const fresh = <T extends SceneFacts & { id: string }>(list: T[] | null, count: number): T[] => {
+  const shown = new Set(top.map((it) => it.id));
+  // And only so many of one group, so that winter is not hot springs alone.
+  function pick<T extends { id: string }>(list: T[] | null, count: number, group: (it: T) => string, most: number): T[] {
     const seen: Record<string, number> = {};
-    const rest: T[] = [], picked: T[] = [];
-    for (const it of list ?? []) {
-      if (shown.has(it.id)) continue;
-      const kind = sceneKind(it);
-      seen[kind] = (seen[kind] ?? 0) + 1;
-      (seen[kind] <= count / 3 ? picked : rest).push(it);
-    }
-    picked.splice(count);
-    picked.push(...rest.slice(0, count - picked.length));
+    const picked = (list ?? []).filter((it) => {
+      if (shown.has(it.id)) return false;
+      const key = group(it);
+      seen[key] = (seen[key] ?? 0) + 1;
+      return seen[key] <= most;
+    }).slice(0, count);
     picked.forEach((it) => shown.add(it.id));
     return picked;
-  };
-  const risingNow = fresh(rising, 8), nearOsaka = fresh(dayTrip, 8), inSeason = fresh(seasonal, 8);
-  const themes = (facets?.themes ?? []).filter((t) => t.count >= 3).slice(0, 7);
+  }
+  const risingNow = pick(rising, 6, kindOf, 2);
+  const nearOsaka = pick(dayTrip, 10, kindOf, 3).sort((a, b) => (a.distance_m ?? 0) - (b.distance_m ?? 0));
+  // Two of a kind in each prefecture at most, then the best five of each.
+  const varied = pick(seasonal, 100, (it) => `${it.prefecture} ${kindOf(it)}`, 2);
+  const inSeason = varied.filter((it, i) => varied.slice(0, i).filter((o) => o.prefecture === it.prefecture).length < 5);
+  const themes = (facets?.themes ?? []).filter((t) => t.count >= 3).slice(0, 8);
 
   return (
     <main>
-      <section className="hero">
-        <HeroArt />
-        <div className="hero-inner">
-          <h1>今、行く価値のある場所。</h1>
-          <p>
-            {facets?.total ? `関西の${facets.total.toLocaleString()}か所から、` : "関西の旅先を、"}
-            話題と季節をもとに選びました。料金や営業時間、行き方もまとめて確かめられます。
-          </p>
+      <div className="top">
+        <div className="top-intro">
+          <h1>関西の旅先{facets?.total ? ` ${facets.total.toLocaleString()}か所` : ""}</h1>
+          <p>話題と季節の点数で、毎日並べ替えています。料金・営業時間・行き方も、分かるものは載せています。</p>
           <form action="/search" method="get" role="search" className="search-box">
             <input name="q" type="search" placeholder="場所、温泉、紅葉など" aria-label="スポットを検索" />
-            <button type="submit" className="primary"><Search size={18} />検索</button>
+            <button type="submit" className="primary">検索</button>
           </form>
           {themes.length > 0 && (
-            <div className="chips">
+            <p className="themes">
               {themes.map((t) => (
-                <Link key={t.value} className="chip" href={`/ranking?theme=${encodeURIComponent(t.value)}`}>{THEMES[t.value] ?? t.label}</Link>
+                <Link key={t.value} className="link-inline tap" href={`/ranking?theme=${encodeURIComponent(t.value)}`}>{THEMES[t.value] ?? t.label}</Link>
               ))}
-            </div>
+            </p>
           )}
         </div>
-      </section>
-
-      <Section title="今週のおすすめ" href="/ranking">
-        {trending?.length ? (
-          <div className="featured">
-            <FeatureCard item={trending[0]} />
-            <ol className="rows" start={2}>
-              {trending.slice(1, 5).map((it, i) => <li key={it.id}><RankingRow item={it} rank={i + 2} /></li>)}
-            </ol>
+        {pins && pins.length > 0 && (
+          <KansaiMap spots={pins} prefectures={facets?.prefectures ?? []}
+            marks={top.flatMap((it) => (it.lat != null && it.lng != null ? [{ id: it.id, name: it.name, lat: it.lat, lng: it.lng }] : []))} />
+        )}
+        <div className="top-list">
+          <div className="section-head">
+            <h2>いまの上位5か所</h2>
+            <Link className="link-inline tap" href="/ranking">30位まで見る</Link>
           </div>
-        ) : <Pending />}
+          {top.length
+            ? <ol className="list">{top.map((it, i) => <li key={it.id}><PlaceRow place={it} rank={i + 1} /></li>)}</ol>
+            : <Pending />}
+        </div>
+      </div>
+
+      <Section title="急上昇" href="/ranking?kind=rising">
+        {risingNow.length ? <ul className="list two">{risingNow.map((it) => <li key={it.id}><PlaceRow place={it} text /></li>)}</ul> : <Pending />}
       </Section>
 
-      <Section title="急上昇中" href="/ranking?kind=rising">
-        {risingNow.length
-          ? <div className="rail">{risingNow.map((it) => <RankingCard key={it.id} item={it} />)}</div>
-          : <Pending />}
+      <Section title="大阪駅から日帰り" href="/planner" more="日帰りプランを作る">
+        {nearOsaka.length ? <><DistanceList spots={nearOsaka} /><p className="credit">距離は大阪駅からの直線です。</p></> : <Pending />}
       </Section>
 
-      <Section title="大阪から日帰り" href="/planner" more="旅プランを作る">
-        {nearOsaka.length
-          ? <div className="grid">{nearOsaka.map((s) => <SpotCard key={s.id} spot={s} />)}</div>
-          : <Pending />}
+      <Section title={`${seasonLabel(currentSeason())}の行き先`} href="/ranking?kind=seasonal">
+        {inSeason.length ? <ByPrefecture items={inSeason} /> : <Pending />}
       </Section>
 
-      <Section title={`${seasonLabel(currentSeason())}に行きたい場所`} href="/ranking?kind=seasonal">
-        {inSeason.length
-          ? <div className="rail">{inSeason.map((it) => <RankingCard key={it.id} item={it} />)}</div>
-          : <Pending />}
-      </Section>
-
-      <Section title="もうすぐのイベント" href="/events">
-        {events?.length
-          ? <ul className="columns">{events.map((e) => <li key={e.id}><EventCard event={e} /></li>)}</ul>
-          : <p className="muted">現在登録されている近日のイベントはありません。</p>}
+      <Section title="これからのイベント" href="/events">
+        {events?.length ? <EventList events={events} /> : <p>いま登録されている、これからのイベントはありません。</p>}
       </Section>
 
       {!!restaurants?.length && (
         <Section title="食べる" href="/food">
-          <ul className="columns">{restaurants.map((r) => <li key={r.id}><FoodRow restaurant={r} /></li>)}</ul>
+          <ul className="list two">{restaurants.map((r) => <li key={r.id}><FoodRow restaurant={r} /></li>)}</ul>
         </Section>
       )}
     </main>

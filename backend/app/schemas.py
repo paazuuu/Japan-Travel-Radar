@@ -161,11 +161,15 @@ class PlanItemOut(BaseModel):
     spot_id: uuid.UUID | None = None
     restaurant_id: uuid.UUID | None = None
     source_url: str | None = None
+    lat: float | None = None
+    lng: float | None = None
 
 
 class PlanOut(BaseModel):
     id: uuid.UUID
     origin: str
+    origin_lat: float | None = None
+    origin_lng: float | None = None
     start_date: date | None = None
     days: int
     budget: int | None = None

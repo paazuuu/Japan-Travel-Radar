@@ -22,7 +22,7 @@ export default async function AdminSpots({ searchParams }: {
               <tr key={s.id}>
                 <td><Link href={`/admin/spots/${s.id}`} prefetch={false} className="link-inline">{s.name}</Link></td>
                 <td>{s.prefecture ?? "—"}</td><td>{categoryLabel(s.category)}</td>
-                <td>{statusLabel(s.status)}</td><td>{s.locked ? "✏️ 手で編集" : ""}</td>
+                <td>{statusLabel(s.status)}</td><td>{s.locked ? "手で編集" : ""}</td>
               </tr>
             ))}
           </tbody>

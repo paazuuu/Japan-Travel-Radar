@@ -32,11 +32,11 @@ export default async function AdminPage() {
 
       <h2>統計</h2>
       {stats ? (
-        <div className="grid">
+        <dl className="stats">
           {Object.entries(stats).map(([k, v]) => (
-            <div key={k} className="card"><div className="meta">{STATS[k] ?? k}</div><div className="plan-total">{Number(v).toLocaleString()}</div></div>
+            <div key={k}><dt>{STATS[k] ?? k}</dt><dd>{Number(v).toLocaleString()}</dd></div>
           ))}
-        </div>
+        </dl>
       ) : <p className="muted">API未接続</p>}
 
       <h2>バックアップ</h2>
@@ -54,7 +54,7 @@ export default async function AdminPage() {
           {(backups?.runs ?? []).map((b) => (
             <tr key={b.finished_at}>
               <td className="muted">{time.format(new Date(b.finished_at))}</td>
-              <td>{b.status === "ok" ? "✅ 復元確認済み" : "❌ 失敗"}</td>
+              <td>{b.status === "ok" ? "復元確認済み" : <strong className="failed">失敗</strong>}</td>
               <td>{b.file ?? "—"}</td>
               <td>{b.size_bytes == null ? "—" : `${Math.ceil(b.size_bytes / 1024).toLocaleString()} KB`}</td>
               <td className="muted">{b.message}</td>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { RankingFilters } from "../../components/RankingFilters";
-import { Empty, RankingCard } from "../../components/SpotCard";
+import { Empty, PlaceRow } from "../../components/Place";
 import { api } from "../../lib/api";
 import { BUDGETS, FOODS, PERIODS, TRAVEL_TYPES } from "../../lib/categories";
 import { rankingHref } from "../../lib/ranking";
@@ -48,6 +48,8 @@ export default async function RankingPage({
   const filtered = Object.values(values).some(Boolean);
   const items = await api.rankings(kind, values, 30);
 
+  const reference = (items ?? []).filter((it) => it.is_reference).length;
+
   const notes = [
     values.max_budget && facets && `予算が分かるスポット（全${facets.total.toLocaleString()}件中${facets.with_budget.toLocaleString()}件）だけを対象にしています。`,
     (values.travel_type || values.theme) && "テーマと旅行タイプは、場所の種類と説明から自動で判定した目安です。",
@@ -68,19 +70,21 @@ export default async function RankingPage({
       <RankingFilters kind={kind} values={values} facets={facets} />
       {notes.length > 0 && <div className="note">{notes.map((n) => <p key={n}>{n}</p>)}</div>}
       {items && items.length > 0 && (
-        <div className="grid">
-          {items.map((it, i) => <RankingCard key={it.id} item={it} rank={i + 1} score={it[SCORES[kind] ?? "trend_score"]} text level="h2" />)}
-        </div>
+        <ol className="list table">
+          {items.map((it, i) => <li key={it.id}><PlaceRow place={it} rank={i + 1} score={it[SCORES[kind] ?? "trend_score"]} text level="h2" /></li>)}
+        </ol>
       )}
       {items === null && <p className="muted">ランキングを読み込めませんでした。時間をおいて再度お試しください。</p>}
       {items?.length === 0 && (
-        <Empty kind="mountain" action={filtered || kind === "food" ? ["/ranking", "条件をすべて外す"] : undefined}>
+        <Empty action={filtered || kind === "food" ? ["/ranking", "条件をすべて外す"] : undefined}>
           {filtered || kind === "food" ? "条件に合うスポットがありません。" : "集計中です。スポットが集まってから数分で表示されます。"}
         </Empty>
       )}
       {!!items?.length && (
         <p className="small muted" style={{ marginTop: "2rem" }}>
-          点数は1日1回更新しています（更新日: {items[0].score_date}）。サンプルや情報源が少ないものは「参考値」と表示します。
+          点数は100点満点で、1日1回更新しています（更新日: {items[0].score_date}）。
+          {reference === items.length ? "まだ情報源が少ないため、点数はどれも参考値です。"
+            : reference > 0 && `情報源が少ない${reference}か所の点数は参考値です: ${items.filter((it) => it.is_reference).map((it) => it.name).join("、")}`}
         </p>
       )}
     </main>

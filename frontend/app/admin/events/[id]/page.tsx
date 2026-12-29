@@ -15,7 +15,7 @@ const FIELDS: Field[] = [
   { name: "venue", label: "会場", type: "text" },
   { name: "price_text", label: "料金", type: "text" },
   { name: "subcategory", label: "種類", type: "select",
-    options: Object.fromEntries(Object.entries(EVENT_KINDS).map(([k, [, label]]) => [k, label])) },
+    options: EVENT_KINDS },
   { name: "description", label: "説明", type: "long" },
   { name: "official_url", label: "公式サイト", type: "url" },
 ];
@@ -41,7 +41,7 @@ export default async function EditEvent({ params }: { params: Promise<{ id: stri
       <p className="small muted">
         {event.prefecture ?? "地域不明"} · 出典: {event.license_note ?? event.source_key ?? "—"}
         {event.status === "removed" && ` · ${statusLabel("removed")}されたため表示していません`}
-        {event.locked && " · ✏️ 手で編集済み（自動更新は停止中）"}
+        {event.locked && " · 手で編集済み（自動更新は停止中）"}
       </p>
       <EditForm kind="events" id={id} initial={event as never} undo={undo}
         sections={[{ title: "イベント情報", note: "保存すると、このイベントは自動収集で上書きされなくなります。", fields }]} />

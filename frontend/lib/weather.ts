@@ -44,20 +44,17 @@ export async function forecast(lat: number, lng: number): Promise<DayForecast[] 
 }
 
 // WMO weather interpretation codes, grouped; first range that covers the code.
-const CODES: [max: number, icon: string, label: string][] = [
-  [0, "☀️", "快晴"],
-  [2, "🌤", "晴れ"],
-  [3, "☁️", "くもり"],
-  [48, "🌫", "霧"],
-  [57, "🌦", "霧雨"],
-  [67, "🌧", "雨"],
-  [77, "❄️", "雪"],
-  [82, "🌧", "にわか雨"],
-  [86, "🌨", "にわか雪"],
-  [99, "⛈", "雷雨"],
+const CODES: [max: number, label: string][] = [
+  [0, "快晴"],
+  [2, "晴れ"],
+  [3, "くもり"],
+  [48, "霧"],
+  [57, "霧雨"],
+  [67, "雨"],
+  [77, "雪"],
+  [82, "にわか雨"],
+  [86, "にわか雪"],
+  [99, "雷雨"],
 ];
 
-export function describe(code: number): { icon: string; label: string } {
-  const [, icon, label] = CODES.find(([max]) => code <= max) ?? [0, "❔", "不明"];
-  return { icon, label };
-}
+export const describe = (code: number): string => CODES.find(([max]) => code <= max)?.[1] ?? "不明";

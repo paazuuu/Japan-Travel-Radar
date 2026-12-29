@@ -68,7 +68,7 @@ export default async function EditSpot({ params }: { params: Promise<{ id: strin
       <h1>{String(spot.name)}</h1>
       <p className="small muted">
         {String(spot.prefecture ?? "地域不明")} · 出典: {String(spot.source_key ?? "見本データ")}
-        {spot.locked && " · ✏️ 手で編集済み（自動更新は停止中）"}
+        {spot.locked && " · 手で編集済み（自動更新は停止中）"}
         {spot.status === "published" && <> · <a href={`/spots/${id}`} target="_blank" className="link-inline">サイトで見る ↗</a></>}
       </p>
       <EditForm kind="spots" id={id} initial={initial} undo={undo}

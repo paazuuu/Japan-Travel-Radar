@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Scene } from "../../components/Scene";
 import {
   CHANGED, getFavorites, getPlans, getRecent, getToken, removePlan,
   type SavedPlan, type SavedSpot,
@@ -36,12 +35,10 @@ export default function SavedPage() {
     list.length === 0 ? (
       <><p className="muted">{empty}</p>{action && <Link href={action[0]} className="fav">{action[1]}</Link>}</>
     ) : (
-      <ul className="columns">
+      <ul className="list two">
         {list.map((s) => (
           <li key={s.id}>
-            <Link href={`/spots/${s.id}`} className="row plain">
-              <div className="place-pic"><Scene name={s.name} /></div><h3 className="name">{s.name}</h3>
-            </Link>
+            <Link href={`/spots/${s.id}`} className="food"><h3 className="name">{s.name}</h3></Link>
           </li>
         ))}
       </ul>
@@ -51,17 +48,17 @@ export default function SavedPage() {
     <main>
       <h1>保存済み</h1>
 
-      <h2>お気に入り</h2>
-      <SpotList list={favorites} empty="気になる場所で「お気に入り」を押すと、ここに並びます。" action={["/ranking", "場所を探す"]} />
+      <section style={{ marginTop: "1.5rem" }}><h2>お気に入り</h2>
+      <SpotList list={favorites} empty="気になる場所で「お気に入り」を押すと、ここに並びます。" action={["/ranking", "場所を探す"]} /></section>
 
-      <h2>最近見たスポット</h2>
-      <SpotList list={recent} empty="まだありません。" />
+      <section><h2>最近見たスポット</h2>
+      <SpotList list={recent} empty="まだありません。" /></section>
 
-      <h2>保存した旅プラン</h2>
+      <section><h2>保存した旅プラン</h2>
       {plans.length === 0 ? (
         <><p className="muted">作ったプランを保存すると、ここから開けます。</p><Link href="/planner" className="fav">旅プランを作る</Link></>
       ) : (
-        <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))" }}>
+        <div className="grid">
           {plans.map((p) => (
             <div key={p.id} className="card">
               <Link href={`/planner?plan=${p.id}`} className="title tap">{p.origin}発のプラン</Link>
@@ -70,7 +67,7 @@ export default function SavedPage() {
             </div>
           ))}
         </div>
-      )}
+      )}</section>
 
       <p className="note" style={{ marginTop: "2.5rem" }}>
         {signedIn

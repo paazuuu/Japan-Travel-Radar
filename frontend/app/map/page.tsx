@@ -8,7 +8,6 @@ import { LocateFixed, Utensils } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FilterSelect, facetOptions } from "../../components/FilterSelect";
-import { Scene } from "../../components/Scene";
 import { browserBase, priceRange, type Facets, type RestaurantPin, type SpotPin } from "../../lib/api";
 import { CATEGORIES, THEMES, categoryLabel } from "../../lib/categories";
 import { distanceKm, type Point } from "../../lib/geo";
@@ -116,7 +115,7 @@ export default function MapPage() {
     let gone = false;
     loadLeaflet().then((L) => {
       if (gone || !mapEl.current) return;
-      map = L.map(mapEl.current).setView([34.75, 135.5], 8); // Kansai
+      map = L.map(mapEl.current).setView([34.6, 135.5], 8); // Kansai
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         maxZoom: 18,
@@ -134,7 +133,7 @@ export default function MapPage() {
     const { L, map } = view;
     const layer: LayerGroup = L.markerClusterGroup({ chunkedLoading: true, maxClusterRadius: 50 });
     const add = <T extends Point & { name: string }>(pins: T[], className: string, content: (pin: T) => HTMLElement) => {
-      const icon = L.divIcon({ className, html: "", iconSize: [18, 18] });
+      const icon = L.divIcon({ className, html: "", iconSize: [24, 24] });
       for (const pin of pins) {
         layer.addLayer(L.marker([pin.lat, pin.lng], { icon, title: pin.name, alt: pin.name })
           .bindPopup(() => content(pin)));
@@ -147,13 +146,13 @@ export default function MapPage() {
   }, [view, shownSpots, shownFood]);
 
   // Move to a region once its spots have arrived. Not animated: pins swapped in
-  // while the map is still moving end up missing.
+  // while the map is still moving end up missing. The bottom margin keeps pins clear of the credit.
   const fitted = useRef("");
   useEffect(() => {
     if (!view || !spots.data || fitted.current === prefecture) return;
     fitted.current = prefecture;
     if (spots.data.length > 0) {
-      view.map.fitBounds(view.L.latLngBounds(spots.data.map((s) => [s.lat, s.lng])), { padding: [30, 30], maxZoom: 13, animate: false });
+      view.map.fitBounds(view.L.latLngBounds(spots.data.map((s) => [s.lat, s.lng])), { paddingTopLeft: [30, 30], paddingBottomRight: [30, 80], maxZoom: 13, animate: false });
     }
   }, [view, spots.data, prefecture]);
 
@@ -204,7 +203,7 @@ export default function MapPage() {
         <h1>地図</h1>
         <span className="small muted" role="status">
           {spots.data && `${capped ? "スコア上位 " : ""}${shownSpots.length.toLocaleString()} スポット`}
-          {food.data && ` · 飲食店 ${shownFood.length.toLocaleString()}`}
+          {food.data && `、飲食店 ${shownFood.length.toLocaleString()}`}
         </span>
       </div>
       <div className="filters">
@@ -235,16 +234,14 @@ export default function MapPage() {
 
       {nearest.length > 0 && here && (
         <section>
-          <h2>現在地から近い順</h2>
-          <ul className="columns">
+          <h2>現在地から近い順（直線距離）</h2>
+          <ul className="list two">
             {nearest.map((s) => (
               <li key={s.id}>
-                <Link href={`/spots/${s.id}`} className="row plain">
-                  <div className="place-pic"><Scene {...s} /></div>
-                  <div>
-                    <h3 className="name clamp-2">{s.name}</h3>
-                    <p className="place-meta">{categoryLabel(s.category)}・直線 {distanceKm(here, s).toFixed(1)}km</p>
-                  </div>
+                <Link href={`/spots/${s.id}`} className="distance">
+                  <span className="distance-km">{distanceKm(here, s).toFixed(1)}<small>km</small></span>
+                  <h3 className="name">{s.name}</h3>
+                  <p className="place-meta">{categoryLabel(s.category)}</p>
                 </Link>
               </li>
             ))}

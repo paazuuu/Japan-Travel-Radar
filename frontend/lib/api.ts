@@ -213,6 +213,7 @@ export const api = {
     getPublic<Spot[]>(`spots/nearby?lat=${lat}&lng=${lng}&radius=${radius}&limit=${limit}&sort=popular`),
   nearbyRestaurants: (lat: number, lng: number, extra = "") =>
     getPublic<Restaurant[]>(`restaurants/nearby?lat=${lat}&lng=${lng}&limit=6${extra}`),
+  pins: () => getPublic<SpotPin[]>("spots/pins?limit=5000"),
   restaurants: (params = "") => getPublic<Restaurant[]>(`restaurants?${params}`),
   events: (params = "") => getPublic<EventItem[]>(`events?${params}`),
   admin: getAdmin,
