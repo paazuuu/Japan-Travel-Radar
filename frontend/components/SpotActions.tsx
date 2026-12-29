@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart, Share2 } from "lucide-react";
+import { Heart } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CHANGED, isFavorite, pushRecent, toggleFavorite } from "../lib/store";
 
@@ -18,7 +18,7 @@ export function SpotActions({ id, name }: { id: string; name: string }) {
 
   async function share() {
     const url = typeof window !== "undefined" ? window.location.href : "";
-    const data = { title: name, text: `${name} — Japan Travel AI Radar`, url };
+    const data = { title: name, text: `${name} — Travel Radar`, url };
     try {
       if (navigator.share) {
         await navigator.share(data);
@@ -41,7 +41,7 @@ export function SpotActions({ id, name }: { id: string; name: string }) {
       >
         <Heart size={17} fill={fav ? "currentColor" : "none"} />{fav ? "お気に入り済み" : "お気に入り"}
       </button>
-      <button className="fav" onClick={share}><Share2 size={17} />共有</button>
+      <button className="fav" onClick={share}>共有</button>
       {msg && <span className="small muted" role="status">{msg}</span>}
     </div>
   );

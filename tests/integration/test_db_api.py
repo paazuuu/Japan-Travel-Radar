@@ -58,6 +58,10 @@ def test_planner_generates_grounded_plan(client):
     assert resp.status_code == 200
     plan = resp.json()
     assert plan["items"] and plan["items"][0]["kind"] == "depart"
+    # Positions, for drawing the route: every stop at a known place has one.
+    assert 34 < plan["origin_lat"] < 35 and 135 < plan["origin_lng"] < 136
+    stops = [i for i in plan["items"] if i["spot_id"] or i["restaurant_id"]]
+    assert stops and all(33 < i["lat"] < 36 and 134 < i["lng"] < 137 for i in stops)
     assert plan["total_cost"] is not None
 
 

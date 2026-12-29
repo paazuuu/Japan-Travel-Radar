@@ -32,10 +32,10 @@ export function SiteHeader() {
           {MENU.map(([href, label]) => <Link key={href} href={href} aria-current={current(path, href)}>{label}</Link>)}
         </nav>
         <div className="header-tools">
-          <Link href="/search" className="icon-button" aria-label="検索" title="検索"><Search size={24} /></Link>
-          <Link href="/saved" className="icon-button in-bottom-nav" aria-label="保存済み" title="保存済み"><Bookmark size={24} /></Link>
-          <Link href="/login" className="icon-button" aria-label="アカウント" title="アカウント"><CircleUserRound size={24} /></Link>
-          <button ref={toggle} type="button" className="icon-button menu-toggle" aria-expanded={open} aria-controls="menu"
+          <Link href="/search" aria-current={current(path, "/search")}><Search size={24} aria-hidden="true" /><span>検索</span></Link>
+          <Link href="/saved" className="in-bottom-nav" aria-current={current(path, "/saved")}><Bookmark size={24} aria-hidden="true" /><span>保存</span></Link>
+          <Link href="/login" aria-current={current(path, "/login")}><CircleUserRound size={24} aria-hidden="true" /><span>ログイン</span></Link>
+          <button ref={toggle} type="button" className="menu-toggle" aria-expanded={open} aria-controls="menu"
             aria-label={open ? "メニューを閉じる" : "メニューを開く"} onClick={() => setOpen(!open)}>
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>

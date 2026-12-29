@@ -1,9 +1,9 @@
 "use client";
 
-import { BedDouble, Bookmark, Camera, Coffee, Flag, House, MapPin, Route, Utensils, type LucideIcon } from "lucide-react";
+import { Bookmark } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Scene } from "../../components/Scene";
+import { RouteMap } from "../../components/AreaMap";
 import { browserBase, yen } from "../../lib/api";
 import { savePlan } from "../../lib/store";
 
@@ -18,10 +18,14 @@ interface PlanItem {
   travel_time: number;
   spot_id?: string | null;
   source_url?: string | null;
+  lat?: number | null;
+  lng?: number | null;
 }
 interface Plan {
   id: string;
   origin: string;
+  origin_lat?: number | null;
+  origin_lng?: number | null;
   start_date?: string | null;
   days: number;
   transport: string;
@@ -33,7 +37,6 @@ interface Plan {
 }
 
 const ORIGINS = ["大阪", "梅田", "新大阪", "難波", "天王寺", "関西空港", "京都", "神戸", "三宮", "姫路", "奈良", "和歌山", "大津"];
-const ICON: Record<string, LucideIcon> = { depart: Flag, spot: Camera, meal: Utensils, cafe: Coffee, stay: BedDouble, return: House };
 
 /** "2日目 4月2日(金)" — dates are plain calendar days, so they are read as UTC. */
 function dayTitle(day: number, start?: string | null) {
@@ -57,7 +60,7 @@ function PlanSkeleton() {
         {[0, 1, 2, 3].map((i) => (
           <li key={i}>
             <span className="skeleton" style={{ height: "1.4rem", marginTop: "0.35rem" }} />
-            <span className="dot" />
+            <span className="dot">{""}</span>
             <span className="skeleton" style={{ height: "3.2rem", maxWidth: "18rem" }} />
           </li>
         ))}
@@ -114,12 +117,13 @@ export default function PlannerPage() {
   const unknown = plan?.items.filter((i) => i.estimated_cost == null && i.kind !== "stay").length ?? 0;
   const sum = (kind: string) => plan?.items.reduce((n, i) => n + (i.kind === kind ? i.estimated_cost ?? 0 : 0), 0) ?? 0;
   const [food, entrance] = [sum("meal"), sum("spot")];
+  const numbered = plan?.items.filter((i) => i.kind === "spot" || i.kind === "meal" || i.kind === "cafe") ?? [];
   const days = [...new Set(plan?.items.map((i) => i.day))];
 
   return (
     <main>
       <h1>旅プランを作る</h1>
-      <p className="lead">条件を入れると、登録されている場所だけを使って、時間と予算に合う回り方を組み立てます。</p>
+      <p className="lead">出発地と予算などを入れると、時間内に回れる順番を出します。使うのは、このサイトに載っている場所だけです。</p>
 
       <form className="panel" onSubmit={(e) => { e.preventDefault(); generate(); }}>
         {originError && <p id="origin-error" className="field-error" role="alert">{error}</p>}
@@ -159,7 +163,7 @@ export default function PlannerPage() {
             <input type="number" min={1} max={4} value={form.max_spots} onChange={(e) => set("max_spots", Number(e.target.value))} />
           </label>
           <button className="primary" disabled={loading}>
-            <Route size={18} />{loading ? "作っています…" : "プランを作る"}
+            {loading ? "作っています…" : "プランを作る"}
           </button>
         </div>
       </form>
@@ -178,12 +182,12 @@ export default function PlannerPage() {
               {plan.days > 1 && <h3 className="plan-day">{dayTitle(day, plan.start_date)}</h3>}
               <ol className="timeline">
                 {plan.items.filter((it) => it.day === day).map((it) => {
-                  const Icon = ICON[it.kind] ?? MapPin;
+                  const number = numbered.indexOf(it) + 1; // the same as on the map
                   const name = it.label.replace(/^(観光|昼食|食事): /, "");
                   return (
-                    <li key={it.sequence} className={it.kind === "spot" ? "spot-stop" : it.kind === "meal" ? "meal-stop" : undefined}>
+                    <li key={it.sequence} className={number ? "stop" : undefined}>
                       <time>{it.start_time}</time>
-                      <span className="dot"><Icon size={18} /></span>
+                      <span className="dot">{number || null}</span>
                       <div>
                         <h3 className="name">{it.spot_id ? <Link href={`/spots/${it.spot_id}`} className="link-inline tap">{name}</Link> : name}</h3>
                         <div className="facts-line">
@@ -195,7 +199,6 @@ export default function PlannerPage() {
                           {it.source_url && <a className="link-inline" href={it.source_url} target="_blank" rel="noreferrer">出典</a>}
                         </div>
                       </div>
-                      {it.kind === "spot" && <div className="place-pic"><Scene name={name} /></div>}
                     </li>
                   );
                 })}
@@ -203,9 +206,14 @@ export default function PlannerPage() {
             </div>
           ))}
             </div>
-          <aside className="panel info" aria-label="費用と注意">
-            <div className="plan-sum">
-              <span className="plan-total">約{yen(plan.total_cost)}{unknown > 0 && <small>＋料金不明 {unknown}件</small>}</span>
+          <aside className="info" aria-label="地図、費用と注意">
+            {numbered.every((i) => i.lat != null && i.lng != null) && (
+              <RouteMap label={`回る順番: ${numbered.map((i, n) => `${n + 1} ${i.label.replace(/^[^:]+: /, "")}`).join("、")}`}
+                stops={numbered.map((i) => ({ lat: i.lat!, lng: i.lng! }))}
+                from={plan.origin_lat != null && plan.origin_lng != null ? { lat: plan.origin_lat, lng: plan.origin_lng } : null} />
+            )}
+            <p className="plan-total">約{yen(plan.total_cost)}{unknown > 0 && <small>＋料金不明 {unknown}件</small>}</p>
+            <div className="tagrow">
               {plan.within_budget != null && <span className={`badge ${plan.within_budget ? "official" : "hot"}`}>{plan.within_budget ? "予算内" : "予算超過"}</span>}
               {plan.within_budget == null && plan.budget != null && <span className="badge ref">料金不明のため、予算内か判断できません</span>}
               <button

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { Clock, ExternalLink, Hourglass, MapPin, TrainFront, Wallet } from "lucide-react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { api, priceRange, type FactSource } from "../../../lib/api";
-import { Picture, SpotCard, Tags, placeKind } from "../../../components/SpotCard";
+import { RouteMap } from "../../../components/AreaMap";
+import { DistanceList, PlaceRow, Tags, placeKind } from "../../../components/Place";
 import { FoodRow } from "../../../components/FoodRow";
+import { prefectureAt } from "../../../lib/kansai";
 import { seasonLabel } from "../../../lib/labels";
 import { SpotActions } from "../../../components/SpotActions";
 import { Weather } from "../../../components/Weather";
@@ -75,72 +76,79 @@ export default async function SpotDetail({
   const summary = spot.ai_summary && spot.ai_summary !== spot.name && !spot.description?.startsWith(spot.ai_summary.replace(/…$/, ""))
     ? spot.ai_summary : null;
 
+  const at = spot.lat != null && spot.lng != null ? { lat: spot.lat, lng: spot.lng } : null;
+
   return (
     <main>
       <div className="spot">
         <div>
-          <div className="spot-cover"><Picture src={spot.image_url} {...spot} /></div>
-          {spot.image_url && spot.image_license && (
-            <p className="credit">
-              写真: {spot.image_page_url
-                ? <a href={spot.image_page_url} target="_blank" rel="noreferrer" className="link-inline">{spot.image_license}</a>
-                : spot.image_license}
-            </p>
+          {spot.image_url && (
+            <figure className="spot-cover">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={spot.image_url} alt={spot.name} />
+              {spot.image_license && (
+                <figcaption className="credit">
+                  写真: {spot.image_page_url
+                    ? <a href={spot.image_page_url} target="_blank" rel="noreferrer" className="link-inline">{spot.image_license}</a>
+                    : spot.image_license}
+                </figcaption>
+              )}
+            </figure>
           )}
           <h1>{spot.name}</h1>
-          <p className="muted">{[placeKind(spot), season && `${season}がおすすめ`].filter(Boolean).join("・")}</p>
+          <p className="muted">{[at && prefectureAt(at), placeKind(spot), season && season !== "一年中" && `${season}がおすすめ`].filter(Boolean).join("　")}</p>
           {spot.description && <p className="spot-text">{spot.description}</p>}
-          {summary && <p className="spot-text"><span className="badge ai" title={spot.ai_confidence != null ? `信頼度 ${(spot.ai_confidence * 100).toFixed(0)}%` : undefined}>AI要約</span> {summary}</p>}
+          {summary && <p className="spot-text">{summary}<br /><span className="small muted">（AIによる要約{spot.ai_confidence != null && `・信頼度 ${(spot.ai_confidence * 100).toFixed(0)}%`}）</span></p>}
           <Tags tags={spot.tags} />
           <div style={{ marginTop: "1.25rem" }}><SpotActions id={spot.id} name={spot.name} /></div>
-          {spot.lat != null && spot.lng != null && (
-            <Suspense fallback={null}><Weather lat={spot.lat} lng={spot.lng} /></Suspense>
-          )}
         </div>
 
-        <aside className="panel info" aria-label="訪れる前に">
-          <dl>
-            <div><dt><Wallet size={22} />料金</dt><dd>{price ?? "不明"}{spot.price_text && <p>{spot.price_text}</p>}</dd></div>
-            <div><dt><Clock size={22} />営業時間</dt>
+        <aside className="info" aria-label="訪れる前に">
+          {at && <RouteMap stops={[at]} label={`${spot.name}の位置`} />}
+          <dl className="facts-table">
+            <div><dt>料金</dt><dd>{price ?? "不明"}{spot.price_text && <p>{spot.price_text}</p>}</dd></div>
+            <div><dt>営業時間</dt>
               <dd>
                 {spot.hours_today ? `今日 ${spot.hours_today}` : spot.hours_note ? null : "不明"}
                 {spot.hours_week.length > 1 && <p>これから1週間: {spot.hours_week.join("／")}</p>}
                 {spot.hours_note && <p>{spot.hours_note}</p>}
-                {(spot.hours_today || spot.hours_note) && <p>定休日や臨時の変更は、公式サイトで確認してください。</p>}
+                {(spot.hours_today || spot.hours_note) && <p className="muted">定休日や臨時の変更は、公式サイトで確認してください。</p>}
               </dd>
             </div>
-            <div><dt><TrainFront size={22} />行き方</dt><dd>{spot.access_text ? <p style={{ marginTop: 0, color: "var(--ink)" }}>{spot.access_text}</p> : "不明"}</dd></div>
-            {spot.recommended_stay_minutes != null && <div><dt><Hourglass size={22} />滞在の目安</dt><dd>{spot.recommended_stay_minutes}分</dd></div>}
+            <div><dt>行き方</dt><dd>{spot.access_text ? <p>{spot.access_text}</p> : "不明"}</dd></div>
+            {spot.recommended_stay_minutes != null && <div><dt>滞在の目安</dt><dd>{spot.recommended_stay_minutes}分</dd></div>}
           </dl>
           <div className="info-actions">
-            {spot.lat != null && spot.lng != null && (
-              <a className="primary" href={`https://www.google.com/maps/dir/?api=1&destination=${spot.lat},${spot.lng}`} target="_blank" rel="noreferrer"><MapPin size={18} />経路を調べる</a>
-            )}
-            {spot.official_url && <a className="fav" href={spot.official_url} target="_blank" rel="noreferrer">公式サイト<ExternalLink size={15} /></a>}
+            {at && <a className="primary" href={`https://www.google.com/maps/dir/?api=1&destination=${at.lat},${at.lng}`} target="_blank" rel="noreferrer">経路を調べる</a>}
+            {spot.official_url && <a className="fav" href={spot.official_url} target="_blank" rel="noreferrer">公式サイト</a>}
           </div>
           <div className="sources">
             <Sources facts={spot.facts} />
             {spot.source_url && <div>場所の情報: <a href={spot.source_url} target="_blank" rel="noreferrer">出典</a></div>}
           </div>
         </aside>
+
+        <div>
+          {at && <Suspense fallback={null}><Weather lat={at.lat} lng={at.lng} /></Suspense>}
+          {(nearbyFood ?? []).length > 0 && (
+            <section>
+              <h2>近くで食べる</h2>
+              <ul className="list">{(nearbyFood ?? []).slice(0, 5).map((r) => <li key={r.id}><FoodRow restaurant={r} /></li>)}</ul>
+            </section>
+          )}
+        </div>
       </div>
 
-      {(nearbyFood ?? []).length > 0 && (
-        <section>
-          <h2>近くで食べる</h2>
-          <ul className="columns">{(nearbyFood ?? []).slice(0, 6).map((r) => <li key={r.id}><FoodRow restaurant={r} /></li>)}</ul>
-        </section>
-      )}
       {near.length > 0 && (
         <section>
           <h2>近くのスポット</h2>
-          <div className="rail">{near.map((s) => <SpotCard key={s.id} spot={s} />)}</div>
+          <DistanceList spots={near} />
         </section>
       )}
       {(similar ?? []).length > 0 && (
         <section>
-          <h2>似た雰囲気のスポット</h2>
-          <div className="rail">{(similar ?? []).map((s) => <SpotCard key={s.id} spot={{ ...s, distance_m: null }} />)}</div>
+          <h2>似た場所</h2>
+          <ul className="list two">{(similar ?? []).map((s) => <li key={s.id}><PlaceRow place={{ ...s, distance_m: null }} /></li>)}</ul>
         </section>
       )}
     </main>

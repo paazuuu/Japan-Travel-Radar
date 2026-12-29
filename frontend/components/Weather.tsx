@@ -17,17 +17,14 @@ export async function Weather({ lat, lng }: { lat: number; lng: number }) {
         </a>
       </div>
       <ul className="weather">
-        {days.map((d) => {
-          const { icon, label } = describe(d.code);
-          return (
+        {days.map((d) => (
             <li key={d.date}>
               <div className="small muted">{day.format(new Date(`${d.date}T00:00:00+09:00`))}</div>
-              <span className="weather-icon" role="img" aria-label={label}>{icon}</span>
+              <div className="weather-sky">{describe(d.code)}</div>
               <span>{Math.round(d.max)}° <span className="muted">/ {Math.round(d.min)}°</span></span>
               {d.rain != null && <div className="small muted">雨 {d.rain}%</div>}
             </li>
-          );
-        })}
+        ))}
       </ul>
     </section>
   );

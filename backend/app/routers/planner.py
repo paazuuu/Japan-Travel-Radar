@@ -276,13 +276,19 @@ def _to_out(db: Session, plan_id: str) -> PlanOut:
     plan = db.execute(text("SELECT * FROM travel_plans WHERE id = :id"), {"id": plan_id}).mappings().first()
     if plan is None:
         raise HTTPException(status_code=404, detail="plan not found")
-    items = db.execute(text(
-        "SELECT sequence, day, kind, label, start_time, end_time, estimated_cost, travel_time, "
-        "spot_id, restaurant_id, source_url FROM travel_plan_items WHERE plan_id = :id ORDER BY sequence"
-    ), {"id": plan_id}).mappings().all()
+    items = db.execute(text("""
+        SELECT i.sequence, i.day, i.kind, i.label, i.start_time, i.end_time, i.estimated_cost, i.travel_time,
+               i.spot_id, i.restaurant_id, i.source_url,
+               ST_Y(COALESCE(s.location, r.location)::geometry) AS lat,
+               ST_X(COALESCE(s.location, r.location)::geometry) AS lng
+        FROM travel_plan_items i
+        LEFT JOIN spots s ON s.id = i.spot_id
+        LEFT JOIN restaurants r ON r.id = i.restaurant_id
+        WHERE i.plan_id = :id ORDER BY i.sequence
+    """), {"id": plan_id}).mappings().all()
     p = dict(plan)
     return PlanOut(
-        id=p["id"], origin=p["origin"], start_date=p["start_date"], days=p["days"], budget=p["budget"],
+        id=p["id"], origin=p["origin"], origin_lat=p["origin_lat"], origin_lng=p["origin_lng"], start_date=p["start_date"], days=p["days"], budget=p["budget"],
         party_size=p["party_size"], transport=p["transport"], summary=p["summary"],
         total_cost=p["total_cost"], within_budget=p["within_budget"],
         items=[dict(i) for i in items],

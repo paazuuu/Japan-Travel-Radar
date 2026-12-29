@@ -22,7 +22,7 @@ export default async function AdminEvents({ searchParams }: {
               <tr key={e.id}>
                 <td><Link href={`/admin/events/${e.id}`} prefetch={false} className="link-inline">{e.name}</Link></td>
                 <td>{e.start_at ?? "—"}{e.end_at && e.end_at !== e.start_at ? ` 〜 ${e.end_at}` : ""}</td>
-                <td>{e.prefecture ?? "—"}</td><td>{statusLabel(e.status)}</td><td>{e.locked ? "✏️ 手で編集" : ""}</td>
+                <td>{e.prefecture ?? "—"}</td><td>{statusLabel(e.status)}</td><td>{e.locked ? "手で編集" : ""}</td>
               </tr>
             ))}
           </tbody>

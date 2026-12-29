@@ -8,6 +8,8 @@
 
 推奨開発順（`00_README.md`）に沿って一つずつ進めています。
 
+画面の決まりは [`DESIGN.md`](DESIGN.md)、画面づくりに使うスキルは [`.claude/skills/`](.claude/skills/README.md) にあります。
+
 計画は planning-with-files 方式で `task_plan.md` / `progress.md` / `findings.md` に永続化しています。
 
 - [x] **MVP0 — 開発基盤 / Docker環境**
@@ -99,3 +101,10 @@ curl "http://localhost:8000/api/v1/search?q=京都"
 pip install -r backend/requirements.txt httpx pytest
 pytest tests/
 ```
+
+## 使っているデータと素材の出典
+
+- 府県の形・鉄道・琵琶湖: [国土地理院「地球地図日本」](https://www.gsi.go.jp/kankyochiri/gm_jpn.html)を加工（`frontend/scripts/build-map.mjs`）
+- 文字: [BIZ UDPGothic](https://github.com/googlefonts/morisawa-biz-ud-gothic)（SIL Open Font License 1.1）
+- アイコン: [Lucide](https://lucide.dev/)（ISC）
+- 画面づくりのスキル: [ibelick/skills](https://github.com/ibelick/skills)（MIT）
