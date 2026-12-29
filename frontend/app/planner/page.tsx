@@ -15,8 +15,10 @@ interface PlanItem {
   start_time?: string | null;
   end_time?: string | null;
   estimated_cost: number | null;
+  cost_assumed?: boolean;
   travel_time: number;
   spot_id?: string | null;
+  restaurant_id?: string | null;
   source_url?: string | null;
   lat?: number | null;
   lng?: number | null;
@@ -72,7 +74,7 @@ function PlanSkeleton() {
 
 export default function PlannerPage() {
   const [form, setForm] = useState({
-    origin: "大阪", start_date: "", days: 1, budget: 10000, party_size: 2, transport: "train", purpose: "絶景", food: "魚", max_spots: 3,
+    origin: "大阪", start_date: "", days: 1, budget: 10000, party_size: 2, transport: "train", purpose: "絶景", food: "魚", meal_budget: 1500, max_spots: 3,
   });
   const [plan, setPlan] = useState<Plan | null>(null);
   const [loading, setLoading] = useState(false);
@@ -99,7 +101,7 @@ export default function PlannerPage() {
       if (!res.ok) {
         const detail = (await res.json().catch(() => null))?.detail;
         setError(typeof detail === "string" ? detail : res.status === 422
-          ? "入力内容を確認してください（予算は0円以上、人数は1〜20人、1日のスポット数は1〜4）"
+          ? "入力内容を確認してください（予算は0円以上、昼食の予算は300円以上、人数は1〜20人、1日のスポット数は1〜4）"
           : `生成に失敗しました (${res.status})`);
         return;
       }
@@ -117,7 +119,8 @@ export default function PlannerPage() {
   const unknown = plan?.items.filter((i) => i.estimated_cost == null && i.kind !== "stay").length ?? 0;
   const sum = (kind: string) => plan?.items.reduce((n, i) => n + (i.kind === kind ? i.estimated_cost ?? 0 : 0), 0) ?? 0;
   const [food, entrance] = [sum("meal"), sum("spot")];
-  const numbered = plan?.items.filter((i) => i.kind === "spot" || i.kind === "meal" || i.kind === "cafe") ?? [];
+  // Lunch somewhere near a spot has no place of its own.
+  const numbered = plan?.items.filter((i) => i.kind === "spot" || i.restaurant_id) ?? [];
   const days = [...new Set(plan?.items.map((i) => i.day))];
 
   return (
@@ -159,6 +162,9 @@ export default function PlannerPage() {
           <label className="field">食べたいもの
             <input value={form.food} placeholder="魚、肉、ラーメンなど" onChange={(e) => set("food", e.target.value)} />
           </label>
+          <label className="field">昼食の予算（1人）
+            <input type="number" min={300} max={100000} step={100} value={form.meal_budget} onChange={(e) => set("meal_budget", Number(e.target.value))} />
+          </label>
           <label className="field">1日に回る数
             <input type="number" min={1} max={4} value={form.max_spots} onChange={(e) => set("max_spots", Number(e.target.value))} />
           </label>
@@ -195,7 +201,7 @@ export default function PlannerPage() {
                           {(it.kind === "spot" || it.kind === "meal") && <span>{it.end_time}まで</span>}
                           {it.travel_time > 0 && <span>移動 {it.travel_time}分</span>}
                           {it.kind === "stay" ? <span>宿は各自で予約してください</span>
-                            : it.estimated_cost == null ? <span>料金不明</span> : it.estimated_cost > 0 && <span>{yen(it.estimated_cost)}</span>}
+                            : it.estimated_cost == null ? <span>料金不明</span> : it.estimated_cost > 0 && <span>{yen(it.estimated_cost)}{it.cost_assumed && "（昼食の予算）"}</span>}
                           {it.source_url && <a className="link-inline" href={it.source_url} target="_blank" rel="noreferrer">出典</a>}
                         </div>
                       </div>

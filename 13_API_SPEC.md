@@ -104,17 +104,23 @@ GET /events/nearby?lat=...&lng=...&radius=...
 ## Restaurants
 
 ```http
-GET /restaurants
+GET /restaurants              # prefecture, category, flag(fish|meat|vegetarian), max_price, limit, offset
+GET /restaurants/facets       # 選択肢と件数
+GET /restaurants/pins
 GET /restaurants/{id}
 GET /restaurants/nearby
 ```
 
+- `hours_today` は今日の営業時間、`as_of` は料金と営業時間がいつ時点か、`license_note` は表示する出典。
+
 ## Planner
 
 ```http
-POST /planner/generate        # days 1〜5、max_spots は1日あたり1〜4、budget は全員の合計
+POST /planner/generate        # days 1〜5、max_spots は1日あたり1〜4、budget は全員の合計、meal_budget は昼食1人分（既定 1500）
 GET /planner/{id}
 ```
+
+- 昼食は `meal_budget` 以内のお店から選ぶ（カフェと甘味は、`food` で頼まれたときだけ）。料金が分からないお店と、近くに登録されたお店がない所は `meal_budget` で計算し、`cost_assumed: true` を付ける。
 
 ## Content
 

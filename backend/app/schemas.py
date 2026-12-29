@@ -83,6 +83,15 @@ class Facet(BaseModel):
     count: int
 
 
+class RestaurantFacetsOut(BaseModel):
+    """What the restaurants can be filtered by, with how many there are."""
+
+    total: int
+    with_price: int
+    prefectures: list[Facet]
+    kinds: list[Facet]
+
+
 class FacetsOut(BaseModel):
     """What the spots can actually be filtered by, with how many there are."""
 
@@ -145,6 +154,7 @@ class PlanRequest(BaseModel):
     transport: Literal["train", "car", "walk"] = "train"
     purpose: str | None = Field(default=None, max_length=100)     # e.g. "絶景"
     food: str | None = Field(default=None, max_length=100)        # e.g. "魚"
+    meal_budget: int = Field(default=1500, ge=300, le=100_000)    # lunch, per person
     travel_type: str | None = Field(default=None, max_length=30)  # e.g. "couple"
     max_spots: int = Field(default=3, ge=1, le=4)  # per day
 
@@ -157,6 +167,7 @@ class PlanItemOut(BaseModel):
     start_time: str | None = None
     end_time: str | None = None
     estimated_cost: int | None = None  # None = price not known
+    cost_assumed: bool = False         # the lunch budget, because the restaurant's prices are not known
     travel_time: int = 0
     spot_id: uuid.UUID | None = None
     restaurant_id: uuid.UUID | None = None
@@ -243,6 +254,14 @@ class RestaurantOut(BaseModel):
     vegetarian: bool = False
     vegan: bool = False
     local_specialty: bool = False
+    prefecture: str | None = None
+    description: str | None = None
+    price_text: str | None = None
+    access_text: str | None = None
+    hours_today: str | None = None      # "11:30〜14:00、17:00〜21:00", "休み"
+    hours_note: str | None = None
+    as_of: date | None = None           # how old the prices and hours are
+    license_note: str | None = None
     reservation_url: str | None = None
     official_url: str | None = None
     image_url: str | None = None

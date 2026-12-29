@@ -79,7 +79,8 @@ curl "http://localhost:8000/api/v1/search?q=京都"
 | GET | `/spots` | 一覧（category / prefecture_id / pagination） |
 | GET | `/spots/{id}` | 詳細 |
 | GET | `/spots/nearby` | 近傍検索（lat/lng/radius[m]、距離順） |
-| GET | `/restaurants` | 一覧（category / fish フィルタ） |
+| GET | `/restaurants` | 一覧（prefecture / category / flag=fish・meat・vegetarian / max_price） |
+| GET | `/restaurants/facets` | 絞り込みの選択肢と件数 |
 | GET | `/restaurants/nearby` | 近傍検索（fish / local_specialty / max_price） |
 | GET | `/search?q=` | 名前・説明・AIタグの検索（誤字に強く、関連度順） |
 

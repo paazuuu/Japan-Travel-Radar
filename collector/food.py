@@ -6,21 +6,33 @@ tags the app uses. Fact-based only (keyword match) — no fabrication.
 
 from __future__ import annotations
 
-# keyword -> attribute
-_FISH = ["sushi", "seafood", "fish", "寿司", "鮨", "海鮮", "魚", "まぐろ", "kaisen"]
-_MEAT = ["yakiniku", "steak", "barbecue", "bbq", "burger", "meat", "焼肉", "ステーキ",
-         "串カツ", "とんかつ", "唐揚"]
-# A claim people rely on: vegetable dishes (湯葉, おばんざい) are often made with fish stock.
-_VEG = ["vegetarian", "ベジタリアン", "精進料理"]
-_VEGAN = ["vegan", "ヴィーガン", "ビーガン"]
-_LOCAL = ["japanese", "regional", "ramen", "udon", "soba", "okonomiyaki", "takoyaki",
-          "郷土", "名物", "ラーメン", "うどん", "そば", "お好み焼", "たこ焼", "郷土料理"]
+import re
 
-# cuisine token -> normalized category
+# keyword -> attribute
+_FISH = ["sushi", "seafood", "fish", "unagi", "寿司", "鮨", "海鮮", "魚料理", "魚介", "刺身", "まぐろ", "kaisen", "うなぎ", "ウナギ", "鰻",
+         "鮎", "ふぐ", "かに料理", "にしん", "鯖"]
+_MEAT = ["yakiniku", "steak", "barbecue", "bbq", "burger", "meat", "sukiyaki", "shabu", "chicken", "yakitori", "tonkatsu", "kushikatsu",
+         "焼肉", "ステーキ", "串カツ", "とんかつ", "唐揚", "すき焼", "しゃぶしゃぶ", "水炊き", "水たき", "牛肉", "和牛", "地鶏", "鳥料理", "鶏料理",
+         "親子丼", "ぼたん鍋", "鴨すき"]
+# A claim people rely on: vegetable dishes (湯葉, おばんざい) are often made with fish stock.
+_VEG = ["vegetarian", "ベジタリアン", "精進料理", "普茶料理"]
+_VEGAN = ["vegan", "ヴィーガン", "ビーガン"]
+# "japanese" alone says nothing about the region.
+_LOCAL = ["regional", "ramen", "udon", "soba", "okonomiyaki", "takoyaki", "kushikatsu", "kushiage", "kaiseki", "kyoto-cuisine", "tofu", "shojin",
+          "郷土", "名物", "元祖", "ラーメン", "うどん", "そば", "お好み焼", "たこ焼", "串カツ", "京料理", "ゆば", "湯葉", "湯豆腐", "明石焼", "柿の葉", "ぼたん鍋"]
+
+# cuisine token (OpenStreetMap's, or one of eateries.py) -> our category; the first that fits
 _CATEGORY = {
-    "sushi": "sushi", "seafood": "seafood", "ramen": "ramen", "noodle": "noodles",
-    "udon": "noodles", "soba": "noodles", "yakiniku": "yakiniku", "steak": "steak",
-    "cafe": "cafe", "italian": "italian", "japanese": "japanese",
+    "shojin": "shojin", "kyoto-cuisine": "kyoto-cuisine", "kaiseki": "kyoto-cuisine", "unagi": "unagi", "eel": "unagi",
+    "tofu": "tofu", "sushi": "sushi", "seafood": "seafood", "ramen": "ramen", "udon": "udon", "soba": "soba", "okonomiyaki": "okonomiyaki",
+    "takoyaki": "takoyaki", "kushikatsu": "kushikatsu", "kushiage": "kushikatsu", "tonkatsu": "tonkatsu", "tempura": "tempura",
+    "sukiyaki": "sukiyaki", "shabu": "sukiyaki", "yakiniku": "yakiniku", "barbecue": "yakiniku", "steak": "steak",
+    "yakitori": "chicken", "chicken": "chicken", "noodle": "noodles", "curry": "curry", "burger": "burger", "italian": "western",
+    "pizza": "western", "pasta": "western", "french": "western", "spanish": "western", "western": "western", "chinese": "chinese",
+    "korean": "asian", "thai": "asian", "indian": "asian", "vietnamese": "asian", "asian": "asian",
+    "dessert": "sweets", "cake": "sweets", "ice_cream": "sweets", "sweets": "sweets", "wagashi": "sweets",
+    "coffee": "cafe", "cafe": "cafe", "tea": "cafe", "bakery": "cafe", "sandwich": "cafe",
+    "izakaya": "izakaya", "japanese": "japanese",
 }
 
 
@@ -28,21 +40,18 @@ def _hit(text: str, kws: list[str]) -> bool:
     return any(k in text for k in kws)
 
 
-def infer_food(cuisine: str | None, name: str | None = None) -> dict:
+def infer_food(cuisine: str | None, name: str | None = None, about: str | None = None) -> dict:
     """Return {category, fish, meat, vegetarian, vegan, local_specialty, tags}."""
-    text = f"{cuisine or ''} {name or ''}".lower()
+    kinds = [k.strip() for k in re.split(r"[,;]", (cuisine or "").lower()) if k.strip()]
+    text = " ".join([*kinds, name or "", about or ""]).lower()
 
-    fish = _hit(text, _FISH)
+    # The first cuisine named is the main one; "steak_house" and "coffee_shop" count too.
+    category = next((cat for kind in kinds for token, cat in _CATEGORY.items() if token in kind), None)
+    fish = _hit(text, _FISH) or category in ("sushi", "seafood", "unagi")
     meat = _hit(text, _MEAT)
     vegan = _hit(text, _VEGAN)
     veg = vegan or _hit(text, _VEG)
     local = _hit(text, _LOCAL)
-
-    category = None
-    for token, cat in _CATEGORY.items():
-        if token in text:
-            category = cat
-            break
 
     tags: list[str] = []
     if fish:

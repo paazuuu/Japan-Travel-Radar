@@ -143,7 +143,8 @@ section > h2, .section-head:not(:has(h1)) { border-top: 3px solid var(--ink); pa
 
 /* food, set like a menu */
 .food { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; align-items: baseline; padding: 0.75rem 0; }
-.food .place-meta { grid-column: 1 / -1; }
+.food > p { grid-column: 1 / -1; }
+.food .place-text { margin: 0.35rem 0; }
 .food-price { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* ---- events ---- */

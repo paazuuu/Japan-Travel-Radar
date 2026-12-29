@@ -309,76 +309,116 @@ def prune_events(conn: psycopg.Connection, source_key: str, listed: set[str]) ->
     return n
 
 
+def _same_eatery(a: str, b: str, metres: float) -> bool:
+    """松葉 and 総本家にしんそば松葉 next to each other are one place."""
+    from deduplicator import match_key
+    from normalizer import normalize_name
+
+    a, b = match_key(normalize_name(a)), match_key(normalize_name(b))
+    return a == b or (metres <= 60 and min(len(a), len(b)) >= 2 and (a in b or b in a))
+
+
+def _known_eatery(cur, rec) -> tuple | None:
+    """The same place from another source: (id, whether a town listed it, locked, hours, website)."""
+    cur.execute(
+        """
+        SELECT id, name, ST_Distance(location, p.g), source_key LIKE 'facilities:%%', locked, opening_hours, official_url
+        FROM restaurants, (SELECT ST_SetSRID(ST_MakePoint(%s, %s), 4326)::geography AS g) p
+        WHERE ST_DWithin(location, p.g, 150) AND source_key IS DISTINCT FROM %s
+        ORDER BY ST_Distance(location, p.g)
+        """, (rec.lng, rec.lat, rec.source_key))
+    return next(((r[0], *r[3:]) for r in cur.fetchall() if _same_eatery(rec.name, r[1], r[2])), None)
+
+
 def upsert_restaurant(conn: psycopg.Connection, rec, *, source_id: str, tier: int,
                       pref_map: dict[str, str]) -> str:
-    """Insert/refresh a restaurant by (source_key, external_id). food attributes
-    are inferred from the cuisine/name. Returns inserted/updated/locked."""
-    from records import content_hash
-    from normalizer import normalize_name
-    from food import infer_food
+    """Insert/refresh a restaurant by (source_key, external_id); returns
+    inserted/updated/locked, or known when another source already has it.
 
-    pref_id = pref_map.get(rec.prefecture_code) if rec.prefecture_code else None
-    chash = content_hash(rec.source_key, rec.external_id, normalize_name(rec.name), rec.lat, rec.lng)
-    f = infer_food(rec.category, rec.name)
-    data_class = {1: "A", 2: "B", 3: "C"}.get(tier, "B")
-    geo = ("ST_SetSRID(ST_MakePoint(%(lng)s, %(lat)s), 4326)::geography"
-           if rec.lat is not None and rec.lng is not None else "NULL")
-    params = {
-        "name": rec.name, "pref_id": pref_id, "lat": rec.lat, "lng": rec.lng,
-        "category": f["category"], "fish": f["fish"], "meat": f["meat"],
-        "vegetarian": f["vegetarian"], "vegan": f["vegan"], "local": f["local_specialty"],
-        "official_url": rec.official_url, "image_url": rec.image_url,
-        "source_id": source_id, "source_url": rec.url, "content_hash": chash,
-        "license": rec.license_note, "data_class": data_class,
-        "source_key": rec.source_key, "external_id": rec.external_id,
-        "hours": rec.extra.get("opening_hours"),
-    }
+    A town's own words win over OpenStreetMap, which then fills in the blanks.
+    """
+    from food import infer_food
+    from normalizer import normalize_name
+    from records import content_hash
+
+    municipal = rec.source_key.startswith("facilities:")
+    hours, website = rec.extra.get("opening_hours"), rec.official_url
     with conn.cursor() as cur:
+        if rec.lat is not None and rec.lng is not None and (other := _known_eatery(cur, rec)):
+            other_id, listed, locked, other_hours, other_website = other
+            if listed or locked or not municipal:
+                cur.execute("UPDATE restaurants SET opening_hours = COALESCE(opening_hours, %s), "
+                            "official_url = COALESCE(official_url, %s) WHERE id = %s AND locked = false", (hours, website, other_id))
+                conn.commit()
+                return "known"
+            hours, website = hours or other_hours, website or other_website
+            cur.execute("DELETE FROM restaurants WHERE id = %s", (other_id,))
+
+        about = " ".join(t for t in ((rec.description or "")[:120], rec.extra.get("price_text")) if t)
+        f = infer_food(rec.category, rec.name, about)
+        price = rec.extra.get("price") or (None, None)
+        geo = ("ST_SetSRID(ST_MakePoint(%(lng)s, %(lat)s), 4326)::geography"
+               if rec.lat is not None and rec.lng is not None else "NULL")
         cur.execute(
             f"""
-            INSERT INTO restaurants (opening_hours, name, prefecture_id, location, category, fish, meat,
-                                     vegetarian, vegan, local_specialty, official_url, image_url,
-                                     source_id, source_url, content_hash, collected_at,
+            INSERT INTO restaurants (name, prefecture_id, location, category, fish, meat, vegetarian, vegan, local_specialty,
+                                     description, price_min, price_max, price_text, access_text, opening_hours, hours_note, as_of,
+                                     official_url, image_url, source_id, source_url, content_hash, collected_at,
                                      license_note, data_class, source_key, external_id)
-            VALUES (%(hours)s, %(name)s, %(pref_id)s, {geo}, %(category)s, %(fish)s, %(meat)s,
-                    %(vegetarian)s, %(vegan)s, %(local)s, %(official_url)s, %(image_url)s,
-                    %(source_id)s, %(source_url)s, %(content_hash)s, now(),
+            VALUES (%(name)s, %(pref_id)s, {geo}, %(category)s, %(fish)s, %(meat)s, %(vegetarian)s, %(vegan)s, %(local)s,
+                    %(description)s, %(price_min)s, %(price_max)s, %(price_text)s, %(access)s, %(hours)s, %(hours_note)s, %(as_of)s,
+                    %(official_url)s, %(image_url)s, %(source_id)s, %(source_url)s, %(content_hash)s, now(),
                     %(license)s, %(data_class)s, %(source_key)s, %(external_id)s)
             ON CONFLICT (source_key, external_id)
                 WHERE source_key IS NOT NULL AND external_id IS NOT NULL
             DO UPDATE SET
-                name = EXCLUDED.name, location = EXCLUDED.location, category = EXCLUDED.category,
-                fish = EXCLUDED.fish, meat = EXCLUDED.meat, vegetarian = EXCLUDED.vegetarian,
-                vegan = EXCLUDED.vegan, local_specialty = EXCLUDED.local_specialty,
+                name = EXCLUDED.name, prefecture_id = EXCLUDED.prefecture_id, location = EXCLUDED.location,
+                category = EXCLUDED.category, fish = EXCLUDED.fish, meat = EXCLUDED.meat, vegetarian = EXCLUDED.vegetarian,
+                vegan = EXCLUDED.vegan, local_specialty = EXCLUDED.local_specialty, description = EXCLUDED.description,
+                price_min = EXCLUDED.price_min, price_max = EXCLUDED.price_max, price_text = EXCLUDED.price_text,
+                access_text = EXCLUDED.access_text, hours_note = EXCLUDED.hours_note, as_of = EXCLUDED.as_of,
                 official_url = COALESCE(EXCLUDED.official_url, restaurants.official_url),
                 image_url = COALESCE(EXCLUDED.image_url, restaurants.image_url),
                 opening_hours = COALESCE(EXCLUDED.opening_hours, restaurants.opening_hours),
+                source_id = EXCLUDED.source_id, source_url = EXCLUDED.source_url, license_note = EXCLUDED.license_note,
                 content_hash = EXCLUDED.content_hash, collected_at = now(), updated_at = now()
             WHERE restaurants.locked = false
-            RETURNING (xmax = 0) AS inserted
+            RETURNING (xmax = 0) AS inserted, id
             """,
-            params,
+            {
+                "name": rec.name, "pref_id": pref_map.get(rec.prefecture_code or ""), "lat": rec.lat, "lng": rec.lng,
+                "category": f["category"], "fish": f["fish"], "meat": f["meat"],
+                "vegetarian": f["vegetarian"], "vegan": f["vegan"], "local": f["local_specialty"],
+                "description": rec.description, "price_min": price[0], "price_max": price[1],
+                "price_text": rec.extra.get("price_text"), "access": rec.extra.get("access_text"),
+                "hours": hours, "hours_note": rec.extra.get("hours_note"), "as_of": rec.extra.get("as_of"),
+                "official_url": website, "image_url": rec.image_url, "source_id": source_id, "source_url": rec.url,
+                "content_hash": content_hash(rec.source_key, rec.external_id, normalize_name(rec.name), rec.lat, rec.lng),
+                "license": rec.license_note, "data_class": {1: "A", 2: "B", 3: "C"}.get(tier, "B"),
+                "source_key": rec.source_key, "external_id": rec.external_id,
+            },
         )
         row = cur.fetchone()
-        # also record inferred food tags
         if row is not None:
-            cur.execute("SELECT id FROM restaurants WHERE source_key=%s AND external_id=%s",
-                        (rec.source_key, rec.external_id))
-            rid_row = cur.fetchone()
-            if rid_row:
-                for tag in f["tags"]:
-                    cur.execute(
-                        """
-                        INSERT INTO food_tags (restaurant_id, tag, confidence, source_url)
-                        VALUES (%s, %s, 0.7, %s)
-                        ON CONFLICT (restaurant_id, tag) DO NOTHING
-                        """,
-                        (rid_row[0], tag, rec.url),
-                    )
+            cur.executemany(
+                """
+                INSERT INTO food_tags (restaurant_id, tag, confidence, source_url) VALUES (%s, %s, 0.7, %s)
+                ON CONFLICT (restaurant_id, tag) DO NOTHING
+                """, [(row[1], tag, rec.url) for tag in f["tags"]])
     conn.commit()
     if row is None:
         return "locked"
     return "inserted" if row[0] else "updated"
+
+
+def prune_restaurants(conn: psycopg.Connection, source_key: str, listed: set[str]) -> int:
+    """Remove restaurants their source no longer lists; edited ones (locked) stay."""
+    with conn.cursor() as cur:
+        cur.execute("DELETE FROM restaurants WHERE source_key = %s AND NOT (external_id = ANY(%s)) AND locked = false",
+                    (source_key, list(listed)))
+        n = cur.rowcount
+    conn.commit()
+    return n
 
 
 def prune_missing(conn: psycopg.Connection, source_key: str, seen_external_ids: set[str]) -> int:

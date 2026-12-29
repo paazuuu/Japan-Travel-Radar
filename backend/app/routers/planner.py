@@ -43,7 +43,19 @@ FOOD_FLAGS = {
     "vegan": ("ヴィーガン", "ビーガン", "vegan"),
     "vegetarian": ("ベジタリアン", "vegetarian"),
 }
+# Kinds of restaurant by the words people type; OpenStreetMap only gives the kind.
+FOOD_KINDS = {
+    "ramen": ("ラーメン",), "udon": ("うどん",), "soba": ("そば", "蕎麦"), "sushi": ("寿司", "鮨", "すし"), "unagi": ("うなぎ", "鰻"),
+    "tofu": ("豆腐", "ゆば", "湯葉"), "kyoto-cuisine": ("京料理", "懐石", "会席"), "shojin": ("精進",), "okonomiyaki": ("お好み焼",),
+    "takoyaki": ("たこ焼",), "kushikatsu": ("串カツ", "串かつ"), "tonkatsu": ("とんかつ",), "tempura": ("天ぷら", "天麩羅"),
+    "sukiyaki": ("すき焼", "しゃぶ"), "yakiniku": ("焼肉",), "steak": ("ステーキ",), "chicken": ("鳥料理", "鶏", "焼き鳥", "水炊き"),
+    "curry": ("カレー",), "burger": ("バーガー",), "western": ("洋食", "フレンチ", "イタリア"), "chinese": ("中華", "中国料理"),
+    "asian": ("韓国", "タイ料理", "インド"), "japanese": ("和食",), "izakaya": ("居酒屋",),
+    "cafe": ("カフェ", "喫茶", "cafe"), "sweets": ("甘味", "スイーツ", "和菓子", "ぜんざい"),
+}
+NOT_A_MEAL = ("cafe", "sweets")
 MEALS_PER_SPOT = 8
+MEAL_RADIUS = {"train": 3000, "car": 6000, "walk": 1500}   # meters from the spot
 
 
 def _resolve_origin(req: PlanRequest) -> tuple[float, float]:
@@ -116,23 +128,30 @@ def _candidate_spots(db: Session, req: PlanRequest, origin: tuple[float, float],
 
 def _meals(db: Session, req: PlanRequest, spots: list[engine.Candidate], origin: tuple[float, float], radius: int,
            food: str | None) -> dict[str, list[engine.Candidate]]:
-    """The nearest restaurants to each spot, of the kind asked for."""
+    """The nearest restaurants to each spot that suit the lunch budget, of the kind asked for.
+
+    A restaurant without a known price is planned with the lunch budget. So is lunch
+    near a spot where we know none: people eat there too, just not where we can say.
+    """
     word = (food or "").strip().lower()
     here = "ST_SetSRID(ST_MakePoint(p.lng, p.lat), 4326)::geography"
     if not word:
         # Any restaurant will do: the location index finds the nearest directly.
         kind, source, nearest = "SELECT 1", "restaurants", f"r.location <-> {here}"
+        suits = "AND COALESCE(r.category, '') <> ALL(CAST(:light AS text[]))"
     else:
         # The index would have to pass by everything of another kind, so pick those out first.
         flags = [flag for flag, words in FOOD_FLAGS.items() if any(w in word for w in words)]
         matches = " AND ".join(flags) or (
-            "position(:word IN lower(concat_ws(' ', name, category, subcategory, description))) > 0")
+            "(category = ANY(CAST(:kinds AS text[])) OR position(:word IN lower(concat_ws(' ', name, subcategory, description))) > 0)")
         kind = f"""
             SELECT *, ST_Y(location::geometry) AS y, ST_X(location::geometry) AS x FROM restaurants
             WHERE ST_DWithin(location, ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography, :radius) AND {matches}"""
-        source, nearest = "kind", "(r.y - p.lat) ^ 2 + ((r.x - p.lng) * cosd(p.lat)) ^ 2"
+        source, suits, nearest = "kind", "", "(r.y - p.lat) ^ 2 + ((r.x - p.lng) * cosd(p.lat)) ^ 2"
     params = {"ids": [s.id for s in spots], "lats": [s.lat for s in spots], "lngs": [s.lng for s in spots],
-              "lat": origin[0], "lng": origin[1], "radius": radius, "n": MEALS_PER_SPOT, "word": word}
+              "lat": origin[0], "lng": origin[1], "radius": radius, "n": MEALS_PER_SPOT, "word": word, "budget": req.meal_budget,
+              "near": MEAL_RADIUS[req.transport], "light": list(NOT_A_MEAL),
+              "kinds": [k for k, words in FOOD_KINDS.items() if any(w in word for w in words)]}
     query = f"""
         WITH kind AS MATERIALIZED ({kind})
         SELECT p.spot_id, r.id, r.name, r.price, r.source_url, r.lat, r.lng, r.opening_hours
@@ -142,7 +161,8 @@ def _meals(db: Session, req: PlanRequest, spots: list[engine.Candidate], origin:
                    COALESCE(r.source_url, r.official_url) AS source_url,
                    ST_Y(r.location::geometry) AS lat, ST_X(r.location::geometry) AS lng
             FROM {source} r
-            WHERE r.location IS NOT NULL
+            WHERE ST_DWithin(r.location, {here}, :near)
+              AND COALESCE(r.price_min, r.price_max, 0) <= :budget {suits}
             ORDER BY {nearest}
             LIMIT :n
         ) r
@@ -152,9 +172,15 @@ def _meals(db: Session, req: PlanRequest, spots: list[engine.Candidate], origin:
     meals: dict[str, list[engine.Candidate]] = {}
     for r in rows:
         place = places.get(str(r["id"])) or places.setdefault(str(r["id"]), engine.Candidate(
-            id=str(r["id"]), name=r["name"], lat=r["lat"], lng=r["lng"], entrance=r["price"],
+            id=str(r["id"]), name=r["name"], lat=r["lat"], lng=r["lng"],
+            entrance=req.meal_budget if r["price"] is None else r["price"], assumed=r["price"] is None,
             source_url=r["source_url"], hours=_trip_hours(r["opening_hours"], req.start_date, req.days)))
         meals.setdefault(str(r["spot_id"]), []).append(place)
+    if meals or not word:
+        for s in spots:
+            meals.setdefault(s.id, []).append(engine.Candidate(
+                id=f"near {s.id}", name=f"{s.name}の近くで", lat=s.lat, lng=s.lng, entrance=req.meal_budget,
+                assumed=True, anywhere=True))
     return meals
 
 
@@ -188,7 +214,7 @@ def generate(req: PlanRequest, db: Session = Depends(get_db),
                        budget=req.budget, days=req.days, spots_per_day=req.max_spots,
                        meals=_meals(db, req, spots, origin, radius, food))
     if food and not trip.meals:
-        notes.append(f"「{food}」のお店が見つからなかったため、ほかのお店にしました")
+        notes.append(f"「{food}」のお店が1人{req.meal_budget:,}円までで見つからなかったため、ほかのお店にしました")
         food, trip.meals = None, _meals(db, req, spots, origin, radius, None)
 
     def fits(c: engine.Choice | None) -> bool:
@@ -213,6 +239,11 @@ def generate(req: PlanRequest, db: Session = Depends(get_db),
     if len(plan.spots) < req.days * req.max_spots and (fits(choice) or req.budget is None):
         notes.append(f"{'予算や時間' if choice.adjusted else '時間'}の都合で、希望より少ないスポット数です")
 
+    lunches = [i for i in plan.items if i.kind == "meal"]
+    if any(i.cost_assumed and i.ref_id for i in lunches):
+        notes.append(f"料金が分からないお店は、昼食の予算（1人{req.meal_budget:,}円）で計算しています")
+    if any(not i.ref_id for i in lunches):
+        notes.append("登録されたお店が近くにないか、開いていない所では、昼食の時間と予算だけを取っています")
     if unsure := sum(s.hours is None for s in plan.spots):
         notes.append(f"営業時間が分からない場所が{unsure}件あります。行く前に確認してください")
     if req.start_date is None and unsure < len(plan.spots):
@@ -237,7 +268,7 @@ def generate(req: PlanRequest, db: Session = Depends(get_db),
 
 def _persist(db: Session, req: PlanRequest, origin, result: engine.PlanResult, summary: str,
              user_id: str | None = None) -> str:
-    prefs = {"purpose": req.purpose, "food": req.food, "travel_type": req.travel_type}
+    prefs = {"purpose": req.purpose, "food": req.food, "travel_type": req.travel_type, "meal_budget": req.meal_budget}
     pid = db.execute(text("""
         INSERT INTO travel_plans (origin, origin_lat, origin_lng, start_date, days, budget,
                                   party_size, transport, preferences, summary, total_cost,
@@ -259,14 +290,15 @@ def _persist(db: Session, req: PlanRequest, origin, result: engine.PlanResult, s
     for it in result.items:
         db.execute(text("""
             INSERT INTO travel_plan_items (plan_id, sequence, day, kind, spot_id, restaurant_id,
-                                           label, start_time, end_time, estimated_cost, travel_time, source_url)
-            VALUES (:plan, :seq, :day, :kind, :spot, :rest, :label, :st, :et, :cost, :tt, :src)
+                                           label, start_time, end_time, estimated_cost, cost_assumed,
+                                           travel_time, source_url)
+            VALUES (:plan, :seq, :day, :kind, :spot, :rest, :label, :st, :et, :cost, :assumed, :tt, :src)
         """), {
             "plan": pid, "seq": it.sequence, "day": it.day, "kind": it.kind,
             "spot": it.ref_id if it.kind in ("spot",) else None,
             "rest": it.ref_id if it.kind in ("meal", "cafe") else None,
             "label": it.label, "st": it.start_time, "et": it.end_time,
-            "cost": it.estimated_cost, "tt": it.travel_time, "src": it.source_url,
+            "cost": it.estimated_cost, "assumed": it.cost_assumed, "tt": it.travel_time, "src": it.source_url,
         })
     db.commit()
     return str(pid)
@@ -277,7 +309,7 @@ def _to_out(db: Session, plan_id: str) -> PlanOut:
     if plan is None:
         raise HTTPException(status_code=404, detail="plan not found")
     items = db.execute(text("""
-        SELECT i.sequence, i.day, i.kind, i.label, i.start_time, i.end_time, i.estimated_cost, i.travel_time,
+        SELECT i.sequence, i.day, i.kind, i.label, i.start_time, i.end_time, i.estimated_cost, i.cost_assumed, i.travel_time,
                i.spot_id, i.restaurant_id, i.source_url,
                ST_Y(COALESCE(s.location, r.location)::geometry) AS lat,
                ST_X(COALESCE(s.location, r.location)::geometry) AS lng

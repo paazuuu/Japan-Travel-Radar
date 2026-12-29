@@ -13,7 +13,7 @@ from facts import clean_hours
 from polite import error_type
 from records import RawRecord
 from sources.base import SourceAdapter
-from sources.overpass import CREDIT, KANSAI, ask, point
+from sources.overpass import CREDIT, KANSAI, _website, ask, point
 
 PER_PREFECTURE = 300
 
@@ -31,12 +31,12 @@ def parse_restaurants(elements: list[dict], prefecture_code: str) -> list[RawRec
             source_key="osm_restaurants",
             external_id=f"{el.get('type')}/{el.get('id')}",
             name=name,
-            url=tags.get("website"),
+            url=f"https://www.openstreetmap.org/{el.get('type')}/{el.get('id')}",
             description=None,
             lat=where[0], lng=where[1],
             category=cuisine.replace(";", ","),
             prefecture_code=prefecture_code,
-            official_url=tags.get("website"),
+            official_url=_website(tags),
             license_note=CREDIT,
             extra={"opening_hours": clean_hours(tags.get("opening_hours"))},
         ))
@@ -54,7 +54,7 @@ def pick(elements: list[dict]) -> list[dict]:
 
 def _query(pref_name: str) -> str:
     return f"""
-[out:json][timeout:150];
+[out:json][timeout:90][maxsize:268435456];
 area["name"="{pref_name}"]["admin_level"="4"]->.a;
 nwr["amenity"~"^(restaurant|cafe|fast_food)$"]["name"]["opening_hours"](area.a);
 out center;
@@ -73,6 +73,7 @@ class OverpassRestaurantSource(SourceAdapter):
     def __init__(self) -> None:
         self.disabled = os.environ.get("COLLECTOR_DISABLE_NETWORK") == "1"
         self.errors: list[tuple[str, str]] = []
+        self.complete: dict[str, set[str]] = {}
 
     def fetch(self) -> list[RawRecord]:
         records: list[RawRecord] = []
@@ -81,4 +82,6 @@ class OverpassRestaurantSource(SourceAdapter):
                 records += parse_restaurants(pick(ask(_query(pref_name))), code)
             except Exception as exc:  # noqa: BLE001
                 self.errors.append((error_type(exc), f"overpass-food {pref_name}: {exc}"))
+        if records and not self.errors:  # every prefecture answered: what is missing has closed
+            self.complete = {self.key: {r.external_id for r in records}}
         return records

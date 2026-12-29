@@ -2,8 +2,9 @@
 
 Many towns publish their sights in the national standard columns, which include
 the price and the opening times. The lists also hold shops, hotels and events
-without saying which is which, so no spots are created from them: they only tell
-more about the spots we already have.
+without saying which is which, so no spots are created from them: they tell more
+about the spots we already have. Places to eat are recognised by `eateries` and
+go to the restaurants table.
 
 Photos in these lists are not used: they come without a licence.
 """
@@ -13,6 +14,7 @@ from __future__ import annotations
 import re
 from datetime import date, timedelta
 
+from eateries import cuisine, is_eatery, meal_price, visiting_hours
 from event_rules import clean
 from facts import MUNICIPAL, OLD_MUNICIPAL, Fact, hours_from_columns, hours_from_note, parse_price
 from records import RawRecord
@@ -51,6 +53,8 @@ def pick_lists(packages: list[dict]) -> list[dict]:
                 "label": title, "url": newest["url"], "as_of": _modified(newest)[:10],
                 "credit": f"{title}（{p.get('license_title') or p.get('license_id')}）を加工して作成",
                 "page": f"https://data.bodik.jp/dataset/{p['id']}",
+                "key": f"facilities:{p['id']}",
+                "prefecture": ((p.get("organization") or {}).get("name") or "")[:2],
             })
     return out
 
@@ -82,23 +86,59 @@ def map_facts(rows: list[dict], credit: str, page: str, as_of: str, today: date 
     return out
 
 
+def map_eateries(rows: list[dict], *, key: str, credit: str, page: str, as_of: str, prefecture: str) -> list[RawRecord]:
+    """The rows that are places to eat, with their menu prices and hours (pure)."""
+    out: dict[str, RawRecord] = {}
+    for row in rows:
+        name = re.sub(r"^(?:株式|有限)会社\s*", "", clean(_pick(row, COLUMNS["name"])))
+        lat, lng = _coordinate(row, "lat", 20, 46), _coordinate(row, "lng", 122, 154)
+        text = {k: clean(_pick(row, c)) for k, c in COLUMNS.items()}
+        hours, hours_note = visiting_hours(text["days"], text["note"])
+        checked = _pick(row, ("情報更新日",)) or ""
+        dates = [d for d in (as_of, checked if re.fullmatch(r"\d{4}-\d\d-\d\d", checked) else "") if d]
+        menu = " ".join(v for v in (text["price"], text["price_detail"]) if v)
+        if not name or lat is None or lng is None or not is_eatery(name, text["about"], menu):
+            continue
+        out[name] = RawRecord(
+            source_key=key, external_id=name, name=name, url=page, lat=lat, lng=lng,
+            description=_short(text["about"], 300), category=cuisine(name, text["about"], menu),
+            prefecture_code=prefecture, license_note=credit,
+            official_url=text["url"] if re.fullmatch(r"https?://\S+", text["url"]) else None,
+            extra={
+                "price": meal_price(menu), "price_text": _short(menu, 300), "access_text": _short(text["access"], 200),
+                "opening_hours": (hours_from_columns(text["days"], text["opens"], text["closes"], text["note"]) or hours),
+                "hours_note": _short(hours_note, 200), "as_of": min(dates, default=None),
+            },
+        )
+    return list(out.values())
+
+
 class BodikFacilitiesSource(BodikSource):
     key = "bodik_facilities"
     name = "自治体の観光施設一覧（BODIK オープンデータカタログ）"
+    writes_restaurants = True
 
     def __init__(self) -> None:
         super().__init__()
         self.facts: list[Fact] = []
+        #: list -> the places to eat in it now; others that came from it are gone.
+        self.complete: dict[str, set[str]] = {}
 
     def fetch(self) -> list[RawRecord]:
         lists = [] if self.disabled else pick_lists(self._search("観光"))[:_MAX_FILES]
         results = self._download([(ds["url"], None) for ds in lists])
+        eateries: list[RawRecord] = []
         for ds in lists:
             resp = results[ds["url"]]
             try:
                 if isinstance(resp, Exception):
                     raise resp
-                self.facts += map_facts(parse_csv(resp.content, "utf-8-sig"), ds["credit"], ds["page"], ds["as_of"])
+                rows = parse_csv(resp.content, "utf-8-sig")
+                self.facts += map_facts(rows, ds["credit"], ds["page"], ds["as_of"])
+                found = map_eateries(rows, **{k: ds[k] for k in ("key", "credit", "page", "as_of", "prefecture")})
+                if found:  # none at all looks more like a changed file than like closed restaurants
+                    self.complete[ds["key"]] = {r.external_id for r in found}
+                    eateries += found
             except Exception as exc:  # noqa: BLE001
                 self._fail(ds["label"], exc)
-        return []
+        return eateries

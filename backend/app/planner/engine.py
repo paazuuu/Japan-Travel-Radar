@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field, replace
-from itertools import permutations
+from itertools import permutations, product
 
 # transport -> (km/h, yen per km, cost_is_per_person)
 TRANSPORT = {
@@ -24,6 +24,8 @@ START_MIN = 8 * 60            # leave home at 08:00
 NEXT_DAY_START = 9 * 60       # and the place you slept at 09:00
 NOON = 12 * 60
 RESTAURANT_OPENS = 11 * 60
+LATE_LUNCH = 14 * 60 + 30     # better anywhere nearby than a known restaurant later than this
+LAST_LUNCH = 15 * 60
 MEAL_MIN = 60
 LONGEST_WAIT = 60             # for a place to open
 LATEST_CHECKIN = 20 * 60      # where the night is spent
@@ -67,6 +69,8 @@ class Candidate:
     lng: float
     stay_min: int = DEFAULT_STAY_MIN
     entrance: int | None = 0     # per person (the meal price for a restaurant); None = not known
+    assumed: bool = False        # `entrance` is what was set aside for lunch, not the restaurant's price
+    anywhere: bool = False       # no restaurant we know: lunch wherever there is something nearby
     match: int = 0               # how many of the wanted tags it has
     trend_score: float = 0.0
     tags: list[str] = field(default_factory=list)
@@ -152,6 +156,7 @@ class PlanItem:
     travel_time: int
     ref_id: str | None = None
     source_url: str | None = None
+    cost_assumed: bool = False
 
 
 @dataclass
@@ -217,7 +222,8 @@ def _day(trip: Trip, start: Point, day: int, spots: list[Candidate], cheap: bool
          used: set[str]) -> list[_Stop] | None:
     """One day's stops, with lunch at the break between spots nearest to noon.
 
-    If nothing is open for lunch there, the next nearest break; without any, no lunch.
+    If nothing is open for lunch there, the next nearest break; then wherever there
+    is something nearby, if the trip allows for that; else no lunch.
     """
     clock, cur = _day_start(day), start
     breaks = []
@@ -226,10 +232,12 @@ def _day(trip: Trip, start: Point, day: int, spots: list[Candidate], cheap: bool
         cur = spot.point
         breaks.append((abs(clock - NOON), i))
 
-    for _, after in sorted(breaks)[:2]:
+    late = None
+    for anywhere, (_, after) in product((False, True), sorted(breaks)[:2]):
         before = spots[after]
         following = spots[after + 1] if after + 1 < len(spots) else before
-        options = {r.id: r for s in (before, following) for r in trip.meals.get(s.id, []) if r.id not in used}
+        options = {r.id: r for s in (before, following) for r in trip.meals.get(s.id, [])
+                   if r.anywhere == anywhere and r.id not in used}
 
         def detour(r: Candidate) -> float:
             return haversine_m(*before.point, *r.point) + haversine_m(*r.point, *following.point)
@@ -239,8 +247,11 @@ def _day(trip: Trip, start: Point, day: int, spots: list[Candidate], cheap: bool
 
         for lunch in sorted(options.values(), key=(lambda r: (cost(r), detour(r))) if cheap else detour):
             if out := _walk(trip, start, day, [*spots[:after + 1], lunch, *spots[after + 1:]], lunch):
-                return out
-    return _walk(trip, start, day, spots, None)
+                if next(s.arrive for s in out if s.meal) <= LATE_LUNCH:
+                    return out
+                late = late or out
+                break
+    return late or _walk(trip, start, day, spots, None)
 
 
 def _split(trip: Trip, ordered: list[Candidate], cheap: bool, memo: dict) -> list[list[Candidate]] | None:
@@ -291,7 +302,8 @@ def build_itinerary(trip: Trip, spots: list[Candidate], *, cheap_meals: bool = F
     def add(day: int, kind: str, label: str, start: int, end: int, cost: int | None, travel: int,
             place: Candidate | None = None) -> None:
         items.append(PlanItem(len(items), day, kind, label, _hhmm(start), _hhmm(end), cost, travel,
-                              place and place.id, place and place.source_url))
+                              place and not place.anywhere and place.id or None, place and place.source_url,
+                              bool(place and place.assumed)))
 
     for day, todays in enumerate(days, 1):
         clock = _day_start(day)
@@ -312,7 +324,7 @@ def build_itinerary(trip: Trip, spots: list[Candidate], *, cheap_meals: bool = F
                 entrance += cost
             if stop.meal:
                 used.add(place.id)
-            what = ("昼食" if stop.arrive < 15 * 60 else "食事") if stop.meal else "観光"
+            what = ("昼食" if stop.arrive < LAST_LUNCH else "食事") if stop.meal else "観光"
             add(day, "meal" if stop.meal else "spot", f"{what}: {place.name}",
                 stop.arrive, stop.leave, cost, stop.travel, place)
         if day < trip.days:

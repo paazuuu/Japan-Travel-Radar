@@ -12,10 +12,21 @@
 | `events_official` | events | 1 | サンプル（要検証） | ローカル fixture | 祭・イベント |
 | `osm_overpass` | opendata | 2 | **ODbL 1.0**（© OpenStreetMap contributors） | Overpass API | 関西6府県を admin_level=4 で area 指定、座標付きPOI |
 | `wikidata` | opendata | 1 | **CC0 1.0**（パブリックドメイン） | SPARQL | 観光地(P31/P279* Q570116) × 府県(P131*) × 座標(P625) |
+| `bodik_facilities` | opendata | 1 | **CC BY 4.0 など**（一覧ごとに出典を保存） | BODIK の自治体「観光施設一覧」CSV | 飲食店と、登録済みスポットの料金・営業時間。飲食店の見分け方は `collector/eateries.py` |
+| `osm_restaurants` | opendata | 2 | **ODbL 1.0** | Overpass API | 飲食店。府県ごとに情報の多い300件（チェーン店を除く）。料金の情報はほぼない |
 | `opendata_datasets` | opendata | 1 | 各データセットの規約 | 設定ファイル(CSV/JSON+列マッピング) | `config/opendata_datasets.json`。列名マッピングで実データを取り込み。サンプルCSV同梱 |
 | `opendata_url` | opendata | 1 | 各データセットの規約 | 設定URL(JSON) | `OPENDATA_JSON_URLS`。fixtureと同じ項目名のJSON配列をそのまま取り込み |
 | `rss` | rss | 2 | 各媒体の規約（見出し+リンクのみ保存） | RSS | `RSS_FEEDS` |
 | `youtube` | youtube | 2 | YouTube Data API 利用規約 | 公式APIのみ | `YOUTUBE_API_KEY`。スクレイプしない |
+
+## 飲食店
+
+- 架空のお店は入れない。初期データは `collector/sources/data/restaurants.json`（実在130軒。京都府108・大阪府16・兵庫県6）で、
+  収集プログラムの起動時に入る。ネットワークがなくても表示できる。
+- 毎日の収集で、自治体の一覧を読み直し、OpenStreetMap のお店を足す。同じお店は1件にまとめ、自治体の情報を優先する。
+  一覧から消えたお店は削除し、管理画面で直したもの（locked）は変えない。
+- 京都府の一覧は2022年4月が最後の更新で、各行の確認日は2018〜2021年。画面に「いつ時点か」を出す。
+- 初期データの作り直し: `cd collector && python presets.py`
 
 ## ライセンス / 帰属
 

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { KansaiMap } from "../components/AreaMap";
 import { EventList } from "../components/EventList";
+import { Credits } from "../components/Credits";
 import { FoodRow } from "../components/FoodRow";
 import { DistanceList, PlaceRow, placeKind } from "../components/Place";
 import { api, type RankingItem } from "../lib/api";
@@ -142,6 +143,7 @@ export default async function Home() {
       {!!restaurants?.length && (
         <Section title="食べる" href="/food">
           <ul className="list two">{restaurants.map((r) => <li key={r.id}><FoodRow restaurant={r} /></li>)}</ul>
+          <Credits of={restaurants} />
         </Section>
       )}
     </main>

@@ -71,12 +71,20 @@ def test_hours_from_the_standard_columns(row, hours):
     ("3月～11月　8時～17時12月～2月　8時30分～16時30分", "Mar-Nov 08:00-17:00; Dec-Feb 08:30-16:30"),
     ("4/1～11/15　8時～17時11/16～3/31　9時～16時（いずれも30分前に受付終了）",
      "Apr 1-Nov 15 08:00-17:00; Nov 16-Mar 31 09:00-16:00"),
+    ("15：00～17：00は休み", None),
     ("終日", "24/7"), ("0時～24時（24時間営業）", "24/7"),
-    ("12時～14時、17時～21時", None), ("平日 9時～17時土曜日、日曜日 9時～18時", None),
+    ("12時～14時、17時～21時", "12:00-14:00,17:00-21:00"),
+    ("昼　11時30分～14時（ラストオーダー）夜　17時～21時30分（ラストオーダー）", "11:30-14:00,17:00-21:30"),
+    ("11時～14時、17時～21時 日曜日 11時～17時", None), ("平日 9時～17時土曜日、日曜日 9時～18時", None),
     ("チェックイン 15時チェックアウト 10時", None), ("拝観自由", None), ("", None), (None, None),
 ])
 def test_hours_from_a_sentence(note, hours):
     assert F.hours_from_note(note) == hours
+
+
+def test_a_break_in_the_afternoon():
+    row = "火水木金土日祝", "09:00", "21:00", "15：00～17：00は休み"
+    assert F.hours_from_columns(*row) == "Tu,We,Th,Fr,Sa,Su 09:00-15:00,17:00-21:00"
 
 
 def test_only_readable_osm_hours_are_kept():
@@ -225,6 +233,15 @@ def _ask(monkeypatch, answers, urls="a", **kw):
 def test_waits_as_long_as_the_service_asks(monkeypatch):
     got, _, waits = _ask(monkeypatch, [_Answer(429, headers={"retry-after": "46"}), _Answer(payload={"ok": 1})])
     assert got == {"ok": 1} and waits == [47.0]
+
+
+def test_a_server_that_wants_hours_of_rest_gets_them(monkeypatch):
+    monkeypatch.setattr(polite, "_closed", {})
+    answers = [_Answer(429, headers={"retry-after": "19511"}), _Answer(payload={"x": 1})]
+    got, asked, waits = _ask(monkeypatch, answers, urls=["main", "mirror"])
+    assert got == {"x": 1} and asked == ["main", "mirror"] and all(w <= 120 for w in waits)
+    got, asked, waits = _ask(monkeypatch, [], urls=["main"])          # not even asked again
+    assert isinstance(got, ConnectionError) and asked == [] == waits
 
 
 def test_other_server_is_tried_and_broken_answers_repeated(monkeypatch):

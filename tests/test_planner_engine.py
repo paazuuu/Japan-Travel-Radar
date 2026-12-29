@@ -66,6 +66,19 @@ def test_lunch_is_at_the_break_nearest_noon():
     assert meal.sequence == 2 and meal.start_time == "11:00"  # waits until restaurants open
 
 
+def test_lunch_somewhere_nearby_when_no_restaurant_suits():
+    spots = [_spot("a", 1, stay_min=200), _spot("b", 120, stay_min=120)]
+    late = _spot("遠い店", 120, entrance=1000)
+    nearby = _spot("aの近くで", 1, entrance=1500, assumed=True, anywhere=True)
+    meals = {"a": [nearby], "b": [late]}
+    res = engine.build_itinerary(_trip(meals=meals), spots)
+    (meal,) = [i for i in res.items if i.kind == "meal"]
+    assert (meal.label, meal.ref_id, meal.cost_assumed, res.food_cost) == ("昼食: aの近くで", None, True, 3000)
+    near = _spot("近い店", 1, entrance=1000)
+    res = engine.build_itinerary(_trip(meals={"a": [nearby, near], "b": []}), spots)
+    assert [i.label for i in res.items if i.kind == "meal"] == ["昼食: 近い店"]
+
+
 def test_days_are_split_and_end_in_time():
     spots = [_spot(f"s{i}", 5 * i, stay_min=120) for i in range(1, 7)]
     foods = {s.id: [_spot("店1", 1), _spot("店2", 2)] for s in spots}

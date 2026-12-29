@@ -110,9 +110,9 @@ def test_plan_over_several_days(client):
 
 def test_plan_says_when_a_wish_is_not_met(client):
     plan = _plan(client, food="宇宙食", budget=None)
-    assert "「宇宙食」のお店が見つからなかった" in plan["summary"]
+    assert "「宇宙食」のお店が1人1,500円までで見つからなかった" in plan["summary"]
     assert "に合う場所は入っていません" in _plan(client, purpose="宇宙", budget=None)["summary"]
-    assert "かに道楽" in str(_plan(client, food="かに", budget=None)["items"])
+    assert "奥丹" in str(_plan(client, origin="京都", food="湯豆腐", purpose="歴史", meal_budget=4000, budget=None)["items"])
 
 
 def test_day_trip_is_home_by_22(client):
@@ -384,9 +384,9 @@ def test_theme_food_and_transport_filters(client):
 
     everything = get()
     assert "箕面大滝" in get(theme="紅葉") < everything
-    # かに道楽 is a short walk from 道頓堀, not from the castle
+    # fish restaurants are a short walk from 道頓堀, not from the castle
     assert "道頓堀" in get(food="fish") and "大阪城" not in get(food="fish")
-    assert "通天閣" in get(food="meat")
+    assert "錦市場" in get(food="meat")
     assert "道頓堀" in get(transport="station") <= get(transport="transit") < everything
     assert "東大寺" in get(transport="transit") - get(transport="station")   # 奈良駅よりバス
     pins = {p["name"] for p in client.get("/api/v1/spots/pins", params={"theme": "紅葉"}).json()}
