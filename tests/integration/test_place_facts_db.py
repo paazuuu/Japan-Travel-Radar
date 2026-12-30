@@ -47,12 +47,12 @@ def _fact(spot, **kw):
 
 
 def test_facts_reach_the_spot_page(client, collect):  # noqa: F811
-    spot = _spot(client, "天保山大観覧車")
+    spot = _spot(client, "明石海峡大橋")
     assert spot["estimated_budget_min"] is None and spot["facts"] == {} and spot["hours_today"] is None
     counts = collect(_fact(spot, price=(900, 900), price_text="大人900円", opening_hours="24/7", hours_note="荒天時休止",
                            photo="A.jpg", as_of="2026-01-02"), photos={"A.jpg": PHOTO})
     assert counts == {"spots": 1, "price": 1, "hours": 1, "photo": 1}
-    got = _spot(client, "天保山大観覧車")
+    got = _spot(client, "明石海峡大橋")
     assert (got["estimated_budget_min"], got["price_text"]) == (900, "大人900円")
     assert (got["hours_today"], got["hours_week"], got["hours_note"]) == ("24時間", ["24時間"], "荒天時休止")
     assert (got["image_url"], got["image_license"], got["image_page_url"]) == (PHOTO["url"], PHOTO["credit"], PHOTO["page"])
@@ -61,7 +61,7 @@ def test_facts_reach_the_spot_page(client, collect):  # noqa: F811
 
 
 def test_edited_spots_are_left_alone_until_unlocked(client, admin, collect):  # noqa: F811
-    spot = _spot(client, "天保山大観覧車")
+    spot = _spot(client, "明石海峡大橋")
     url = f"/api/v1/admin/spots/{spot['id']}"
     collect(_fact(spot, opening_hours="Mo-Su 09:00-17:00"))
     bad = admin("PATCH", url, json={"opening_hours": "9時から"})

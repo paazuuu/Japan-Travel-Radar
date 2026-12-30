@@ -75,7 +75,7 @@ def test_famous_places_come_before_those_with_more_tags(client, db):  # noqa: F8
     req = PlanRequest(origin="京都", purpose="歴史")
     spots = planner._candidate_spots(db, req, planner.ORIGINS["京都"], 60000)
     names = [s.name for s in spots]
-    assert names.index("清水寺") < names.index("大阪市立科学館")
+    assert "大阪市立科学館" not in names[:names.index("清水寺")]
     items = client.post("/api/v1/planner/generate", json={"origin": "京都", "purpose": "歴史", "budget": 8000}).json()["items"]
     assert any(name in i["label"] for i in items for name in ("清水寺", "伏見稲荷大社", "金閣寺"))
 

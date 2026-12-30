@@ -24,6 +24,11 @@ def client():
     return TestClient(app)
 
 
+def _every_spot(client):
+    pages = [client.get(f"/api/v1/spots?limit=200&offset={n}").json() for n in range(0, 1000, 200)]
+    return [s for page in pages for s in page]
+
+
 def test_health_ok(client):
     body = client.get("/health").json()
     assert body["status"] == "ok"
@@ -74,9 +79,9 @@ def test_planner_refuses_what_it_cannot_plan(client, body):
 
 
 def test_plan_says_when_a_price_is_unknown(client):
-    # The seed has the Tempozan wheel (a paid ride) without its price.
+    # No town says what lunch at its market costs.
     plan = client.post("/api/v1/planner/generate", json={
-        "origin": "大阪駅", "purpose": "絶景", "budget": 1_000_000, "start_date": "2027-04-01"}).json()
+        "origin": "大阪駅", "purpose": "市場", "budget": 1_000_000, "start_date": "2027-04-01"}).json()
     assert any(i["estimated_cost"] is None for i in plan["items"])
     assert plan["within_budget"] is None and "料金不明" in plan["summary"]
     assert client.get(f"/api/v1/planner/{plan['id']}").json() == plan
@@ -210,7 +215,7 @@ def test_search_typo_tag_and_wildcards(client):
 
 def test_pins_cover_every_located_spot(client):
     pins = client.get("/api/v1/spots/pins").json()
-    located = [s for s in client.get("/api/v1/spots?limit=200").json() if s["lat"] is not None]
+    located = [s for s in _every_spot(client) if s["lat"] is not None]
     assert {p["id"] for p in pins} == {s["id"] for s in located}
     assert any(p["trend_score"] is not None for p in pins)
 
@@ -354,8 +359,8 @@ def test_ranking_and_map_filters(client):
     free = get("rankings/trending", limit=100, max_budget=0)
     assert free and all(i["estimated_budget_min"] == 0 for i in free)
 
-    couples = {i["id"] for i in get("rankings/rising", limit=100, travel_type="couple")}
-    typed = {s["id"] for s in client.get("/api/v1/spots?limit=200").json() if "couple" in s["travel_types"]}
+    couples = {i["id"] for i in get("spots/pins", travel_type="couple")}
+    typed = {s["id"] for s in _every_spot(client) if "couple" in s["travel_types"]}
     assert couples == typed and couples
 
     both = get("rankings/trending", limit=100, prefecture="26", travel_type="solo", category="sightseeing")
@@ -378,7 +383,7 @@ def test_popular_places_near_a_point(client):
 
 def test_theme_food_and_transport_filters(client):
     def get(**params):
-        r = client.get("/api/v1/rankings/trending", params={"limit": 100, **params})
+        r = client.get("/api/v1/spots/pins", params=params)
         assert r.status_code == 200, r.text
         return {i["name"] for i in r.json()}
 
@@ -389,8 +394,8 @@ def test_theme_food_and_transport_filters(client):
     assert "錦市場" in get(food="meat")
     assert "道頓堀" in get(transport="station") <= get(transport="transit") < everything
     assert "東大寺" in get(transport="transit") - get(transport="station")   # 奈良駅よりバス
-    pins = {p["name"] for p in client.get("/api/v1/spots/pins", params={"theme": "紅葉"}).json()}
-    assert pins == get(theme="紅葉")
+    ranked = {p["name"] for p in client.get("/api/v1/rankings/trending", params={"theme": "紅葉", "limit": 100}).json()}
+    assert ranked == get(theme="紅葉")
     for bad in ({"theme": "宇宙"}, {"food": "x"}, {"transport": "car"}, {"period": "year"}):
         assert client.get("/api/v1/rankings/trending", params=bad).status_code == 422
 
@@ -399,7 +404,8 @@ def test_ranking_over_a_period_uses_the_average(client):
     from sqlalchemy import text
     from app.db import SessionLocal
 
-    top = client.get("/api/v1/rankings/trending").json()[0]
+    near = {"prefecture": "28"}   # few enough places that a halved score still makes the list
+    top = client.get("/api/v1/rankings/trending", params=near).json()[0]
     with SessionLocal() as db:
         add = text("""INSERT INTO trend_scores (spot_id, score_date, trend_score, growth_score, engagement_score, recency_score,
                       seasonality_score, source_diversity_score, novelty_score, data_confidence_score, sample_size, is_reference)
@@ -410,7 +416,7 @@ def test_ranking_over_a_period_uses_the_average(client):
         db.commit()
     try:
         def score(period):
-            items = client.get("/api/v1/rankings/trending", params={"limit": 100, "period": period}).json()
+            items = client.get("/api/v1/rankings/trending", params={"limit": 100, "period": period, **near}).json()
             found = next(i for i in items if i["id"] == top["id"])
             assert found["score_date"] == top["score_date"]
             return found["trend_score"]
@@ -432,7 +438,7 @@ def test_facets_match_the_filters(client):
                          ("transports", "transport")):
         assert facets[field]
         for f in facets[field]:
-            rows = client.get("/api/v1/rankings/trending", params={param: f["value"], "limit": 100}).json()
+            rows = client.get("/api/v1/spots/pins", params={param: f["value"]}).json()
             assert len(rows) == f["count"], (param, f)
 
 

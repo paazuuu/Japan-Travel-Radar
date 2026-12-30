@@ -11,7 +11,7 @@ import sys
 import db as dbmod
 import deduplicator as dedup
 from facts import Fact, apply
-from normalizer import normalize
+from normalizer import normalize, normalize_name
 from presets import load_presets
 from sources import build_sources
 from sources.base import SourceAdapter
@@ -76,6 +76,8 @@ def run_source(conn, source: SourceAdapter, pref_map, known) -> dict:
                 continue
 
             if dedup.is_known_place(record, known) or dedup.is_duplicate(spot, known):
+                if source.key == "wikidata":  # the next sources may know the place by this id only
+                    known.wikidata_ids.add(record.external_id)
                 skipped += 1
                 continue
             created = dbmod.insert_spot(conn, spot, source_id=source_id, status=status, pref_map=pref_map)
@@ -92,6 +94,11 @@ def run_source(conn, source: SourceAdapter, pref_map, known) -> dict:
             conn.rollback()
             dbmod.log_error(conn, run_id, source.key, "db", str(exc))
             errors += 1
+
+    # 慈照寺 must not be added next to 銀閣寺 by a source that does not know both names.
+    for record in records:
+        for name in record.extra.get("other_names", ()):
+            known.add_point(normalize_name(name), record.lat, record.lng)
 
     # Deletion detection for full-snapshot sources (12): hide items no longer present.
     if getattr(source, "prunes", False) and fetched > 0:
@@ -152,9 +159,9 @@ def _run_entity_source(conn, source, source_id, run_id, pref_map, upsert_fn) -> 
             "updated": updated, "skipped": skipped, "pruned": pruned, "errors": errors}
 
 
-def add_facts(conn, facts: list[Fact]) -> dict:
+def add_facts(conn, facts: list[Fact], key: str = "place_facts") -> dict:
     """Opening hours, admission and photos for the spots, from what the sources know."""
-    run_id = dbmod.start_run(conn, None, "place_facts")
+    run_id = dbmod.start_run(conn, None, key)
     errors: list[tuple[str, str]] = []
     counts: dict = {}
     status = "success"
@@ -165,10 +172,10 @@ def add_facts(conn, facts: list[Fact]) -> dict:
         errors.append(("db", str(exc)))
         status = "failed"
     for etype, msg in errors:
-        dbmod.log_error(conn, run_id, "place_facts", etype, msg)
+        dbmod.log_error(conn, run_id, key, etype, msg)
     dbmod.finish_run(conn, run_id, status=status, fetched=len(facts), inserted=0, skipped=0,
                      error_count=len(errors), updated=counts.get("spots", 0))
-    return {"source": "place_facts", "status": status, "facts": len(facts), **counts, "errors": len(errors)}
+    return {"source": key, "status": status, "facts": len(facts), **counts, "errors": len(errors)}
 
 
 def main() -> int:
@@ -185,6 +192,9 @@ def main() -> int:
             results.append(res)
             facts += getattr(source, "facts", [])
             print(f"[collector] {res}", flush=True)
+            # At once, so that they are there even if the network is slow or down.
+            if bundled := getattr(source, "bundled_facts", []):
+                print(f"[collector] {add_facts(conn, bundled, 'bundled_facts')}", flush=True)
         # Last, so that spots found today get theirs today.
         if facts:
             print(f"[collector] {add_facts(conn, facts)}", flush=True)
