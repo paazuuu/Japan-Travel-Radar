@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { KansaiMap } from "../components/AreaMap";
 import { EventList } from "../components/EventList";
+import { Credits } from "../components/Credits";
 import { FoodRow } from "../components/FoodRow";
 import { DistanceList, PlaceRow, placeKind } from "../components/Place";
 import { api, type RankingItem } from "../lib/api";
@@ -26,6 +27,12 @@ function Section({ title, children, href, more = "すべて見る" }: {
     </section>
   );
 }
+
+// Trips to start from; opening one makes the plan.
+const TRIPS = [
+  { label: "大阪から 絶景と魚料理、5,000円", query: { origin: "大阪", purpose: "絶景", food: "魚", budget: "5000", party_size: "1" } },
+  { label: "京都から お寺めぐり、5,000円", query: { origin: "京都", purpose: "お寺", budget: "5000", party_size: "1" } },
+];
 
 /** On a new server the first collection and scoring take a while. */
 function Pending() {
@@ -107,6 +114,13 @@ export default async function Home() {
               ))}
             </p>
           )}
+          <div className="trips">
+            <h2>日帰りプランを作る</h2>
+            <ul>
+              {TRIPS.map(({ label, query }) => <li key={label}><Link className="link-inline tap" href={{ pathname: "/planner", query }}>{label}</Link></li>)}
+              <li><Link className="link-inline tap" href="/planner">条件を自分で決める</Link></li>
+            </ul>
+          </div>
         </div>
         {pins && pins.length > 0 && (
           <KansaiMap spots={pins} prefectures={facets?.prefectures ?? []}
@@ -142,6 +156,7 @@ export default async function Home() {
       {!!restaurants?.length && (
         <Section title="食べる" href="/food">
           <ul className="list two">{restaurants.map((r) => <li key={r.id}><FoodRow restaurant={r} /></li>)}</ul>
+          <Credits of={restaurants} />
         </Section>
       )}
     </main>

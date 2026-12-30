@@ -15,7 +15,7 @@ import re
 from dataclasses import asdict, dataclass, field
 
 # Bump when the rules change: rows from older rules are then analysed again.
-MODEL_ID = "rule-based/v3"
+MODEL_ID = "rule-based/v4"
 
 # Words that say what is special about a place. They are clear enough to be looked
 # for in a long description, which the rules below are not: there, 海 is found in
@@ -37,18 +37,18 @@ _THEME_RULES: dict[str, list[str]] = {
 # Keyword -> spot tag (05 スポットタグ)
 _TAG_RULES: dict[str, list[str]] = {
     "絶景": ["タワー", "滝"],
-    "歴史": ["城", "城跡", "神社", "大社", "寺", "寺院", "遺跡", "史跡", "博物館"],
-    "文化": ["美術館", "博物館", "文化", "図書館", "建築"],
-    "自然": ["公園", "山", "湖", "滝", "海", "ビーチ", "島", "植物園", "高原"],
+    "歴史": ["城", "城跡", "神社", "大社", "寺", "寺院", "神宮", "天満宮", "八幡宮", "城南宮", "遺跡", "史跡", "博物館", "資料館"],
+    "文化": ["美術館", "博物館", "ミュージアム", "文化", "図書館", "建築"],
+    "自然": ["公園", "山", "湖", "滝", "海", "ビーチ", "植物園", "高原"],
     "温泉": ["温泉", "湯"],
-    "海": ["海", "ビーチ", "海峡", "港", "水族館", "島"],
+    "海": ["海", "ビーチ", "海峡", "港", "水族館"],
     "山": ["山", "高原", "六甲", "高野"],
     "家族向け": ["水族館", "動物", "テーマパーク", "科学館", "公園", "パンダ"],
 }
 
 # Keyword -> category (normalized)
 _CATEGORY_RULES: list[tuple[str, list[str]]] = [
-    ("nature", ["公園", "山", "湖", "滝", "海", "ビーチ", "島", "高原", "植物園", "自然"]),
+    ("nature", ["公園", "山", "湖", "滝", "海", "ビーチ", "高原", "植物園", "自然"]),
     ("onsen", ["温泉", "湯"]),
     ("culture", ["美術館", "博物館", "図書館", "文化", "建築"]),
     ("event", ["祭", "まつり", "イルミ", "ルミナリエ", "花灯路"]),
@@ -124,9 +124,14 @@ _TAGS_BY_KIND: dict[str, set[str]] = {
 }
 _LONG = 80   # a description over this tells a story; its single words mean little
 
-# Names that contain rule words: 和歌山 is not a mountain, 広島 no island and
-# 桜井 no cherry tree.
-_PLACE_NAMES = re.compile("桜井|桜島|桜橋|桜ノ宮|桜之宮|桜川|菖蒲池|和歌山|岡山|富山|山形|山梨|山口|福島|広島|徳島|鹿児島|島根|愛媛|宮城|茨城")
+# Names that contain rule words: 和歌山 is not a mountain, 桜井 no cherry tree,
+# 伏見港 is on a river, and 雲海 (clouds) or 東海道 (a road) are not the sea.
+_PLACE_NAMES = re.compile("桜井|桜島|桜橋|桜ノ宮|桜之宮|桜川|菖蒲池|和歌山|岡山|富山|山形|山梨|山口|福島|広島|徳島|鹿児島|島根|愛媛|宮城|茨城|"
+                          "山城(?!跡|址|趾|[（( ]|$)|城陽|城崎|城東区|山崎|山科|山門|大本山|総本山|本山|東山区|海住山寺|伏見港|空港|雲海|東海|海外|海老|海鮮|海軍|海抜|"
+                          # 万松山 吉祥寺: a temple's own title, though 高野山 is a real one
+                          r"(?<!\S)(?!高野)\S{1,5}山[ 　](?=\S+[寺院])")
+# 友ヶ島 is one, unlike the banks in the rivers of Osaka (中之島) and Kyoto (中ノ島).
+_ISLAND = re.compile(r"(?<!中[之ノの])島($|[（( ])")
 
 
 def _match(text: str, rules) -> list[str]:
@@ -147,6 +152,8 @@ def analyze(name: str, description: str | None = None,
 
     tags = _match(text, _TAG_RULES) + _match(full, _THEME_RULES)
     tags += [t for t, kinds in _TAGS_BY_KIND.items() if kind in kinds]
+    if _ISLAND.search(_PLACE_NAMES.sub("", name)):
+        tags += ["海", "自然"]
     categories = [c for c, kws in _CATEGORY_RULES if any(kw.lower() in text for kw in kws)]
     if category and category not in categories:
         categories.insert(0, category)

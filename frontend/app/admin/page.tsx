@@ -1,5 +1,6 @@
 import { api } from "../../lib/api";
 import { requireAdmin } from "../../lib/admin";
+import CopyReport from "../../components/admin/CopyReport";
 
 export const dynamic = "force-dynamic";
 
@@ -8,6 +9,10 @@ interface Run { source_key: string; status: string; fetched: number; inserted: n
 interface Err { source_key: string; error_type: string; message: string; created_at: string; }
 interface Backups { last_success: string | null; overdue: boolean; runs: { finished_at: string; status: string; file: string | null; size_bytes: number | null; message: string | null }[]; }
 interface Stats { spots: number; published_spots: number; restaurants: number; sources: number; analyses: number; trend_scores: number; }
+
+interface Checkup { checks: { name: string; state: "ok" | "wait" | "fix"; detail: string; action: string | null }[]; report: string; }
+
+const STATES = { ok: "正常", wait: "確認", fix: "要対応" };
 
 const time = new Intl.DateTimeFormat("ja-JP", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Tokyo" });
 
@@ -18,7 +23,8 @@ const STATS: Record<string, string> = {
 export default async function AdminPage() {
   await requireAdmin();
 
-  const [stats, sources, runs, errors, backups] = await Promise.all([
+  const [checkup, stats, sources, runs, errors, backups] = await Promise.all([
+    api.admin<Checkup>("checkup"),
     api.admin<Stats>("stats"),
     api.admin<Source[]>("sources"),
     api.admin<Run[]>("collector-runs?limit=15"),
@@ -29,6 +35,25 @@ export default async function AdminPage() {
   return (
     <main>
       <h1>管理</h1>
+
+      <h2>点検</h2>
+      {checkup ? (
+        <>
+          <ul className="checks">
+            {checkup.checks.map((c) => (
+              <li key={c.name}>
+                <span className={c.state === "fix" ? "state failed" : "state"}>{STATES[c.state]}</span>
+                <div>
+                  <strong>{c.name}</strong>
+                  <p>{c.detail}</p>
+                  {c.action && <p>直し方: {c.action}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <CopyReport text={checkup.report} />
+        </>
+      ) : <p className="muted">点検できませんでした。<code>docker compose ps</code> で backend が動いているか確認してください。</p>}
 
       <h2>統計</h2>
       {stats ? (

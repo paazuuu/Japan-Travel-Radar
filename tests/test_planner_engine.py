@@ -1,6 +1,7 @@
 """MVP6: planner engine unit tests (no DB / no LLM)."""
 
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "backend"))
@@ -21,6 +22,19 @@ def test_travel_time_and_cost_scale_with_transport():
 def test_purpose_to_tags():
     assert "絶景" in engine.purpose_to_tags("絶景が見たい")
     assert engine.purpose_to_tags(None) == []
+    # every theme the site offers can be asked for by its own name
+    for tag in ("絶景", "写真映え", "夜景", "桜", "紅葉", "花", "歴史", "文化", "自然", "温泉", "海", "山", "家族向け"):
+        assert engine.purpose_to_tags(tag)[0] == tag
+    assert engine.purpose_to_tags("和歌山の花火") == []
+
+
+def test_purpose_to_kind():
+    def fits(purpose, name):
+        return bool(re.search(engine.purpose_to_kind(purpose), name))
+
+    assert fits("お寺めぐり", "鹿苑寺（金閣寺）") and not fits("お寺", "寺町通")
+    assert fits("お城", "大阪城") and fits("城", "竹田城跡") and not fits("お城", "城南宮")
+    assert engine.purpose_to_kind("絶景") is None and engine.purpose_to_kind(None) is None
 
 
 HOME = (34.70, 135.50)
@@ -64,6 +78,19 @@ def test_lunch_is_at_the_break_nearest_noon():
     res = engine.build_itinerary(_trip(meals={s.id: [food] for s in spots}), spots)
     meal = next(i for i in res.items if i.kind == "meal")
     assert meal.sequence == 2 and meal.start_time == "11:00"  # waits until restaurants open
+
+
+def test_lunch_somewhere_nearby_when_no_restaurant_suits():
+    spots = [_spot("a", 1, stay_min=200), _spot("b", 120, stay_min=120)]
+    late = _spot("遠い店", 120, entrance=1000)
+    nearby = _spot("aの近くで", 1, entrance=1500, assumed=True, anywhere=True)
+    meals = {"a": [nearby], "b": [late]}
+    res = engine.build_itinerary(_trip(meals=meals), spots)
+    (meal,) = [i for i in res.items if i.kind == "meal"]
+    assert (meal.label, meal.ref_id, meal.cost_assumed, res.food_cost) == ("昼食: aの近くで", None, True, 3000)
+    near = _spot("近い店", 1, entrance=1000)
+    res = engine.build_itinerary(_trip(meals={"a": [nearby, near], "b": []}), spots)
+    assert [i.label for i in res.items if i.kind == "meal"] == ["昼食: 近い店"]
 
 
 def test_days_are_split_and_end_in_time():

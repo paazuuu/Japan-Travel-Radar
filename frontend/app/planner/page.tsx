@@ -15,8 +15,10 @@ interface PlanItem {
   start_time?: string | null;
   end_time?: string | null;
   estimated_cost: number | null;
+  cost_assumed?: boolean;
   travel_time: number;
   spot_id?: string | null;
+  restaurant_id?: string | null;
   source_url?: string | null;
   lat?: number | null;
   lng?: number | null;
@@ -37,6 +39,23 @@ interface Plan {
 }
 
 const ORIGINS = ["大阪", "梅田", "新大阪", "難波", "天王寺", "関西空港", "京都", "神戸", "三宮", "姫路", "奈良", "和歌山", "大津"];
+
+// Only suggestions: other words are looked for in the names and descriptions.
+const PURPOSES = ["絶景", "夜景", "歴史", "お寺", "神社", "お城", "温泉", "自然", "海", "山", "桜", "紅葉", "花", "美術館", "博物館", "水族館", "動物園", "遊園地", "庭園", "家族", "デート"];
+const FOODS = ["魚", "寿司", "肉", "ラーメン", "うどん", "そば", "お好み焼き", "串カツ", "京料理", "湯豆腐", "うなぎ", "天ぷら", "カレー", "洋食", "カフェ", "甘味", "ベジタリアン"];
+
+const START = {
+  origin: "大阪", start_date: "", days: 1, budget: 10000, party_size: 2, transport: "train", purpose: "絶景", food: "魚", meal_budget: 1500, max_spots: 3,
+};
+type Form = typeof START;
+
+/** A trip described in the address, e.g. /planner?origin=京都&purpose=歴史 */
+function asked(query: URLSearchParams): Form | null {
+  if (!query.has("origin")) return null;
+  const form: Record<string, string | number> = { ...START, food: "" };
+  for (const [key, value] of query) if (key in START) form[key] = typeof START[key as keyof Form] === "number" ? Number(value) : value;
+  return form as Form;
+}
 
 /** "2日目 4月2日(金)" — dates are plain calendar days, so they are read as UTC. */
 function dayTitle(day: number, start?: string | null) {
@@ -71,35 +90,40 @@ function PlanSkeleton() {
 }
 
 export default function PlannerPage() {
-  const [form, setForm] = useState({
-    origin: "大阪", start_date: "", days: 1, budget: 10000, party_size: 2, transport: "train", purpose: "絶景", food: "魚", max_spots: 3,
-  });
+  const [form, setForm] = useState<Form>(START);
   const [plan, setPlan] = useState<Plan | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    const planId = new URLSearchParams(window.location.search).get("plan");
+    const query = new URLSearchParams(window.location.search);
+    const planId = query.get("plan");
+    const trip = asked(query);
+    if (!planId && trip) {
+      setForm(trip);
+      generate(trip);
+    }
     if (!planId) return;
     fetch(`${browserBase()}/api/v1/planner/${planId}`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((p) => p && setPlan(p))
       .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only what the page was opened with
   }, []);
 
-  async function generate() {
+  async function generate(trip: Form) {
     setLoading(true); setError(null); setPlan(null);
     try {
       const res = await fetch(`${browserBase()}/api/v1/planner/generate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, start_date: form.start_date || null }),
+        body: JSON.stringify({ ...trip, start_date: trip.start_date || null }),
       });
       if (!res.ok) {
         const detail = (await res.json().catch(() => null))?.detail;
         setError(typeof detail === "string" ? detail : res.status === 422
-          ? "入力内容を確認してください（予算は0円以上、人数は1〜20人、1日のスポット数は1〜4）"
+          ? "入力内容を確認してください（予算は0円以上、昼食の予算は300円以上、人数は1〜20人、1日のスポット数は1〜4）"
           : `生成に失敗しました (${res.status})`);
         return;
       }
@@ -117,7 +141,8 @@ export default function PlannerPage() {
   const unknown = plan?.items.filter((i) => i.estimated_cost == null && i.kind !== "stay").length ?? 0;
   const sum = (kind: string) => plan?.items.reduce((n, i) => n + (i.kind === kind ? i.estimated_cost ?? 0 : 0), 0) ?? 0;
   const [food, entrance] = [sum("meal"), sum("spot")];
-  const numbered = plan?.items.filter((i) => i.kind === "spot" || i.kind === "meal" || i.kind === "cafe") ?? [];
+  // Lunch somewhere near a spot has no place of its own.
+  const numbered = plan?.items.filter((i) => i.kind === "spot" || i.restaurant_id) ?? [];
   const days = [...new Set(plan?.items.map((i) => i.day))];
 
   return (
@@ -125,7 +150,7 @@ export default function PlannerPage() {
       <h1>旅プランを作る</h1>
       <p className="lead">出発地と予算などを入れると、時間内に回れる順番を出します。使うのは、このサイトに載っている場所だけです。</p>
 
-      <form className="panel" onSubmit={(e) => { e.preventDefault(); generate(); }}>
+      <form className="panel" onSubmit={(e) => { e.preventDefault(); generate(form); }}>
         {originError && <p id="origin-error" className="field-error" role="alert">{error}</p>}
         <div className="form-grid">
           <label className="field">出発地
@@ -154,10 +179,15 @@ export default function PlannerPage() {
             </select>
           </label>
           <label className="field">見たいもの
-            <input value={form.purpose} placeholder="絶景、歴史、温泉など" onChange={(e) => set("purpose", e.target.value)} />
+            <input value={form.purpose} list="purposes" placeholder="絶景、歴史、温泉など" onChange={(e) => set("purpose", e.target.value)} />
+            <datalist id="purposes">{PURPOSES.map((o) => <option key={o} value={o} />)}</datalist>
           </label>
           <label className="field">食べたいもの
-            <input value={form.food} placeholder="魚、肉、ラーメンなど" onChange={(e) => set("food", e.target.value)} />
+            <input value={form.food} list="foods" placeholder="魚、肉、ラーメンなど" onChange={(e) => set("food", e.target.value)} />
+            <datalist id="foods">{FOODS.map((o) => <option key={o} value={o} />)}</datalist>
+          </label>
+          <label className="field">昼食の予算（1人）
+            <input type="number" min={300} max={100000} step={100} value={form.meal_budget} onChange={(e) => set("meal_budget", Number(e.target.value))} />
           </label>
           <label className="field">1日に回る数
             <input type="number" min={1} max={4} value={form.max_spots} onChange={(e) => set("max_spots", Number(e.target.value))} />
@@ -195,7 +225,7 @@ export default function PlannerPage() {
                           {(it.kind === "spot" || it.kind === "meal") && <span>{it.end_time}まで</span>}
                           {it.travel_time > 0 && <span>移動 {it.travel_time}分</span>}
                           {it.kind === "stay" ? <span>宿は各自で予約してください</span>
-                            : it.estimated_cost == null ? <span>料金不明</span> : it.estimated_cost > 0 && <span>{yen(it.estimated_cost)}</span>}
+                            : it.estimated_cost == null ? <span>料金不明</span> : it.estimated_cost > 0 && <span>{yen(it.estimated_cost)}{it.cost_assumed && "（昼食の予算）"}</span>}
                           {it.source_url && <a className="link-inline" href={it.source_url} target="_blank" rel="noreferrer">出典</a>}
                         </div>
                       </div>

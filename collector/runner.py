@@ -12,6 +12,7 @@ import db as dbmod
 import deduplicator as dedup
 from facts import Fact, apply
 from normalizer import normalize
+from presets import load_presets
 from sources import build_sources
 from sources.base import SourceAdapter
 from sources.commons import find_photos
@@ -130,7 +131,7 @@ def _run_entity_source(conn, source, source_id, run_id, pref_map, upsert_fn) -> 
             res = upsert_fn(conn, rec, source_id=source_id, tier=source.tier, pref_map=pref_map)
             inserted += 1 if res == "inserted" else 0
             updated += 1 if res == "updated" else 0
-            skipped += 1 if res == "locked" else 0
+            skipped += 1 if res in ("locked", "known") else 0
         except Exception as exc:
             conn.rollback()
             dbmod.log_error(conn, run_id, source.key, "db", str(exc))
@@ -139,7 +140,7 @@ def _run_entity_source(conn, source, source_id, run_id, pref_map, upsert_fn) -> 
     pruned = 0
     for dataset_key, listed in getattr(source, "complete", {}).items():
         try:
-            pruned += dbmod.prune_events(conn, dataset_key, listed)
+            pruned += (dbmod.prune_restaurants if source.writes_restaurants else dbmod.prune_events)(conn, dataset_key, listed)
         except Exception as exc:
             conn.rollback()
             dbmod.log_error(conn, run_id, source.key, "db", f"prune {dataset_key}: {exc}")
@@ -175,6 +176,8 @@ def main() -> int:
     try:
         pref_map = dbmod.prefecture_map(conn)
         known = dbmod.load_known_keys(conn)
+        # First of all, so that a new site has places to eat at once and without a network.
+        print(f"[collector] bundled restaurants added: {load_presets(conn, pref_map)}", flush=True)
         results = []
         facts: list[Fact] = []
         for source in build_sources():

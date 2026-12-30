@@ -86,31 +86,4 @@ FROM (VALUES
 ) AS v(name, name_en, description, pref_code, lng, lat, category, subcategory, best_season, stay, bmin, bmax, access)
 WHERE NOT EXISTS (SELECT 1 FROM spots s WHERE s.name = v.name);
 
--- ---------------------------------------------------------------------------
--- Restaurants
--- ---------------------------------------------------------------------------
-INSERT INTO restaurants
-    (name, prefecture_id, location, category, price_min, price_max,
-     fish, meat, vegetarian, vegan, local_specialty, source_id, source_url)
-SELECT
-    v.name,
-    (SELECT id FROM prefectures WHERE code = v.pref_code),
-    ST_SetSRID(ST_MakePoint(v.lng, v.lat), 4326)::geography,
-    v.category, v.pmin, v.pmax, v.fish, v.meat, v.veg, v.vegan, v.local,
-    (SELECT id FROM sources WHERE source_name = 'Manual seed (MVP1 curated Kansai set)' LIMIT 1),
-    'https://github.com/paazuuu/japan-travel-radar'
-FROM (VALUES
-    ('かに道楽 道頓堀本店', '27', 135.5010, 34.6686, 'seafood', 3000, 10000, true, false, false, false, true),
-    ('串カツだるま 新世界総本店', '27', 135.5061, 34.6522, 'kushikatsu', 1500, 3500, false, true, false, false, true),
-    ('錦市場の海鮮丼（サンプル）', '26', 135.7649, 35.0050, 'seafood', 1800, 4000, true, false, false, false, true),
-    ('京都 湯葉・おばんざい（サンプル）', '26', 135.7681, 35.0116, 'kyoto-cuisine', 2500, 6000, false, false, true, false, true),
-    ('神戸牛ステーキ（サンプル）', '28', 135.1949, 34.6913, 'steak', 6000, 18000, false, true, false, false, true),
-    ('明石焼き（サンプル）', '28', 134.9937, 34.6494, 'akashiyaki', 800, 2000, true, false, false, false, true),
-    ('柿の葉寿司（サンプル）', '29', 135.8300, 34.6800, 'sushi', 1200, 3000, true, false, false, false, true),
-    ('三輪そうめん（サンプル）', '29', 135.8530, 34.5290, 'noodles', 900, 2000, false, false, true, false, true),
-    ('近江牛レストラン（サンプル）', '25', 136.2500, 35.2800, 'steak', 5000, 15000, false, true, false, false, true),
-    ('近江ちゃんぽん（サンプル）', '25', 136.1100, 35.1300, 'noodles', 800, 1800, false, true, false, false, true),
-    ('勝浦まぐろ料理（サンプル）', '30', 135.9400, 33.6300, 'seafood', 2000, 6000, true, false, false, false, true),
-    ('和歌山ラーメン（サンプル）', '30', 135.1675, 34.2260, 'ramen', 700, 1500, false, true, false, false, true)
-) AS v(name, pref_code, lng, lat, category, pmin, pmax, fish, meat, veg, vegan, local)
-WHERE NOT EXISTS (SELECT 1 FROM restaurants r WHERE r.name = v.name);
+-- Restaurants are real ones, loaded by the collector (collector/presets.py).

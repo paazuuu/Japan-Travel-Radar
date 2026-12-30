@@ -7,9 +7,12 @@ const KINDS: Record<string, string> = {
   themepark: "テーマパーク", aquarium: "水族館", zoo: "動物園", market: "市場", street: "街歩き", scenery: "景勝地", attraction: "観光名所",
   christian: "教会",
 };
-const CUISINES: Record<string, string> = {
-  sushi: "寿司", seafood: "海鮮", ramen: "ラーメン", noodles: "麺", yakiniku: "焼肉", steak: "ステーキ", cafe: "カフェ", italian: "イタリアン",
-  japanese: "和食", restaurant: "レストラン", kushikatsu: "串カツ", akashiyaki: "明石焼き", "kyoto-cuisine": "京料理",
+export const CUISINES: Record<string, string> = {
+  "kyoto-cuisine": "京料理・懐石", shojin: "精進料理", tofu: "湯豆腐・ゆば", unagi: "うなぎ", sushi: "寿司", seafood: "魚料理", tempura: "天ぷら",
+  sukiyaki: "すき焼き・しゃぶしゃぶ", yakiniku: "焼肉", steak: "ステーキ・鉄板焼き", chicken: "鳥料理", soba: "そば", udon: "うどん", ramen: "ラーメン",
+  noodles: "麺", okonomiyaki: "お好み焼き", takoyaki: "たこ焼き", akashiyaki: "明石焼き", kushikatsu: "串カツ", tonkatsu: "とんかつ",
+  curry: "カレー", burger: "ハンバーガー", western: "洋食", italian: "イタリアン", chinese: "中華", asian: "アジア料理", japanese: "和食",
+  izakaya: "居酒屋", cafe: "カフェ", sweets: "甘味", restaurant: "レストラン",
 };
 const SEASONS: Record<string, string> = { spring: "春", summer: "夏", autumn: "秋", winter: "冬", all: "一年中" };
 

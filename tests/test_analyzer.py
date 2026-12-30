@@ -72,3 +72,20 @@ def test_lookalikes_are_no_theme():
 def test_kind_gives_tags_when_the_text_does_not():
     assert "絶景" in analyze("清滝", None, "nature", "viewpoint").tags
     assert "歴史" in analyze("三十三間堂", None, None, "temple").tags
+
+
+def test_the_sea_is_the_sea():
+    def sea(name, about=None, kind=None):
+        return "海" in analyze(name, about, "sightseeing", kind).tags
+
+    assert sea("友ヶ島", "砲台跡が残る無人島。", "island") and sea("白浜", None, "beach") and sea("須磨海岸")
+    for name, about in (("大阪府立中之島図書館", None), ("大阪中之島美術館", None), ("海住山寺", None), ("萱島神社", None),
+                        ("京都府立伏見港公園", None), ("竹田城跡", "天空の城。雲海の名所。")):
+        assert not sea(name, about), name
+
+
+def test_yamashiro_is_a_region_not_a_castle():
+    assert "歴史" in analyze("福知山城（福知山城天守閣）").tags and "歴史" in analyze("丹波亀山城跡").tags
+    assert "歴史" not in analyze("山城総合運動公園").tags and "山" not in analyze("大本山妙心寺").tags
+    assert "歴史" in analyze("平安神宮").tags and "歴史" in analyze("城南宮").tags
+    assert "山" not in analyze("万松山 吉祥寺（義士の寺）").tags and "山" in analyze("高野山 金剛峯寺").tags

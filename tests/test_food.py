@@ -27,6 +27,13 @@ def test_infer_food_ramen_is_noodles_local():
     assert "麺" in f["tags"] and f["local_specialty"] and f["category"] == "ramen"
 
 
+def test_the_first_cuisine_is_the_main_one():
+    assert infer_food("japanese;sushi", "X")["category"] == "japanese"
+    assert infer_food("steak_house", "X")["category"] == "steak"
+    assert infer_food("eel", "X")["fish"] and not infer_food("cafe", "FEEL EASY cafe")["fish"]
+    assert not infer_food("japanese", "X")["local_specialty"]
+
+
 def test_infer_food_unknown_defaults():
     f = infer_food(None, "レストラン")
     assert f["category"] == "restaurant"
@@ -41,6 +48,7 @@ def test_parse_restaurants_extracts_points():
     ]
     recs = parse_restaurants(els, "27")
     assert [r.name for r in recs] == ["かに料理"]
+    assert recs[0].url == "https://www.openstreetmap.org/node/10"
     assert recs[0].source_key == "osm_restaurants" and recs[0].prefecture_code == "27"
 
 

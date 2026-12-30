@@ -85,6 +85,9 @@ export interface Facets {
   transports: Facet[];
 }
 
+/** The same for restaurants; from /restaurants/facets. */
+export interface RestaurantFacets { total: number; with_price: number; prefectures: Facet[]; kinds: Facet[]; }
+
 export interface RankingItem {
   id: string;
   name: string;
@@ -123,6 +126,13 @@ export interface Restaurant {
   vegetarian: boolean;
   vegan: boolean;
   local_specialty: boolean;
+  prefecture?: string | null;
+  description?: string | null;
+  access_text?: string | null;
+  hours_today?: string | null;
+  /** How old the price and the hours are. */
+  as_of?: string | null;
+  license_note?: string | null;
   official_url?: string | null;
   image_url?: string | null;
   source_url?: string | null;
@@ -215,6 +225,7 @@ export const api = {
     getPublic<Restaurant[]>(`restaurants/nearby?lat=${lat}&lng=${lng}&limit=6${extra}`),
   pins: () => getPublic<SpotPin[]>("spots/pins?limit=5000"),
   restaurants: (params = "") => getPublic<Restaurant[]>(`restaurants?${params}`),
+  restaurantFacets: () => getPublic<RestaurantFacets>("restaurants/facets"),
   events: (params = "") => getPublic<EventItem[]>(`events?${params}`),
   admin: getAdmin,
 };

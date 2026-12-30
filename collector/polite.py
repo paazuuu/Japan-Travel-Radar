@@ -7,6 +7,7 @@ import time
 
 _BUSY = {429, 502, 503, 504}
 _MAX_WAIT = 120.0
+_closed: dict[str, float] = {}   # server -> when it may be asked again
 
 
 def user_agent() -> str:
@@ -16,7 +17,7 @@ def user_agent() -> str:
 
 def _wait_seconds(resp, default: float) -> float:
     try:
-        return min(float(resp.headers["retry-after"]) + 1, _MAX_WAIT)
+        return float(resp.headers["retry-after"]) + 1
     except (KeyError, ValueError):
         return default
 
@@ -27,13 +28,17 @@ def request_json(method: str, urls: str | list[str], *, tries: int = 5, wait: fl
     or sends something broken (or not `usable`).
 
     `urls` may list servers with the same data; each further try uses the next one.
+    A server that wants to be left alone for longer is not asked again before then.
     Raises the last problem when every try failed.
     """
     import httpx
 
     urls = [urls] if isinstance(urls, str) else urls
-    problem: Exception = RuntimeError("no server")
+    problem: Exception = ConnectionError("asked us to come back later")
     for n in range(tries):
+        urls = [u for u in urls if _closed.get(u, 0) <= time.monotonic()]
+        if not urls:
+            raise problem
         url = urls[n % len(urls)]
         pause = wait * (n // len(urls) + 1)
         try:
@@ -48,6 +53,11 @@ def request_json(method: str, urls: str | list[str], *, tries: int = 5, wait: fl
             else:
                 problem = httpx.HTTPStatusError(f"HTTP {resp.status_code}", request=resp.request, response=resp)
                 pause = _wait_seconds(resp, pause)
+                if pause > _MAX_WAIT:
+                    _closed[url] = time.monotonic() + pause
+                    problem = httpx.HTTPStatusError(f"HTTP {resp.status_code}, not before {pause / 60:.0f} minutes",
+                                                    request=resp.request, response=resp)
+                    continue
         except (httpx.TransportError, httpx.DecodingError, ValueError) as exc:
             problem = exc
         if n + 1 < tries:

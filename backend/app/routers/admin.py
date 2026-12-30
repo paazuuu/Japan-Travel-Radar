@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app import checkup
 from app.auth import require_admin
 from app.db import get_db
 
@@ -67,6 +68,13 @@ def backups(limit: int = Query(default=7, ge=1, le=100), db: Session = Depends(g
     last_ok = db.execute(text("SELECT max(finished_at) FROM backup_runs WHERE status = 'ok'")).scalar()
     overdue = last_ok is None or datetime.now(timezone.utc) - last_ok > timedelta(days=2)
     return {"last_success": last_ok, "overdue": overdue, "runs": runs}
+
+
+@router.get("/checkup")
+def check(db: Session = Depends(get_db)) -> dict:
+    """Whether the site can do what it is for, with what to do about the rest."""
+    checks = checkup.run(db)
+    return {"checks": checks, "report": checkup.report(checks)}
 
 
 @router.get("/stats")

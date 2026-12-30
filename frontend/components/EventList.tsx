@@ -1,4 +1,5 @@
 import type { EventItem } from "../lib/api";
+import { Credits } from "./Credits";
 import { EVENT_KINDS } from "../lib/eventKinds";
 
 const day = new Intl.DateTimeFormat("ja-JP", { month: "numeric", day: "numeric", weekday: "short", timeZone: "UTC" });
@@ -43,17 +44,12 @@ function EventRow({ event: e, level: Name }: { event: EventItem; level: "h2" | "
   );
 }
 
-/** Events, with the credit that open licences such as CC BY ask for given once per source. */
+/** Events, with their credits. */
 export function EventList({ events, level = "h3" }: { events: EventItem[]; level?: "h2" | "h3" }) {
-  const credits = new Map(events.filter((e) => e.source_url && e.license_note).map((e) => [e.license_note!, e.source_url!]));
   return (
     <>
       <ul className="list two">{events.map((e) => <li key={e.id}><EventRow event={e} level={level} /></li>)}</ul>
-      {credits.size > 0 && (
-        <p className="credit">
-          出典: {[...credits].map(([note, url], i) => <span key={note}>{i > 0 && "、"}<a className="link-inline" href={url} target="_blank" rel="noreferrer">{note}</a></span>)}
-        </p>
-      )}
+      <Credits of={events} />
     </>
   );
 }

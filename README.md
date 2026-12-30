@@ -72,6 +72,17 @@ curl "http://localhost:8000/api/v1/restaurants/nearby?lat=34.6687&lng=135.5013&f
 curl "http://localhost:8000/api/v1/search?q=京都"
 ```
 
+## 更新と点検
+
+```bash
+./scripts/update.sh   # 最新版を反映（取得 → バックアップ → DB更新 → 再起動 → 点検）
+./scripts/check.sh    # 点検だけ。足りないものと直し方を表示する
+```
+
+- 途中で失敗したら、理由を表示してそこで止まる。データを変える前に必ずバックアップを取る。
+- 点検は、サイトの目的の「大阪から日帰り、5,000円、絶景、魚料理、電車」のプランを実際に作れるかも確かめる。同じ内容は `/admin` の「点検」にも出る。
+- 点検の結果には鍵や個人情報が入らないので、そのまま貼って相談に使える。
+
 ### API (MVP1, base `/api/v1`)
 
 | Method | Path | 説明 |
@@ -79,7 +90,8 @@ curl "http://localhost:8000/api/v1/search?q=京都"
 | GET | `/spots` | 一覧（category / prefecture_id / pagination） |
 | GET | `/spots/{id}` | 詳細 |
 | GET | `/spots/nearby` | 近傍検索（lat/lng/radius[m]、距離順） |
-| GET | `/restaurants` | 一覧（category / fish フィルタ） |
+| GET | `/restaurants` | 一覧（prefecture / category / flag=fish・meat・vegetarian / max_price） |
+| GET | `/restaurants/facets` | 絞り込みの選択肢と件数 |
 | GET | `/restaurants/nearby` | 近傍検索（fish / local_specialty / max_price） |
 | GET | `/search?q=` | 名前・説明・AIタグの検索（誤字に強く、関連度順） |
 
@@ -108,3 +120,4 @@ pytest tests/
 - 文字: [BIZ UDPGothic](https://github.com/googlefonts/morisawa-biz-ud-gothic)（SIL Open Font License 1.1）
 - アイコン: [Lucide](https://lucide.dev/)（ISC）
 - 画面づくりのスキル: [ibelick/skills](https://github.com/ibelick/skills)（MIT）
+- 考え方のスキル: [nuwa-skill](https://github.com/alchaincyf/nuwa-skill)（MIT）
