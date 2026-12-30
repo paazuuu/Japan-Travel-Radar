@@ -162,3 +162,50 @@ def test_order_is_close_to_the_shortest_loop():
             assert sorted(c.id for c in got) == sorted(c.id for c in cands)
             best = min(map(length, permutations(cands)))
             assert length(got) <= best * (1.0001 if n <= 5 else 1.1)
+
+
+def _names(plan):
+    return {s.id for s in plan.spots}
+
+
+def test_a_day_in_one_area_beats_famous_places_far_away():
+    near = [_spot(f"近{i}", i, trend_score=55) for i in range(1, 4)]
+    far = [_spot("遠1", 40, trend_score=85), _spot("遠2", -40, trend_score=85), _spot("遠3", 45, trend_score=80)]
+    assert _names(engine.choose(_trip(), far + near).plan) == {"近1", "近2", "近3"}
+    # what is close together is worth going to, if there is little at home
+    assert _names(engine.choose(_trip(), [_spot("遠1", 25, trend_score=85), _spot("遠2", 26, trend_score=85),
+                                          _spot("遠3", 27, trend_score=85), *(_spot(f"無名{i}", 5 * i, trend_score=20) for i in range(1, 4))]).plan) == {"遠1", "遠2", "遠3"}
+
+
+def test_among_well_known_places_the_nearer_ones():
+    near = [_spot(f"近{i}", i, trend_score=95) for i in range(1, 4)]
+    far = [_spot(f"遠{i}", 30 + i, trend_score=150) for i in range(1, 4)]
+    assert _names(engine.choose(_trip(), far + near).plan) == {"近1", "近2", "近3"}
+
+
+def test_what_was_asked_for_still_comes_before_what_is_near():
+    asked = _spot("滝", 40, match=1, trend_score=50)
+    near = [_spot(f"近{i}", i, trend_score=60) for i in range(1, 4)]
+    assert "滝" in _names(engine.choose(_trip(), [asked, *near]).plan)
+
+
+def test_a_better_known_place_next_door_is_not_passed_over():
+    spots = [_spot("大仏", 1, trend_score=68), _spot("公園", 1.2, trend_score=57), _spot("博物館", 0.8, trend_score=55),
+             _spot("町", 0.3, trend_score=53), *(_spot(f"都{i}", 32 + i, trend_score=80) for i in range(3))]
+    for trip in (_trip(), _trip(budget=20_000)):
+        assert _names(engine.choose(trip, spots).plan) == {"大仏", "公園", "博物館"}
+
+
+def test_when_money_is_tight_known_prices_come_first():
+    spots = [_spot("塔", 1, entrance=None, trend_score=60), *(_spot(f"寺{i}", 1 + i, entrance=300, trend_score=55) for i in range(3)),
+             _spot("高い", 1, entrance=9000, trend_score=90)]
+    assert "塔" not in _names(engine.choose(_trip(budget=5000), spots).plan)
+    assert {"塔", "高い"} <= _names(engine.choose(_trip(budget=50_000), spots).plan)   # enough to spare for a surprise
+
+
+def test_a_lunch_we_can_name_is_worth_a_short_detour():
+    spots = [_spot("a", 1, trend_score=55), _spot("b", 2, trend_score=55), _spot("c", 3, trend_score=55), _spot("店の隣", 6, trend_score=55)]
+    meals = {s.id: [_spot(f"{s.id}の近くで", 2, entrance=1500, assumed=True, anywhere=True)] for s in spots}
+    meals["店の隣"].append(_spot("店", 6, entrance=1000))
+    plan = engine.choose(_trip(meals=meals), spots).plan
+    assert "店の隣" in _names(plan) and any(i.ref_id == "店" for i in plan.items)

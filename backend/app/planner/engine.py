@@ -30,6 +30,11 @@ MEAL_MIN = 60
 LONGEST_WAIT = 60             # for a place to open
 LATEST_CHECKIN = 20 * 60      # where the night is spent
 LATEST_RETURN = 22 * 60       # back home
+TRAVEL_WEIGHT = 0.6           # popularity points that a minute on the way has to be worth
+WELL_KNOWN = 90.0             # popular enough: beyond this, only how near it is counts
+LUNCH_POINTS = 10             # for a lunch at a restaurant we can name
+AREAS_TRIED = 6
+EXCHANGED_UP_TO = 6           # places in a trip
 # Set aside per person for a price nobody knows, so that choosing places for a
 # budget does not favour them. Never shown and never part of the total.
 UNKNOWN_PRICE_RESERVE = 1000
@@ -406,8 +411,18 @@ def choose(trip: Trip, ranked: list[Candidate]) -> Choice | None:
     target = trip.days * trip.spots_per_day
     wanted = min(target, sum(c.match > 0 for c in ranked))
 
+    def worth(c: Candidate) -> float:
+        return min(c.trend_score, WELL_KNOWN)
+
     def quality(p: PlanResult) -> tuple:
-        return sum(s.match > 0 for s in p.spots), len(p.spots), sum(s.trend_score for s in p.spots)
+        named = sum(i.kind == "meal" and i.ref_id is not None for i in p.items)
+        # An unknown price may turn out to be a few times the reserve. When money is
+        # tight and that would break the budget, a plan that is sure to fit is better.
+        reserve = p.planning_cost - p.total_cost
+        doubtful = tight and p.unknown_costs > 0 and p.total_cost + 3 * reserve > trip.budget
+        return (sum(s.match > 0 for s in p.spots), len(p.spots), not doubtful,
+                sum(map(worth, p.spots)) - TRAVEL_WEIGHT * sum(i.travel_time for i in p.items)
+                + LUNCH_POINTS * named)
 
     def near(c: Candidate) -> float:
         return haversine_m(*trip.origin, *c.point)
@@ -422,28 +437,57 @@ def choose(trip: Trip, ranked: list[Candidate]) -> Choice | None:
                 plan = _fill(trip, order, cheap, budget)
                 if plan and (best is None or quality(plan) > quality(best)):
                     best = plan
-                if order is ranked and best and quality(best)[:2] == (wanted, target):
-                    return best  # the most suitable places all fit
             if best and quality(best)[:2] == (wanted, target):
                 return best
         return best
 
+    def improve(plan: PlanResult, budget: int | None, cheap: bool) -> PlanResult:
+        """Exchange one place at a time for as long as that makes a better trip."""
+        if len(plan.spots) > EXCHANGED_UP_TO:
+            return plan   # many days: slow to try out, and there is time for the road
+        memo: dict = {}
+        for _ in range(3):
+            before = plan
+            for old in before.spots:
+                rest = [s for s in plan.spots if s is not old]
+                for new in ranked:
+                    if new in plan.spots or len(rest) == len(plan.spots):
+                        continue
+                    trial = build_itinerary(trip, [*rest, new], cheap_meals=cheap, memo=memo)
+                    if trial and (budget is None or trial.planning_cost <= budget) and quality(trial) > quality(plan):
+                        plan, rest = trial, [s for s in trial.spots if s is not new]
+            if plan is before:
+                break
+        return plan
+
+    def around(first: Candidate) -> list[Candidate]:
+        """This place, then what is worth going on to from there."""
+        return [first] + sorted((c for c in ranked if c is not first), key=lambda c: (
+            -min(c.match, 1), TRAVEL_WEIGHT * trip.leg(first.point, c.point)[0] - worth(c)))
+
     # Going for the best known first can use up the day on the road, taking the
     # nearest first ends in places nobody goes to; `handy` is in between.
-    handy = sorted(ranked, key=lambda c: (-min(c.match, 1), near(c) / 1000 - c.trend_score))
+    handy = sorted(ranked, key=lambda c: (-min(c.match, 1), near(c) / 1000 - worth(c)))
     by_distance = sorted(ranked, key=lambda c: (-min(c.match, 1), near(c)))
-    first = search([ranked, handy, by_distance], None, (False,))
+    # A day in one area beats three famous places in three prefectures.
+    worth_it = sorted(ranked, key=lambda c: (
+        -min(c.match, 1), 2 * TRAVEL_WEIGHT * trip.leg(trip.origin, c.point)[0] - worth(c)))
+    areas = [around(c) for c in worth_it[:AREAS_TRIED]]
+    tight = False
+    first = search([ranked, handy, by_distance, *areas], None, (False,))
     if first is None:
         return None
+    first = improve(first, None, False)
     if trip.budget is None or first.planning_cost <= trip.budget:
         return Choice(first, False)
+    tight = True
     least = _cheapest(trip, ranked) or first
     by_cost = sorted(ranked, key=lambda c: (-min(c.match, 1), cost(c)))
     around_least = sorted(ranked, key=lambda c: (c not in least.spots, -min(c.match, 1), cost(c)))
-    fitting = search([ranked, handy, by_distance, by_cost, sorted(ranked, key=cost), around_least],
+    fitting = search([ranked, handy, by_distance, *areas, by_cost, sorted(ranked, key=cost), around_least],
                      trip.budget, (False, True))
     if fitting:
-        return Choice(fitting, True)
+        return Choice(max(improve(fitting, trip.budget, False), improve(fitting, trip.budget, True), key=quality), True)
     return Choice(min(least, first, key=lambda p: p.planning_cost), True)
 
 

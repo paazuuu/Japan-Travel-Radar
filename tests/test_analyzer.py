@@ -89,3 +89,17 @@ def test_yamashiro_is_a_region_not_a_castle():
     assert "歴史" not in analyze("山城総合運動公園").tags and "山" not in analyze("大本山妙心寺").tags
     assert "歴史" in analyze("平安神宮").tags and "歴史" in analyze("城南宮").tags
     assert "山" not in analyze("万松山 吉祥寺（義士の寺）").tags and "山" in analyze("高野山 金剛峯寺").tags
+
+
+def test_a_character_in_a_name_is_no_mountain_and_no_sea():
+    def tags(name, about=None, kind=None):
+        return set(analyze(name, about, "sightseeing", kind).tags) & {"山", "海", "自然"}
+
+    for name, kind in (("竈山神社", "shrine"), ("長浜曳山博物館", "museum"), ("福知山城", "castle"), ("美山民俗資料館", "museum"),
+                       ("海洋堂フィギュアミュージアム", "museum"), ("京都水族館", "aquarium"), ("高山寺", "temple")):
+        assert not tags(name, None, kind), name
+    assert tags("高山竹林園", None, "garden") == {"自然"}
+    for name in ("六甲山", "比叡山延暦寺", "高野山 金剛峯寺", "生駒山上遊園地", "犬鳴山七宝瀧寺"):
+        assert tags(name) == {"山", "自然"}, name
+    assert "海" in tags("天保山大観覧車", "大阪湾を望む大観覧車。") and "海" in tags("せんなん里海公園") and "海" in tags("海遊館")
+    assert "海" not in tags("区民センター", "大阪市港区にある。")
