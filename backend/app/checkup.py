@@ -114,7 +114,7 @@ def _sources(db: Session) -> list[dict]:
             SELECT error_type, message FROM collection_errors WHERE run_id = :id ORDER BY created_at LIMIT 1
         """), {"id": r["id"]}).first() or ("", "")
         message = re.sub(r"\?\S*", "", message or "").strip()[:140]     # an address can carry a key after the "?"
-        name = {"place_facts": "営業時間・料金・写真のまとめ"}.get(r["source_key"], r["name"])
+        name = {"place_facts": "営業時間・料金・写真のまとめ", "bundled_facts": "同梱の営業時間・料金"}.get(r["source_key"], r["name"])
         partly = r["status"] == "success" and r["fetched"] > 0
         out.append(_check(f"情報源: {name}", WAIT if partly else FIX,
                           f"{_ago(r['started_at'])}。{r['fetched']:,}件を取得、失敗 {r['error_count']}件。"

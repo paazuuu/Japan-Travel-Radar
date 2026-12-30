@@ -32,7 +32,7 @@ MVP0→MVP8 まで全て完了・push済み。仕様書セットの計画（Stag
 - [x] SQLAlchemy モデル (backend/app/models.py)
 - [x] 近傍検索 API (/api/v1/spots/nearby, /restaurants/nearby, /search)
 - [x] 関西 seed data（代表24スポット + 12飲食店 + provenance）
-- [ ] スポット100件+ へ拡張（→ MVP2 collector / 追加投入で対応）
+- [x] スポット100件+ へ拡張（2026-12-30: 同梱だけで222か所）
 - **Status:** complete（100件到達は MVP2 へ委譲）
 
 ### Phase 3: MVP2 — Collector

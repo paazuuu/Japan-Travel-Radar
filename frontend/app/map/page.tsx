@@ -115,7 +115,7 @@ export default function MapPage() {
     let gone = false;
     loadLeaflet().then((L) => {
       if (gone || !mapEl.current) return;
-      map = L.map(mapEl.current).setView([34.6, 135.5], 8); // Kansai
+      map = L.map(mapEl.current).setView([34.6, 135.44], 8); // Kansai, with 城崎 clear of the zoom buttons on a phone
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         maxZoom: 18,

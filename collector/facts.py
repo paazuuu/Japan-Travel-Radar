@@ -48,11 +48,14 @@ class Fact:
     photo: str | None = None                 # Wikimedia Commons file name
     fame: int | None = None
     as_of: str | None = None                 # when the source was last updated
+    bundled: bool = False                    # came with the site; gives way to anything collected
 
 
 # --- reading values -----------------------------------------------------------
 
 _FREE_ENTRY = re.compile(r"(?:(?:入場|入館|入園|拝観|観覧|見学|参拝)料?[はが:]?\s*(?:無料|自由|無し|なし)(?!日|デー|入場除外)|大人\s*無料)")
+# "With the such-and-such pass: free" says nothing about everybody else.
+_ONLY_WITH = re.compile(r"(?:利用|提示|持参|お持ち|加入)[^\d円]{0,12}$|場合[^円]{0,15}$")
 _FREE = re.compile(r"(?:無料|自由|無し|なし)(?=$|[\s(、。※])")
 _YEN = r"[¥\\]?\s*(\d{1,3}(?:,\d{3})+|\d{1,6})\s*円"
 _ADULT = re.compile(r"(?:大人|おとな|一般|高校生以上|中学生以上|個人)[^\d円]{0,30}?" + _YEN)
@@ -85,7 +88,8 @@ def parse_price(basic: str | None, detail: str | None = None) -> tuple[tuple[int
         return None, None
     shown = text if len(text) <= 200 else text[:199] + "…"
     yen = None
-    if (free := _FREE_ENTRY.search(text)) and not _AMOUNT.search(text[:free.start()]) or _FREE.match(text):
+    if (free := _FREE_ENTRY.search(text)) and not (
+            _AMOUNT.search(before := text[:free.start()]) or _ONLY_WITH.search(before)) or _FREE.match(text):
         yen = 0
     elif not re.search(r"泊|チェックイン", text):
         amounts = _AMOUNT.findall(text)
@@ -319,19 +323,23 @@ def plan_changes(spot: _Spot, facts: list[Fact], today: str) -> tuple[dict, dict
     """(columns to set, what they came from, photo file wanted) for one spot (pure)."""
     values: dict = {}
     origin: dict = {}
+    # What was collected since is newer than what came with the site.
+    collected = {g for g, o in spot.facts.items() if not o.get("bundled")} if any(f.bundled for f in facts) else set()
 
     def may_fill(group: str, *columns: str) -> bool:
+        if group in collected:
+            return False
         return group in spot.facts or all(spot.known.get(c) in (None, "") for c in columns)
 
     def take(group: str, fact: Fact, new: dict) -> None:
         if any(spot.known.get(k) != v for k, v in new.items()):
             values.update(new)
         origin[group] = {"source": fact.source, "url": fact.url, "at": today,
-                         **({"as_of": fact.as_of} if fact.as_of else {})}
+                         **({"as_of": fact.as_of} if fact.as_of else {}), **({"bundled": True} if fact.bundled else {})}
 
     price = next((f for f in facts if f.price), None)
     official_beats_sample = price and price.priority == MUNICIPAL and spot.sample
-    if price and (official_beats_sample or may_fill("price", "estimated_budget_min", "estimated_budget_max")):
+    if price and (official_beats_sample and "price" not in collected or may_fill("price", "estimated_budget_min", "estimated_budget_max")):
         take("price", price, {"estimated_budget_min": price.price[0], "estimated_budget_max": price.price[1],
                               "price_text": price.price_text})
     elif not price and (text := next((f for f in facts if f.price_text), None)) and may_fill("price_text", "price_text"):
@@ -348,7 +356,7 @@ def plan_changes(spot: _Spot, facts: list[Fact], today: str) -> tuple[dict, dict
     # Wikidata only says "a temple in Kyoto"; a town describes what there is to see.
     about = next((f for f in facts if f.description), None)
     own = spot.known.get("description") or ""
-    if about and (may_fill("about", "description") or spot.from_wikidata):
+    if about and (may_fill("about", "description") or spot.from_wikidata and "about" not in collected):
         other_names = own[i:] if (i := own.rfind(OTHER_NAMES)) >= 0 else ""
         text = about.description + (f"\n{other_names}" if other_names else "")
         take("about", about, {"description": text})

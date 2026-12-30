@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { browserBase, type Spot } from "../../lib/api";
+import { browserBase, type SpotPin } from "../../lib/api";
 
 interface Drafts {
   xiaohongshu: Record<string, any>;
@@ -19,7 +19,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export default function ContentPage() {
-  const [spots, setSpots] = useState<Spot[]>([]);
+  const [spots, setSpots] = useState<SpotPin[]>([]);
   const [spotId, setSpotId] = useState<string>("");
   const [drafts, setDrafts] = useState<Drafts | null>(null);
   const [loading, setLoading] = useState(false);
@@ -27,9 +27,9 @@ export default function ContentPage() {
 
   useEffect(() => {
     const preset = new URLSearchParams(window.location.search).get("spot");
-    fetch(`${browserBase()}/api/v1/spots?limit=200`)
+    fetch(`${browserBase()}/api/v1/spots/pins`)
       .then((r) => (r.ok ? r.json() : []))
-      .then((data: Spot[]) => {
+      .then((data: SpotPin[]) => {
         setSpots(data);
         setSpotId(preset || data[0]?.id || "");
       })

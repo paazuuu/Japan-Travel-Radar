@@ -13,11 +13,13 @@ from __future__ import annotations
 
 import re
 from datetime import date, timedelta
+from statistics import median
 
 from eateries import cuisine, is_eatery, meal_price, visiting_hours
 from event_rules import clean
 from facts import MUNICIPAL, OLD_MUNICIPAL, Fact, hours_from_columns, hours_from_note, parse_price
 from records import RawRecord
+from sources.bodik_events import COLUMNS as EVENT_COLUMNS
 from sources.bodik_events import BodikSource, _coordinate, _modified, _short, license_ok
 from sources.datasets import _pick, parse_csv
 
@@ -59,21 +61,66 @@ def pick_lists(packages: list[dict]) -> list[dict]:
     return out
 
 
+_DMS = re.compile(r"(\d{2,3})\.([0-5]\d)([0-5]\d)(\d*)")
+# Notices that have had their day: the pandemic, and in an old list anything "for now".
+_PAST_NOTICE = re.compile(r"※[^※。]*(?:コロナ|長期休館中)[^。]*。(?:(?:リニューアルオープンは|詳しくは)[^。]*。)?\s*")
+# How to apply for Zen meditation or sutra copying: a page of its own at the temple's site.
+_CLASSES = re.compile(r"〈[^〉]*(?:[坐座]禅|写経)[^〉]*〉.*$", re.S)
+_FOR_NOW = re.compile(r"※当面の間.*$", re.S)
+
+
+def _from_dms(value: str) -> float | None:
+    """34.3351515, meant as 34°33'51.515\", in degrees."""
+    m = _DMS.fullmatch(value)
+    return int(m[1]) + int(m[2]) / 60 + float(f"{m[3]}.{m[4] or 0}") / 3600 if m else None
+
+
+def positions(rows: list[dict]) -> list[tuple[float | None, float | None]]:
+    """Latitude and longitude of every row.
+
+    One town writes degrees, minutes and seconds as if they were decimals, which
+    puts its sights 25 km away. In a list of decimals only one row in eight could
+    be read that way; if nearly all can, that is what they are. The few rows that
+    were written as decimals are the ones that then fall outside the town.
+    """
+    plain = [(_coordinate(r, "lat", 20, 46), _coordinate(r, "lng", 122, 154)) for r in rows]
+    dms = [tuple(_from_dms(clean(_pick(r, EVENT_COLUMNS[c]))) for c in ("lat", "lng")) for r in rows]
+    placed = [i for i, p in enumerate(plain) if None not in p]
+    fitting = [i for i in placed if None not in dms[i]]
+    if len(placed) < 8 or len(fitting) < 0.9 * len(placed):
+        return plain
+    middle = [median(dms[i][axis] for i in fitting) for axis in (0, 1)]
+
+    def off(p: tuple) -> float:
+        return abs(p[0] - middle[0]) + abs(p[1] - middle[1])
+
+    return [min(p, dms[i], key=off) if None not in dms[i] and None not in p else p for i, p in enumerate(plain)]
+
+
+def _current(text: str | None, old: bool) -> str:
+    text = _PAST_NOTICE.sub("", text or "")
+    return _FOR_NOW.sub("", text) if old else text
+
+
+def priority(as_of: str, today: date | None = None) -> int:
+    return OLD_MUNICIPAL if as_of < ((today or date.today()) - _OLD).isoformat() else MUNICIPAL
+
+
 def map_facts(rows: list[dict], credit: str, page: str, as_of: str, today: date | None = None) -> list[Fact]:
     out: list[Fact] = []
-    old = as_of < ((today or date.today()) - _OLD).isoformat()
-    for row in rows:
+    rank = priority(as_of, today)
+    for row, (lat, lng) in zip(rows, positions(rows)):
         name = " ".join((_pick(row, COLUMNS["name"]) or "").split())
-        lat = _coordinate(row, "lat", 20, 46)
-        lng = _coordinate(row, "lng", 122, 154)
         if not name or lat is None or lng is None:
             continue
         text = {k: _pick(row, c) for k, c in COLUMNS.items()}
+        text |= {k: _current(text[k], rank == OLD_MUNICIPAL) for k in ("note", "about")}
+        text["about"] = _CLASSES.sub("", text["about"])
         price, price_text = parse_price(text["price"], text["price_detail"])
         url = clean(text["url"])
         fact = Fact(
             names=[name], lat=lat, lng=lng, source=credit, url=page, as_of=as_of,
-            priority=OLD_MUNICIPAL if old else MUNICIPAL,
+            priority=rank,
             price=price, price_text=price_text,
             opening_hours=(hours_from_columns(text["days"], text["opens"], text["closes"], text["note"])
                            or hours_from_note(text["note"])),
@@ -89,9 +136,8 @@ def map_facts(rows: list[dict], credit: str, page: str, as_of: str, today: date 
 def map_eateries(rows: list[dict], *, key: str, credit: str, page: str, as_of: str, prefecture: str) -> list[RawRecord]:
     """The rows that are places to eat, with their menu prices and hours (pure)."""
     out: dict[str, RawRecord] = {}
-    for row in rows:
+    for row, (lat, lng) in zip(rows, positions(rows)):
         name = re.sub(r"^(?:株式|有限)会社\s*", "", clean(_pick(row, COLUMNS["name"])))
-        lat, lng = _coordinate(row, "lat", 20, 46), _coordinate(row, "lng", 122, 154)
         text = {k: clean(_pick(row, c)) for k, c in COLUMNS.items()}
         hours, hours_note = visiting_hours(text["days"], text["note"])
         checked = _pick(row, ("情報更新日",)) or ""
@@ -123,6 +169,8 @@ class BodikFacilitiesSource(BodikSource):
         self.facts: list[Fact] = []
         #: list -> the places to eat in it now; others that came from it are gone.
         self.complete: dict[str, set[str]] = {}
+        #: every list that was read, with what it says (municipal_sights uses it)
+        self.read_lists: list[tuple[dict, list[Fact]]] = []
 
     def fetch(self) -> list[RawRecord]:
         lists = [] if self.disabled else pick_lists(self._search("観光"))[:_MAX_FILES]
@@ -134,7 +182,9 @@ class BodikFacilitiesSource(BodikSource):
                 if isinstance(resp, Exception):
                     raise resp
                 rows = parse_csv(resp.content, "utf-8-sig")
-                self.facts += map_facts(rows, ds["credit"], ds["page"], ds["as_of"])
+                facts = map_facts(rows, ds["credit"], ds["page"], ds["as_of"])
+                self.facts += facts
+                self.read_lists.append((ds, facts))
                 found = map_eateries(rows, **{k: ds[k] for k in ("key", "credit", "page", "as_of", "prefecture")})
                 if found:  # none at all looks more like a changed file than like closed restaurants
                     self.complete[ds["key"]] = {r.external_id for r in found}
