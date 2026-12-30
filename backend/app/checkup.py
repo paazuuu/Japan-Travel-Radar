@@ -47,6 +47,9 @@ def _old(when: datetime | None, days: float = 2) -> bool:
 
 
 def _spots(db: Session) -> dict:
+    regions = db.execute(text("SELECT count(*) FROM prefectures WHERE code = ANY(:codes)"), {"codes": list(KANSAI)}).scalar_one()
+    if regions < len(KANSAI):  # everything collected would lack its prefecture
+        return _check("最初のデータ", FIX, "府県の一覧が入っていません", f"./scripts/seed.sh を実行し、そのあと {COLLECT}")
     n = db.execute(text("SELECT count(*) FROM spots WHERE status = 'published'")).scalar_one()
     enough = n >= SPOTS
     return _check("観光地", OK if enough else WAIT, f"{n:,}か所" + ("" if enough else f"（目標 {SPOTS}か所）"),

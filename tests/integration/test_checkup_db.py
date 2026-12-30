@@ -57,6 +57,8 @@ def test_an_empty_site_is_told_what_to_do(db):
     checks = checkup.run(db)
     assert all(c["action"] for c in checks), checks
     assert {c["state"] for c in checks} <= {"wait", "fix"}
+    db.execute(text("TRUNCATE prefectures CASCADE"))
+    assert "seed.sh" in _by_name(checkup.run(db))["最初のデータ"]["action"]
 
 
 def test_checkup_is_for_admins(client):  # noqa: F811
