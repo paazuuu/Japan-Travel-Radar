@@ -78,13 +78,20 @@ def _trip_hours(text_: str | None, start: date | None, days: int):
     return [hours.on(text_, start + timedelta(days=i)) for i in range(days)]
 
 
-def _candidate_spots(db: Session, req: PlanRequest, origin: tuple[float, float], radius: int,
-                     wanted_tags: list[str]) -> list[engine.Candidate]:
-    """Spots in reach, most suitable first: wanted tags, then popularity, then distance.
+def _candidate_spots(db: Session, req: PlanRequest, origin: tuple[float, float], radius: int) -> list[engine.Candidate]:
+    """Spots in reach, most suitable first: those that fit the purpose, by popularity and distance.
+
+    A purpose is a theme (絶景), a kind of place (お寺), or else a word to look for.
+
+    How many of the tags a place has says little: a science museum is both 歴史 and
+    文化, Kiyomizu-dera only 歴史. So one is enough, and the first, which is what was
+    asked for by name, counts for a little more than the related ones.
 
     Popularity is the trend score plus, for places we have no reactions to, how
     many languages Wikipedia covers them in.
     """
+    tags, kind = engine.purpose_to_tags(req.purpose), engine.purpose_to_kind(req.purpose)
+    word = "" if tags or kind else (req.purpose or "").strip()
     rows = db.execute(text("""
         WITH latest AS (SELECT max(score_date) d FROM trend_scores),
              near AS (
@@ -97,7 +104,11 @@ def _candidate_spots(db: Session, req: PlanRequest, origin: tuple[float, float],
                                  WHERE t.spot_id = s.id AND t.score_date = (SELECT d FROM latest)), 0)
                            + LEAST(COALESCE(s.fame, 0), 60) AS trend,
                        (SELECT count(*) FROM spot_analyses a, jsonb_array_elements_text(a.tags) tag
-                        WHERE a.spot_id = s.id AND tag = ANY(CAST(:tags AS text[]))) AS match,
+                        WHERE a.spot_id = s.id AND tag = ANY(CAST(:tags AS text[])))
+                           + (:kind <> '' AND s.name ~ :kind)::int
+                           + (:word <> '' AND position(:word IN concat_ws(' ', s.name, s.description)) > 0)::int AS match,
+                       (EXISTS (SELECT FROM spot_analyses a WHERE a.spot_id = s.id AND a.tags ? :main)
+                           OR (:kind <> '' AND s.name ~ :kind)) AS named,
                        COALESCE(s.official_url, s.source_url) AS source_url,
                        ST_Distance(s.location, ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography) AS dist
                 FROM spots s
@@ -105,7 +116,7 @@ def _candidate_spots(db: Session, req: PlanRequest, origin: tuple[float, float],
                   AND ST_DWithin(s.location, ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography, :radius)
              ),
              ranked AS (
-                SELECT *, row_number() OVER (ORDER BY match DESC, trend DESC, dist, id) AS suits,
+                SELECT *, row_number() OVER (ORDER BY match = 0, trend + 10 * named::int - dist / 2000 DESC, id) AS suits,
                        -- what is cheap and close, for when the budget is tight
                        row_number() OVER (ORDER BY price IS NULL, price + dist / 20, dist, id) AS cheap,
                        -- well known without being far: what fills up a day
@@ -116,7 +127,8 @@ def _candidate_spots(db: Session, req: PlanRequest, origin: tuple[float, float],
                ST_Y(location::geometry) AS lat, ST_X(location::geometry) AS lng
         FROM ranked WHERE suits <= 30 OR cheap <= 20 OR handy <= 30
         ORDER BY suits
-    """), {"lat": origin[0], "lng": origin[1], "radius": radius, "tags": wanted_tags}).mappings().all()
+    """), {"lat": origin[0], "lng": origin[1], "radius": radius, "tags": tags,
+          "main": tags[0] if tags else "", "kind": kind or "", "word": word}).mappings().all()
     return [
         engine.Candidate(id=str(r["id"]), name=r["name"], lat=r["lat"], lng=r["lng"], stay_min=r["stay"],
                          entrance=r["price"], match=r["match"], trend_score=float(r["trend"]),
@@ -199,12 +211,11 @@ def _summary(req: PlanRequest, plan: engine.PlanResult, notes: list[str]) -> str
     return "。".join([text_, *notes]) + "。"
 
 
-@router.post("/generate", response_model=PlanOut)
-def generate(req: PlanRequest, db: Session = Depends(get_db),
-             user: dict | None = Depends(optional_user)) -> PlanOut:
+def make_plan(db: Session, req: PlanRequest) -> tuple[tuple[float, float], engine.PlanResult, list[str]]:
+    """Where the trip starts, the plan, and what the traveller should know about it. Saves nothing."""
     origin = _resolve_origin(req)
     radius = RADIUS[req.transport][req.days > 1]
-    spots = _candidate_spots(db, req, origin, radius, engine.purpose_to_tags(req.purpose))
+    spots = _candidate_spots(db, req, origin, radius)
     if not spots:
         raise HTTPException(status_code=404, detail="出発地の近くにスポットが見つかりませんでした")
 
@@ -248,6 +259,13 @@ def generate(req: PlanRequest, db: Session = Depends(get_db),
         notes.append(f"営業時間が分からない場所が{unsure}件あります。行く前に確認してください")
     if req.start_date is None and unsure < len(plan.spots):
         notes.append("定休日は、出発日を入れると確認します")
+    return origin, plan, notes
+
+
+@router.post("/generate", response_model=PlanOut)
+def generate(req: PlanRequest, db: Session = Depends(get_db),
+             user: dict | None = Depends(optional_user)) -> PlanOut:
+    origin, plan, notes = make_plan(db, req)
     summary = _summary(req, plan, notes)
     # Optional LLM narrative from the structured plan (facts only; no invention).
     if llm.available():

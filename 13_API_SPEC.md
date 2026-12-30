@@ -150,6 +150,7 @@ DELETE /me/plans/{plan_id}
 
 ```http
 # 監視（読むだけ）
+GET /admin/checkup              # 目的どおりに動くかの点検と直し方。report は貼って相談できる文章
 GET /admin/stats
 GET /admin/sources
 GET /admin/collector-runs

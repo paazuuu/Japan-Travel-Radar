@@ -28,6 +28,12 @@ function Section({ title, children, href, more = "すべて見る" }: {
   );
 }
 
+// Trips to start from; opening one makes the plan.
+const TRIPS = [
+  { label: "大阪から 絶景と魚料理、5,000円", query: { origin: "大阪", purpose: "絶景", food: "魚", budget: "5000", party_size: "1" } },
+  { label: "京都から お寺めぐり、5,000円", query: { origin: "京都", purpose: "お寺", budget: "5000", party_size: "1" } },
+];
+
 /** On a new server the first collection and scoring take a while. */
 function Pending() {
   return <p className="note">集計中です。スポットが集まってから数分で表示されます。</p>;
@@ -108,6 +114,13 @@ export default async function Home() {
               ))}
             </p>
           )}
+          <div className="trips">
+            <h2>日帰りプランを作る</h2>
+            <ul>
+              {TRIPS.map(({ label, query }) => <li key={label}><Link className="link-inline tap" href={{ pathname: "/planner", query }}>{label}</Link></li>)}
+              <li><Link className="link-inline tap" href="/planner">条件を自分で決める</Link></li>
+            </ul>
+          </div>
         </div>
         {pins && pins.length > 0 && (
           <KansaiMap spots={pins} prefectures={facets?.prefectures ?? []}

@@ -60,6 +60,16 @@ jobs:
           cp .env.example .env
           ./tests/backup_restore.sh
 
+  update:
+    name: Update a running site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Take a new version with scripts/update.sh
+        run: |
+          cp .env.example .env
+          ./tests/update.sh
+
   integration-db:
     name: Integration (Postgres/PostGIS)
     runs-on: ubuntu-latest

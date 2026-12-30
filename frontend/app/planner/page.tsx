@@ -40,6 +40,23 @@ interface Plan {
 
 const ORIGINS = ["大阪", "梅田", "新大阪", "難波", "天王寺", "関西空港", "京都", "神戸", "三宮", "姫路", "奈良", "和歌山", "大津"];
 
+// Only suggestions: other words are looked for in the names and descriptions.
+const PURPOSES = ["絶景", "夜景", "歴史", "お寺", "神社", "お城", "温泉", "自然", "海", "山", "桜", "紅葉", "花", "美術館", "博物館", "水族館", "動物園", "遊園地", "庭園", "家族", "デート"];
+const FOODS = ["魚", "寿司", "肉", "ラーメン", "うどん", "そば", "お好み焼き", "串カツ", "京料理", "湯豆腐", "うなぎ", "天ぷら", "カレー", "洋食", "カフェ", "甘味", "ベジタリアン"];
+
+const START = {
+  origin: "大阪", start_date: "", days: 1, budget: 10000, party_size: 2, transport: "train", purpose: "絶景", food: "魚", meal_budget: 1500, max_spots: 3,
+};
+type Form = typeof START;
+
+/** A trip described in the address, e.g. /planner?origin=京都&purpose=歴史 */
+function asked(query: URLSearchParams): Form | null {
+  if (!query.has("origin")) return null;
+  const form: Record<string, string | number> = { ...START, food: "" };
+  for (const [key, value] of query) if (key in START) form[key] = typeof START[key as keyof Form] === "number" ? Number(value) : value;
+  return form as Form;
+}
+
 /** "2日目 4月2日(金)" — dates are plain calendar days, so they are read as UTC. */
 function dayTitle(day: number, start?: string | null) {
   if (!start) return `${day}日目`;
@@ -73,30 +90,35 @@ function PlanSkeleton() {
 }
 
 export default function PlannerPage() {
-  const [form, setForm] = useState({
-    origin: "大阪", start_date: "", days: 1, budget: 10000, party_size: 2, transport: "train", purpose: "絶景", food: "魚", meal_budget: 1500, max_spots: 3,
-  });
+  const [form, setForm] = useState<Form>(START);
   const [plan, setPlan] = useState<Plan | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    const planId = new URLSearchParams(window.location.search).get("plan");
+    const query = new URLSearchParams(window.location.search);
+    const planId = query.get("plan");
+    const trip = asked(query);
+    if (!planId && trip) {
+      setForm(trip);
+      generate(trip);
+    }
     if (!planId) return;
     fetch(`${browserBase()}/api/v1/planner/${planId}`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((p) => p && setPlan(p))
       .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only what the page was opened with
   }, []);
 
-  async function generate() {
+  async function generate(trip: Form) {
     setLoading(true); setError(null); setPlan(null);
     try {
       const res = await fetch(`${browserBase()}/api/v1/planner/generate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, start_date: form.start_date || null }),
+        body: JSON.stringify({ ...trip, start_date: trip.start_date || null }),
       });
       if (!res.ok) {
         const detail = (await res.json().catch(() => null))?.detail;
@@ -128,7 +150,7 @@ export default function PlannerPage() {
       <h1>旅プランを作る</h1>
       <p className="lead">出発地と予算などを入れると、時間内に回れる順番を出します。使うのは、このサイトに載っている場所だけです。</p>
 
-      <form className="panel" onSubmit={(e) => { e.preventDefault(); generate(); }}>
+      <form className="panel" onSubmit={(e) => { e.preventDefault(); generate(form); }}>
         {originError && <p id="origin-error" className="field-error" role="alert">{error}</p>}
         <div className="form-grid">
           <label className="field">出発地
@@ -157,10 +179,12 @@ export default function PlannerPage() {
             </select>
           </label>
           <label className="field">見たいもの
-            <input value={form.purpose} placeholder="絶景、歴史、温泉など" onChange={(e) => set("purpose", e.target.value)} />
+            <input value={form.purpose} list="purposes" placeholder="絶景、歴史、温泉など" onChange={(e) => set("purpose", e.target.value)} />
+            <datalist id="purposes">{PURPOSES.map((o) => <option key={o} value={o} />)}</datalist>
           </label>
           <label className="field">食べたいもの
-            <input value={form.food} placeholder="魚、肉、ラーメンなど" onChange={(e) => set("food", e.target.value)} />
+            <input value={form.food} list="foods" placeholder="魚、肉、ラーメンなど" onChange={(e) => set("food", e.target.value)} />
+            <datalist id="foods">{FOODS.map((o) => <option key={o} value={o} />)}</datalist>
           </label>
           <label className="field">昼食の予算（1人）
             <input type="number" min={300} max={100000} step={100} value={form.meal_budget} onChange={(e) => set("meal_budget", Number(e.target.value))} />

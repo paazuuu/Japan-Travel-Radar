@@ -84,6 +84,13 @@ MVP0→MVP8 まで全て完了・push済み。仕様書セットの計画（Stag
 - [ ] Open-Meteo 実APIでの表示確認（要ネットワーク）
 - **Status:** complete（実APIの確認を除く）
 
+### Phase: 目的の達成を確かめる（2026-12-30）
+- [x] nuwa-skill の導入と、成功条件からの見直し
+- [x] 旅プランの場所選び、分類の誤り
+- [x] 更新と点検のコマンド
+- [ ] 利用者のサーバーで `./scripts/check.sh` の結果を確認
+- **Status:** in_progress
+
 ## Key Questions
 1. seed データはどこまで実データを入れるか？（MVP1では代表的な少数の実在スポットで十分）
 2. スキーマは全国展開を妨げないか？（prefecture_id / region_id を保持すること）
