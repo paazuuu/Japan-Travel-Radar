@@ -22,7 +22,8 @@
 "places:7cb6e8d7-88d5-4bc9-a473-3859e64c4633": {"credit": "大津市「公共施設一覧」（Creative Commons Attribution）を加工して作成", "page": "https://data.bodik.jp/dataset/7cb6e8d7-88d5-4bc9-a473-3859e64c4633", "as_of": "2021-04-01", "fixed": true},
 "places:4534f9a9-0ced-46f6-941c-0d19d6ac0828": {"credit": "甲賀市「文化財一覧」（Creative Commons Attribution 4.0 International）を加工して作成", "page": "https://data.bodik.jp/dataset/4534f9a9-0ced-46f6-941c-0d19d6ac0828", "as_of": "2026-02-04", "fixed": true},
 "places:0d367f22-ff01-499c-b6c6-68b5b1846878": {"credit": "和歌山県「南紀熊野ジオパークの見どころ一覧」（Creative Commons Attribution 4.0 International）を加工して作成", "page": "https://data.bodik.jp/dataset/0d367f22-ff01-499c-b6c6-68b5b1846878", "as_of": "2024-03-26", "fixed": true},
-"facilities:c3b87343-004b-480c-b774-5cba62104740": {"credit": "紀美野町「観光施設一覧」（Creative Commons Attribution 4.0 International）を加工して作成", "page": "https://data.bodik.jp/dataset/c3b87343-004b-480c-b774-5cba62104740", "as_of": "2026-07-07", "fixed": true}
+"facilities:c3b87343-004b-480c-b774-5cba62104740": {"credit": "紀美野町「観光施設一覧」（Creative Commons Attribution 4.0 International）を加工して作成", "page": "https://data.bodik.jp/dataset/c3b87343-004b-480c-b774-5cba62104740", "as_of": "2026-07-07", "fixed": true},
+"address:isj-23.0a": {"credit": "「街区レベル位置参照情報」（2024年、国土交通省）を加工して作成（住所から求めた位置）", "page": "https://nlftp.mlit.go.jp/isj/index.html", "as_of": "2025-03-26", "fixed": true}
 }, "sights": [
 {"list": "facilities:6ad07527-e6ad-4528-b1ad-00e8b5bd1b38", "name": "清水寺", "kind": "known", "prefecture": "26", "lat": 34.994868, "lng": 135.785048, "price": [400, 400], "price_text": "一般 400円小・中学生 200円", "opening_hours": "06:00-18:00", "hours_note": "6時~18時(7月、8月は6時~18時30分)", "access_text": "市バス「五条坂」下車、徒歩15分市バス「清水道」下車、徒歩15分", "description": "「清水の舞台」として名高く、宝亀9年(778)延鎮上人の開創。春の桜と新緑、秋の紅葉と四季折々の美しさを背景にした舞台造りの本堂(国宝)は断崖の上にせりだし、市街地の眺望もすばらしい。境内には、奥の院・阿彌陀堂(いずれも重文)など多くの文化財を有する。", "official_url": "http://www.kiyomizudera.or.jp/"},
 {"list": "facilities:6ad07527-e6ad-4528-b1ad-00e8b5bd1b38", "name": "伏見稲荷大社", "kind": "known", "prefecture": "26", "lat": 34.967149, "lng": 135.772672, "price": [0, 0], "price_text": "無料", "hours_note": "参拝自由", "access_text": "JR奈良線「稲荷」駅下車すぐ京阪本線「伏見稲荷」駅下車、徒歩5分市バス「稲荷大社前」下車、徒歩7分", "description": "伏見稲荷大社は全国の稲荷神社の総本宮で、京都の古い神社のひとつ。参拝者数も全国屈指の数を誇り、正月や毎月1日、午の日にはとくににぎわう。商売繁昌の神様として有名。「いなり」の語源は「いねなり」とも。五穀豊穣の神様として、農耕に携わる人たちからだけでなく、商業に携わる人たちからの信仰も篤い。※ご利益:商売繁昌、五穀豊穣、家内安全など", "official_url": "http://inari.jp/"},
@@ -293,5 +294,21 @@
 {"list": "places:0d367f22-ff01-499c-b6c6-68b5b1846878", "name": "湯川温泉", "kind": "hotspring", "prefecture": "30", "lat": 33.617219, "lng": 135.926097, "access_text": "JR湯川駅から徒歩約10分"},
 {"list": "places:0d367f22-ff01-499c-b6c6-68b5b1846878", "name": "椿温泉", "kind": "hotspring", "prefecture": "30", "lat": 33.603135, "lng": 135.391522, "access_text": "明光バス「椿温泉」バス停から徒歩約5分"},
 {"list": "facilities:c3b87343-004b-480c-b774-5cba62104740", "name": "生石高原", "kind": "scenery", "prefecture": "30", "lat": 34.105225, "lng": 135.326606, "access_text": "海南東ICから車で約50分", "description": "360度パノラマの景色は圧巻。秋は山頂一面のススキ草原が別世界のようです。麓の登山者駐車場からのハイキングが人気です。", "official_url": "https://www.town.kimino.wakayama.jp/sagasu/sangyoka/kankosangyo/oishikogen/1822.html"},
-{"list": "facilities:c3b87343-004b-480c-b774-5cba62104740", "name": "みさと天文台", "kind": "museum", "prefecture": "30", "lat": 34.144524, "lng": 135.402614, "opening_hours": "We,Th,Fr,Sa,Su 14:00-22:00; Dec 27-Jan 04 off", "hours_note": "月火が祝日の場合は開館、翌平日が休み。12月27日~1月4日は休み。", "access_text": "海南東ICから車で約50分", "description": "肉眼で天の川が見える星空スポット。星空ツアーでは105cm大型望遠鏡を覗いて、天体を観察します。土日祝の昼にはプラネタリウム、全天周映画も実施。", "official_url": "http://www.obs.jp/"}
+{"list": "facilities:c3b87343-004b-480c-b774-5cba62104740", "name": "みさと天文台", "kind": "museum", "prefecture": "30", "lat": 34.144524, "lng": 135.402614, "opening_hours": "We,Th,Fr,Sa,Su 14:00-22:00; Dec 27-Jan 04 off", "hours_note": "月火が祝日の場合は開館、翌平日が休み。12月27日~1月4日は休み。", "access_text": "海南東ICから車で約50分", "description": "肉眼で天の川が見える星空スポット。星空ツアーでは105cm大型望遠鏡を覗いて、天体を観察します。土日祝の昼にはプラネタリウム、全天周映画も実施。", "official_url": "http://www.obs.jp/"},
+{"list": "address:isj-23.0a", "name": "元興寺", "kind": "temple", "prefecture": "29", "lat": 34.678021, "lng": 135.831216},
+{"list": "address:isj-23.0a", "name": "聖林寺", "kind": "temple", "prefecture": "29", "lat": 34.49015, "lng": 135.852838},
+{"list": "address:isj-23.0a", "name": "長岳寺", "kind": "temple", "prefecture": "29", "lat": 34.560202, "lng": 135.853577},
+{"list": "address:isj-23.0a", "name": "多賀大社", "kind": "shrine", "prefecture": "25", "lat": 35.226028, "lng": 136.2907},
+{"list": "address:isj-23.0a", "name": "草津宿本陣", "kind": "architecture", "prefecture": "25", "lat": 35.018171, "lng": 135.960126},
+{"list": "address:isj-23.0a", "name": "御上神社", "kind": "shrine", "prefecture": "25", "lat": 35.05029, "lng": 136.027136},
+{"list": "address:isj-23.0a", "name": "兵主大社", "kind": "shrine", "prefecture": "25", "lat": 35.1153, "lng": 136.01053},
+{"list": "address:isj-23.0a", "name": "常楽寺", "kind": "temple", "prefecture": "25", "lat": 34.99014, "lng": 136.048833},
+{"list": "address:isj-23.0a", "name": "長寿寺", "kind": "temple", "prefecture": "25", "lat": 34.984352, "lng": 136.059348},
+{"list": "address:isj-23.0a", "name": "熊野速玉大社", "kind": "shrine", "prefecture": "30", "lat": 33.732177, "lng": 135.983673},
+{"list": "address:isj-23.0a", "name": "闘鶏神社", "kind": "shrine", "prefecture": "30", "lat": 33.729334, "lng": 135.383783},
+{"list": "address:isj-23.0a", "name": "藤白神社", "kind": "shrine", "prefecture": "30", "lat": 34.144891, "lng": 135.208297},
+{"list": "address:isj-23.0a", "name": "粉河寺", "kind": "temple", "prefecture": "30", "lat": 34.28202, "lng": 135.406619},
+{"list": "address:isj-23.0a", "name": "慈尊院", "kind": "temple", "prefecture": "30", "lat": 34.2945, "lng": 135.549748},
+{"list": "address:isj-23.0a", "name": "長保寺", "kind": "temple", "prefecture": "30", "lat": 34.109511, "lng": 135.16562},
+{"list": "address:isj-23.0a", "name": "くじらの博物館", "kind": "aquarium", "prefecture": "30", "lat": 33.602989, "lng": 135.944885}
 ]}

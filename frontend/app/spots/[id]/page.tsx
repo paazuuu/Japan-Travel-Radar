@@ -125,7 +125,7 @@ export default async function SpotDetail({
           </div>
           <div className="sources">
             <Sources facts={spot.facts} />
-            {spot.source_url && <div>場所の情報: <a href={spot.source_url} target="_blank" rel="noreferrer">出典</a></div>}
+            {spot.source_url && <div>場所の情報: <a href={spot.source_url} target="_blank" rel="noreferrer">出典</a>{spot.source_url.startsWith("https://nlftp.mlit.go.jp/isj/") && "（国土交通省の位置参照情報を加工。住所から求めた位置なので、200mほどずれることがあります）"}</div>}
           </div>
         </aside>
 
