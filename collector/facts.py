@@ -389,7 +389,8 @@ def plan_changes(spot: _Spot, facts: list[Fact], today: str) -> tuple[dict, dict
     if price and (official_beats_sample and "price" not in collected or may_fill("price", "estimated_budget_min", "estimated_budget_max")):
         take("price", price, {"estimated_budget_min": price.price[0], "estimated_budget_max": price.price[1],
                               "price_text": price.price_text})
-    elif not price and (text := next((f for f in facts if f.price_text), None)) and may_fill("price_text", "price_text"):
+    elif (not price and "price" not in collected and (text := next((f for f in facts if f.price_text), None))
+          and may_fill("price_text", "price_text")):
         take("price_text", text, {"price_text": text.price_text})
 
     hours = next((f for f in facts if f.opening_hours), None) or next((f for f in facts if f.hours_note), None)

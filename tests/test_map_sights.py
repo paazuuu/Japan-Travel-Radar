@@ -76,7 +76,7 @@ def test_what_was_checked_is_complete_and_from_the_places_own_pages():
         name = r["names"][0]
         assert r["page"].startswith("https://") and "公式" in r["credit"] and date.fromisoformat(r["as_of"]), name
         assert ("price_text" in r or "opening_hours" in r) and ("price" not in r or 0 <= r["price"][0] <= r["price"][1]), name
-        assert "opening_hours" not in r or F.clean_hours(r["opening_hours"]) == r["opening_hours"], name
+        assert "opening_hours" not in r or hours.is_valid(r["opening_hours"]), name
         assert all(date.fromisoformat(n["until"]) and n.get("on", "hours_note") in ("hours_note", "access_text") for n in r.get("notices", ())), name
 
 
@@ -119,6 +119,26 @@ def test_checked_hours_in_kyoto_and_osaka():
     assert (on("大阪中之島美術館", 2027, 1, 4), on("大阪中之島美術館", 2027, 1, 5)) == ("休み", "10:00〜17:00")
     assert hours.on(next(r["opening_hours"] for r in checked.read()["facts"] if "大阪中之島美術館" in r["names"]), date(2027, 1, 11)) is None
     assert (on("通天閣", 2027, 1, 1), on("通天閣", 2027, 1, 2)) == ("10:00〜20:00", "9:00〜21:45")
+
+
+def test_checked_hours_in_nara_shiga_and_wakayama():
+    def on(name, *day):
+        text = next(r["opening_hours"] for r in checked.read()["facts"] if name in r["names"])
+        return hours.times_text(hours.on(text, date(*day)))
+
+    assert (on("東大寺", 2027, 3, 31), on("東大寺", 2027, 4, 1)) == ("8:00〜17:00", "7:30〜17:30")
+    # The shrine stays open through New Year's Eve.
+    assert (on("橿原神宮", 2026, 12, 31), on("橿原神宮", 2027, 1, 1), on("橿原神宮", 2027, 1, 2)) == ("6:30〜24:00", "0:00〜22:00", "6:30〜20:00")
+    assert (on("農業公園信貴山のどか村", 2027, 2, 24), on("農業公園信貴山のどか村", 2027, 2, 11), on("農業公園信貴山のどか村", 2027, 3, 3)) == ("休み", "9:30〜16:00", "9:30〜17:00")
+    assert (on("今井まちなみ交流センター「華甍」", 2027, 1, 16), on("生駒山上遊園地", 2027, 1, 16), on("生駒山上遊園地", 2027, 4, 3)) == ("休み", "休み", "不明")
+    for name in ("長浜曳山博物館", "長浜城歴史博物館", "国友鉄砲ミュージアム", "歴史に憩う橿原市博物館", "和歌山県立近代美術館"):
+        assert on(name, 2027, 1, 11) != "休み" and on(name, 2027, 1, 12) == on(name, 2027, 1, 18) == "休み", name
+    assert (on("滋賀県立琵琶湖博物館", 2027, 1, 3), on("滋賀県立琵琶湖博物館", 2027, 1, 11), on("滋賀県立琵琶湖博物館", 2027, 1, 12)) == ("休み", "9:30〜17:00", "9:30〜17:00")
+    assert (on("彦根城博物館", 2026, 12, 31), on("彦根城博物館", 2027, 1, 1), on("彦根城博物館", 2027, 1, 18)) == ("休み", "9:00〜16:30", "休み")
+    assert (on("慶雲館", 2027, 1, 9), on("慶雲館", 2027, 1, 10), on("慶雲館", 2027, 3, 11), on("慶雲館", 2027, 3, 20)) == ("休み", "9:00〜17:00", "休み", "9:30〜17:00")
+    assert (on("大通寺", 2027, 1, 11), on("大通寺", 2027, 1, 12), on("大通寺", 2027, 1, 16), on("大通寺", 2027, 2, 1)) == ("10:00〜16:30", "休み", "10:00〜16:30", "10:00〜16:30")
+    assert (on("和歌山城", 2026, 12, 31), on("和歌山城", 2027, 1, 1), on("和歌山城", 2027, 1, 2)) == ("休み", "6:00〜17:00", "9:00〜17:30")
+    assert (on("アドベンチャーワールド", 2027, 1, 28), on("アドベンチャーワールド", 2027, 1, 29), on("アドベンチャーワールド", 2027, 6, 1)) == ("休み", "10:00〜17:00", "不明")
 
 
 def test_checked_hours_know_holidays_and_closing_days():

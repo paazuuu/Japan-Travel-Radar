@@ -98,8 +98,9 @@ def _times(text: str, day: date, holidays: bool) -> Times | None:
         if closes <= 0 or opens >= DAY:
             continue
         unknown |= str(state) == "unknown"
-        if str(state) == "open" and (opens >= 0 or closes >= DAY):  # not last night's closing time
-            out.append((max(opens, 0), min(closes, 2 * DAY)))
+        # Up to noon it is last night's closing time; later than that, the place stayed open overnight.
+        if str(state) == "open" and (opens >= 0 or closes > DAY // 2):
+            out.append((max(opens, 0), DAY if opens > 0 and closes > DAY + DAY // 2 else min(closes, 2 * DAY)))
     return None if unknown and not out else tuple(out)
 
 
