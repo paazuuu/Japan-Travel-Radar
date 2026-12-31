@@ -1,7 +1,8 @@
-"""Sights of Hyogo that come with the site (tier 2, no network needed).
+"""Sights from the map that come with the site (tier 2, no network needed).
 
-Most towns of Hyogo publish no 観光施設一覧, so `data/sights_osm.json` holds
-well-known places from OpenStreetMap, chosen by hand. The file is a separate
+Most towns of Hyogo, and those of Nara, Shiga and Wakayama with the best-known
+temples and shrines, publish no 観光施設一覧, so `data/sights_osm.json` holds
+places from OpenStreetMap, chosen by hand. The file is a separate
 one because it is licensed differently: © OpenStreetMap contributors, ODbL 1.0.
 
 The columns are those of `municipal_sights`; `osm` is the element on the map
@@ -17,10 +18,19 @@ import os
 from datetime import date
 
 from sources.municipal_sights import MunicipalSightsSource, read, write
-from sources.overpass import CREDIT, _query, ask, parse_facts, point
+from sources.overpass import CREDIT, ask, parse_facts, point
 
 FILE = os.path.join(os.path.dirname(__file__), "data", "sights_osm.json")
 _KEPT = ("list", "osm", "name", "shown", "kind", "prefecture", "ignore")
+
+
+def query(rows: list[dict]) -> str:
+    """Asks for exactly these elements, which is quick for the map server."""
+    ids: dict[str, list[str]] = {}
+    for row in rows:
+        kind, number = row["osm"].split("/")
+        ids.setdefault(kind, []).append(number)
+    return "[out:json][timeout:60];(" + "".join(f"{k}(id:{','.join(v)});" for k, v in ids.items()) + ");out center;"
 
 
 def rebuild(old: dict, elements: list[dict], today: date) -> tuple[dict, list[str]]:
@@ -47,7 +57,7 @@ def rebuild(old: dict, elements: list[dict], today: date) -> tuple[dict, list[st
 
 class MapSightsSource(MunicipalSightsSource):
     key = "map_sights"
-    name = "OpenStreetMap から選んだ兵庫県の観光地（同梱）"
+    name = "OpenStreetMap から選んだ観光地（同梱）"
     tier = 2
     source_url = "https://www.openstreetmap.org/copyright"
     license_note = CREDIT
@@ -55,7 +65,8 @@ class MapSightsSource(MunicipalSightsSource):
 
 
 def main() -> None:
-    data, missing = rebuild(read(FILE), ask(_query("兵庫県")), date.today())
+    old = read(FILE)
+    data, missing = rebuild(old, ask(query(old["sights"])), date.today())
     if missing:
         raise SystemExit(f"not written, no longer on the map: {missing}")
     write(data, FILE)

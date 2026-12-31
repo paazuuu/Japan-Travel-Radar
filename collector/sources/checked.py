@@ -46,5 +46,5 @@ def facts(data: dict, today: date | None = None) -> list[Fact]:
     return [Fact(names=row["names"], lat=row["lat"], lng=row["lng"], source=row["credit"], url=row["page"], priority=MUNICIPAL,
                  price=tuple(row["price"]) if "price" in row else None, price_text=row.get("price_text"),
                  opening_hours=row.get("opening_hours"), hours_note=text(row, "hours_note"),
-                 access_text=text(row, "access_text"), as_of=row["as_of"])
+                 access_text=text(row, "access_text"), official_url=row.get("official_url"), as_of=row["as_of"])
             for row in map(current, data["facts"])]

@@ -1,7 +1,8 @@
-"""The sights of Hyogo chosen from the map, and what was checked by hand."""
+"""The sights chosen from the map, and what was checked by hand."""
 
 import os
 import sys
+from collections import Counter
 from datetime import date
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "collector"))
@@ -18,14 +19,20 @@ from sources import municipal_sights as ms  # noqa: E402
 from validator import validate  # noqa: E402
 
 
-def test_the_file_is_complete_credited_and_within_hyogo():
+# South, north, west and east end of each prefecture.
+BOUNDS = {"28": (34.15, 35.68, 134.25, 135.47), "29": (33.85, 34.79, 135.53, 136.24)}
+
+
+def test_the_file_is_complete_credited_and_within_its_prefectures():
     records = ms.to_records(ms.read(mp.FILE), mp.MapSightsSource.key)
-    assert len(records) >= 140
+    assert Counter(r.prefecture_code for r in records).keys() == BOUNDS.keys() and len(records) >= 220
     for r in records:
-        assert 34.15 < r.lat < 35.68 and 134.25 < r.lng < 135.47 and r.prefecture_code == "28", r.name
+        south, north, west, east = BOUNDS[r.prefecture_code]
+        assert south < r.lat < north and west < r.lng < east, r.name
         assert "ODbL" in r.license_note and r.url == f"https://www.openstreetmap.org/{r.external_id}"
         assert r.source_key == "map_sights" and validate(normalize(r, 2))[1] == "published"
-    assert len({match_key(r.name) for r in records}) == len({r.external_id for r in records}) == len(records)
+    # 白毫寺 is a temple in Tamba and another one in Nara.
+    assert len({(match_key(r.name), r.prefecture_code) for r in records}) == len({r.external_id for r in records}) == len(records)
     hours = [f.opening_hours for f in ms.to_facts(ms.read(mp.FILE)) if f.opening_hours]
     assert len(hours) >= 30 and all(F.clean_hours(h) == h for h in hours)
 
@@ -47,6 +54,11 @@ def test_refreshing_keeps_the_choice_and_leaves_out_what_the_map_has_wrong():
     assert missing == ["閉まった館"] and new["lists"]["osm"]["as_of"] == "2026-12-31"
     assert new["sights"] == [{"list": "osm", "osm": "way/1", "name": "城", "shown": "お城", "kind": "castle", "prefecture": "28",
                               "ignore": ["price"], "lat": 34.8, "lng": 134.6, "wikidata": "Q1", "opening_hours": "Mo-Su 09:00-16:00"}]
+
+
+def test_refreshing_asks_only_for_the_chosen_places():
+    rows = [{"osm": "way/1"}, {"osm": "node/2"}, {"osm": "way/3"}]
+    assert mp.query(rows) == "[out:json][timeout:60];(way(id:1,3);node(id:2););out center;"
 
 
 def test_refreshing_the_town_lists_keeps_the_rows_of_other_lists():
@@ -76,6 +88,7 @@ def test_what_was_checked_is_complete_and_from_the_places_own_pages():
         name = r["names"][0]
         assert r["page"].startswith("https://") and "公式" in r["credit"] and date.fromisoformat(r["as_of"]), name
         assert ("price_text" in r or "opening_hours" in r) and ("price" not in r or 0 <= r["price"][0] <= r["price"][1]), name
+        assert r.get("official_url", "https://").startswith("https://"), name
         assert "opening_hours" not in r or hours.is_valid(r["opening_hours"]), name
         assert all(date.fromisoformat(n["until"]) and n.get("on", "hours_note") in ("hours_note", "access_text") for n in r.get("notices", ())), name
 
@@ -94,6 +107,7 @@ def test_an_announced_price_applies_from_its_first_day():
         return next(f.price for f in checked.facts(checked.read(), date(*day)) if name in f.names)
 
     assert (price("二条城", 2027, 5, 31), price("二条城", 2027, 6, 1)) == ((1300, 1300), (2000, 2000))
+    assert (price("薬師寺", 2027, 4, 15), price("薬師寺", 2027, 4, 16)) == ((1000, 1000), (1500, 1500))
     for r in checked.read()["facts"]:
         days = [date.fromisoformat(c["from"]) for c in r.get("later", ())]
         assert days == sorted(days) and all(c["price"][0] <= c["price"][1] and c["price_text"] for c in r.get("later", ())), r["names"][0]
@@ -151,3 +165,18 @@ def test_checked_hours_know_holidays_and_closing_days():
     assert (on("風見鶏の館", 2027, 1, 19), on("明石市立天文科学館", 2027, 1, 12)) == ("休み", "休み")  # third, second Tuesday
     assert (on("神戸布引ハーブ園", 2027, 1, 25), on("神戸布引ハーブ園", 2027, 4, 3)) == ("休み", "10:00〜20:30")
     assert (on("竹田城", 2027, 1, 3), on("竹田城", 2027, 2, 1), on("竹田城", 2027, 10, 10)) == ("10:00〜15:00", "休み", "5:00〜17:00")
+
+
+def test_checked_hours_of_the_famous_places_of_nara():
+    def on(name, *day):
+        text = next(r["opening_hours"] for r in checked.read()["facts"] if name in r["names"])
+        return hours.times_text(hours.on(text, date(*day)))
+
+    assert (on("法隆寺", 2027, 2, 21), on("法隆寺", 2027, 2, 22), on("法隆寺", 2027, 11, 4)) == ("8:00〜16:30", "8:00〜17:00", "8:00〜16:30")
+    assert (on("室生寺", 2027, 3, 31), on("室生寺", 2027, 4, 1), on("岡寺", 2027, 2, 28), on("岡寺", 2027, 3, 1)) == ("9:00〜16:00", "8:30〜17:00", "8:30〜16:30", "8:30〜17:00")
+    assert (on("海龍王寺", 2026, 12, 31), on("海龍王寺", 2027, 1, 1), on("海龍王寺", 2027, 8, 12)) == ("休み", "9:00〜16:30", "休み")
+    # The days its calendar names, then Tuesdays, or the next working day after a holiday.
+    assert [on("依水園", 2027, *d) for d in ((1, 23), (1, 24), (1, 26), (2, 1), (3, 17), (3, 23), (4, 2), (4, 3), (5, 4), (5, 6))] == [
+        "休み", "9:30〜16:30", "休み", "休み", "9:30〜16:30", "休み", "休み", "9:30〜16:30", "9:30〜16:30", "休み"]
+    assert (on("飛鳥資料館", 2027, 1, 3), on("飛鳥資料館", 2027, 1, 4), on("飛鳥資料館", 2027, 1, 5)) == ("休み", "休み", "9:00〜16:30")
+    assert (on("平城宮跡資料館", 2027, 1, 11), on("平城宮跡資料館", 2027, 1, 12), on("平城宮跡資料館", 2027, 2, 20)) == ("9:00〜16:30", "休み", "休み")

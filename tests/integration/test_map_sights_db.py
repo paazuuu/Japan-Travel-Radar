@@ -65,6 +65,10 @@ def test_a_checked_price_replaces_the_one_from_the_map(conn, cleanup):  # noqa: 
         assert _one(conn, now) == (2500, "姫路城公式サイト", "09:00-17:00; Dec 29-30 off")
 
 
+def test_a_checked_website_replaces_the_old_one_from_the_map(conn):  # noqa: F811
+    assert _one(conn, "SELECT official_url, facts->'website'->>'source' FROM spots WHERE name = '薬師寺'") == ("https://yakushiji.or.jp/", "薬師寺公式サイト")
+
+
 def test_every_checked_place_is_found_and_shows_what_its_own_page_says(conn):  # noqa: F811
     from sources import checked
 
