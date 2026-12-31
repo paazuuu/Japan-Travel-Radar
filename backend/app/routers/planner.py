@@ -255,7 +255,9 @@ def make_plan(db: Session, req: PlanRequest) -> tuple[tuple[float, float], engin
         notes.append(f"料金が分からないお店は、昼食の予算（1人{req.meal_budget:,}円）で計算しています")
     if any(not i.ref_id for i in lunches):
         notes.append("登録されたお店が近くにないか、開いていない所では、昼食の時間と予算だけを取っています")
-    if unsure := sum(s.hours is None for s in plan.spots):
+    hours_of = {s.id: s.hours for s in plan.spots}
+    visits = [(hours_of[i.ref_id], i.day) for i in plan.items if i.kind == "spot"]
+    if unsure := sum(not times or times[day - 1] is None for times, day in visits):
         notes.append(f"営業時間が分からない場所が{unsure}件あります。行く前に確認してください")
     if req.start_date is None and unsure < len(plan.spots):
         notes.append("定休日は、出発日を入れると確認します")

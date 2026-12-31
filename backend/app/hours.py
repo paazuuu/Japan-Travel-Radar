@@ -105,7 +105,7 @@ def _times(text: str, day: date, holidays: bool) -> Times | None:
 
 def usual(text: str | None, around: date) -> Times | None:
     """The times that apply on most days of the week, for when no date is known."""
-    days = [on(text, around + timedelta(days=i), holidays=False) for i in range(7)]
+    days = [on(text, around + timedelta(days=i), holidays=False) for i in range(14)]  # two weeks: New Year fills one
     known = [d for d in days if d]
     return Counter(known).most_common(1)[0][0] if known else days[0]
 
