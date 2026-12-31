@@ -135,7 +135,6 @@ _DAYS = dict(zip("月火水木金土日", ("Mo", "Tu", "We", "Th", "Fr", "Sa", "
 _CLOSED_ON = re.compile(
     r"(?:休館日|定休日|休園日|休業日|閉館日|休み)[】\]::はが\s]*(?:毎週)?([月火水木金土日](?:[・、,]?[月火水木金土日])*)(?:曜|[(、。\s]|$)"
     r"|([月火水木金土日](?:[・、,][月火水木金土日])*)曜日?[はがの]?\s*(?:定?休|休館)")
-_NEW_YEAR = re.compile(r"12\s*[/月]\s*(\d{1,2})日?\s*[~〜~ー-]\s*(?:翌年?)?0?1\s*[/月]\s*(\d{1,2})")
 
 
 def _minutes(value: str | None) -> int | None:
@@ -168,6 +167,35 @@ def with_moved_day(hours: str | None, note: str | None) -> str | None:
     rest = [r for r in rules if r != times[0]]
     rule = f"祝日なら{m[2]}" if m.re is _MOVED else "祝日の翌平日も休み"
     return clean_hours("; ".join([times[0], f'{_DAYS[m[1]]} off "{rule}"', f"PH {span[1]}", *rest])) or hours
+
+
+_NY_DAY = r"(?<![\d/])(?:12|0?1)\s*[/月]\s*\d{1,2}(?!\d)日?"
+_NY_SPAN = re.compile(rf"({_NY_DAY})(?:\s*[~〜?-]\s*(?:翌年?)?({_NY_DAY}))?")
+_NY_SAID = re.compile(r"年末年始(?!\s*(?:を除|も?休まず|も?営業|も?開[館園]|は休まず|は営業|は開[館園]))")
+# What comes before or after a date that makes it a day off.
+_OFF_BEFORE = re.compile(r"(?:休み|休館日?|定休日|休園日?|休業日?|閉館日?|年末年始)[^。※]{0,40}$")
+_OFF_AFTER = re.compile(r"^\s*\)?\s*[はがを]?\s*(?:休|閉[館園])")
+NEW_YEAR_UNSURE = 'Dec 29-Jan 03 unknown "年末年始"'
+
+
+def with_new_year(hours: str | None, note: str | None) -> str | None:
+    """Add the days off around New Year; without dates, those days are unknown rather than open."""
+    if not hours or re.search(r"(?:Dec|Jan) \d+[^;]*(?:off|unknown)", hours):
+        return hours
+    note = _plain(note)
+    dates = [m for m in _NY_SPAN.finditer(note) if _OFF_BEFORE.search(re.sub(r"\([^()]*\)", "", note[:m.start()])) or _OFF_AFTER.search(note[m.end():])]
+    days = [tuple(int(n) for n in re.findall(r"\d+", d)) for d in (dates[0].groups() if len(dates) == 1 else ()) if d]
+    if days and all(d[0] == 1 and d[1] <= 15 or d[0] == 12 and 20 <= d[1] <= 31 for d in days):
+        rule = "-".join(f"{_MONTHS[m - 1]} {d:02d}" for m, d in days) + " off"
+    elif dates or _NY_SAID.search(note):
+        rule = NEW_YEAR_UNSURE
+    else:
+        return hours
+    return clean_hours(f"{hours}; {rule}") or hours
+
+
+def with_days_off(hours: str | None, note: str | None) -> str | None:
+    return with_new_year(with_moved_day(hours, note), note)
 
 
 def _closed_on(note: str) -> str:
@@ -222,7 +250,7 @@ def hours_from_note(note: str | None) -> str | None:
         return clean_hours("; ".join(parts))
     if (m := _SITTINGS.match(text)) and not re.search(r"平日|[土日]曜|祝日", text):
         noon, evening = _span(m.groups()[:8]), _span(m.groups()[8:])
-        return with_moved_day(clean_hours(f"{days}{noon},{evening}"), note) if noon and evening and noon[6:] < evening[:5] else None
+        return with_days_off(clean_hours(f"{days}{noon},{evening}"), note) if noon and evening and noon[6:] < evening[:5] else None
     # One range, maybe after a word such as 開館時間 and before a remark.
     m = re.match(r"[^\d]{0,8}" + _RANGE + r"(?=$|[^\d~])", text)
     if not m or re.search(r"チェック|宿泊|平日|夏|冬|月", text[:m.start(1)]):
@@ -234,7 +262,7 @@ def hours_from_note(note: str | None) -> str | None:
     other = re.search(_RANGE, rest)
     if span and other and (o := _span(other.groups())) and (o[:5] >= span[6:] or o[6:] <= span[:5]):
         return None  # 水炊き 17時~20時 親子丼 12時~14時
-    return with_moved_day(clean_hours(days + span), note) if span else None
+    return with_days_off(clean_hours(days + span), note) if span else None
 
 
 def hours_from_columns(days: str | None, opens: str | None, closes: str | None, note: str | None) -> str | None:
@@ -258,9 +286,7 @@ def hours_from_columns(days: str | None, opens: str | None, closes: str | None, 
         times = [(start, begin), (over, end)]
     span = ",".join(f"{a // 60:02d}:{a % 60:02d}-{b // 60:02d}:{b % 60:02d}" for a, b in times)
     out = f"{','.join(_DAYS[d] for d in listed)} {span}"
-    if (m := _NEW_YEAR.search(note)) and 20 <= int(m[1]) <= 31 and 1 <= int(m[2]) <= 15:
-        out += f"; Dec {int(m[1])}-Jan {int(m[2]):02d} off"
-    return with_moved_day(clean_hours(out), note)
+    return with_days_off(clean_hours(out), note)
 
 
 # --- which spot is it about ---------------------------------------------------

@@ -101,3 +101,16 @@ def test_a_plan_knows_the_day_off_that_moved_behind_a_holiday(client, collect): 
     collect(_fact(_spot(client, name), opening_hours='Tu-Su 06:00-23:00; Mo off "祝日なら翌日"; PH 06:00-23:00'))
     assert name in visits("2027-03-22") and name not in visits("2027-03-23") and name in visits("2027-03-24")
     assert name not in visits("2027-03-29")
+
+
+def test_a_plan_at_new_year_says_that_the_hours_are_not_certain(client, collect):  # noqa: F811
+    def plan(day):
+        got = client.post("/api/v1/planner/generate", json={
+            "origin": "大阪", "purpose": "絶景", "budget": None, "max_spots": 1, "start_date": day}).json()
+        return [i["label"].split(": ")[1] for i in got["items"] if i["kind"] == "spot"], got["summary"]
+
+    (name,), _ = plan("2027-12-30")
+    collect(_fact(_spot(client, name), opening_hours='06:00-23:00; Dec 29-Jan 03 unknown "年末年始"', hours_note="年末年始は休み"))
+    (at_new_year, summary), (later, sure) = plan("2027-12-30"), plan("2028-01-05")
+    assert at_new_year == later == [name]
+    assert "営業時間が分からない場所が1件" in summary and "営業時間が分からない場所が" not in sure

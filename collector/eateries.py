@@ -114,7 +114,7 @@ def visiting_hours(days: str | None, note: str | None) -> tuple[str | None, str 
     Returns (OpenStreetMap syntax or None, the words to show). None as well when the
     closing day is there but cannot be told: 本店 水曜日 別館 木曜日.
     """
-    from facts import hours_from_note, with_moved_day
+    from facts import hours_from_note, with_days_off
 
     note = re.split(r"※?(?:現在、)?新型コロナ|※[^※]*(?:時短|短縮|緊急事態)", plain(note))[0].strip()  # long over
     m = re.match(r"休日\s*:\s*(.*)", plain(days))
@@ -126,7 +126,7 @@ def visiting_hours(days: str | None, note: str | None) -> tuple[str | None, str 
         return None, shown
     closing = "・".join(re.findall(r"([月火水木金土日])曜", weekly[1])) if weekly else ""
     eating = re.sub(r"^\S*販売\s*[\d時分~]+", "", note)   # not when the shop in front is open
-    return with_moved_day(hours_from_note(f"{eating} 定休日:{closing}" if closing else eating), shown), shown
+    return with_days_off(hours_from_note(f"{eating} 定休日:{closing}" if closing else eating), shown), shown
 
 
 # Amounts for something other than a meal for one.
