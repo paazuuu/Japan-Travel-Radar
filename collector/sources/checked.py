@@ -3,7 +3,8 @@
 `data/checked.json` lists places that have closed for good (the map keeps them
 for months) and what the places themselves say about admission and hours. Each
 entry names the page it was checked on and when. A notice is shown until its
-last day. Remove an entry once the open data has caught up.
+last day, and a price rise that has been announced (`later`) applies from its
+first day. Remove an entry once the open data has caught up.
 """
 
 from __future__ import annotations
@@ -29,8 +30,14 @@ def is_closed(record: RawRecord, closed: list[dict]) -> bool:
 
 
 def facts(data: dict, today: date | None = None) -> list[Fact]:
-    """What was checked, with those notices that are not over yet."""
+    """What was checked, with those notices that are not over and prices that have started."""
     day = (today or date.today()).isoformat()
+
+    def current(row: dict) -> dict:
+        for change in row.get("later", ()):
+            if change["from"] <= day:
+                row = row | change
+        return row
 
     def text(row: dict, column: str) -> str | None:
         notices = [n["text"] for n in row.get("notices", ()) if n.get("on", "hours_note") == column and n["until"] >= day]
@@ -40,4 +47,4 @@ def facts(data: dict, today: date | None = None) -> list[Fact]:
                  price=tuple(row["price"]) if "price" in row else None, price_text=row.get("price_text"),
                  opening_hours=row.get("opening_hours"), hours_note=text(row, "hours_note"),
                  access_text=text(row, "access_text"), as_of=row["as_of"])
-            for row in data["facts"]]
+            for row in map(current, data["facts"])]

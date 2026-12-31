@@ -75,7 +75,7 @@ def test_what_was_checked_is_complete_and_from_the_places_own_pages():
     for r in rows:
         name = r["names"][0]
         assert r["page"].startswith("https://") and "公式" in r["credit"] and date.fromisoformat(r["as_of"]), name
-        assert "price_text" in r and ("price" not in r or 0 <= r["price"][0] <= r["price"][1]), name
+        assert ("price_text" in r or "opening_hours" in r) and ("price" not in r or 0 <= r["price"][0] <= r["price"][1]), name
         assert "opening_hours" not in r or F.clean_hours(r["opening_hours"]) == r["opening_hours"], name
         assert all(date.fromisoformat(n["until"]) and n.get("on", "hours_note") in ("hours_note", "access_text") for n in r.get("notices", ())), name
 
@@ -87,6 +87,38 @@ def test_a_notice_is_shown_until_its_last_day():
     last, after = (checked.facts({"facts": [row]}, day)[0] for day in (date(2027, 2, 28), date(2027, 3, 1)))
     assert (last.hours_note, last.access_text) == ("入館は16:30まで。2月は工事で休み", "ロープウェイで4分。運休中")
     assert (after.hours_note, after.price) == ("入館は16:30まで", None) and "運休中" in after.access_text
+
+
+def test_an_announced_price_applies_from_its_first_day():
+    def price(name, *day):
+        return next(f.price for f in checked.facts(checked.read(), date(*day)) if name in f.names)
+
+    assert (price("二条城", 2027, 5, 31), price("二条城", 2027, 6, 1)) == ((1300, 1300), (2000, 2000))
+    for r in checked.read()["facts"]:
+        days = [date.fromisoformat(c["from"]) for c in r.get("later", ())]
+        assert days == sorted(days) and all(c["price"][0] <= c["price"][1] and c["price_text"] for c in r.get("later", ())), r["names"][0]
+
+
+def test_checked_hours_in_kyoto_and_osaka():
+    def on(name, *day):
+        text = next(r["opening_hours"] for r in checked.read()["facts"] if name in r["names"])
+        return hours.times_text(hours.on(text, date(*day)))
+
+    assert (on("清水寺", 2027, 1, 1), on("清水寺", 2027, 8, 1)) == ("6:00〜18:00", "6:00〜18:30")
+    assert (on("南禅寺", 2026, 12, 31), on("南禅寺", 2027, 1, 1), on("南禅寺", 2027, 3, 1)) == ("休み", "8:40〜16:30", "8:40〜17:00")
+    assert (on("東福寺", 2027, 3, 31), on("東福寺", 2027, 4, 1), on("東福寺", 2027, 11, 20)) == ("9:00〜16:00", "9:00〜16:30", "8:30〜16:30")
+    # Coming-of-Age Day is a Monday; the museums that open on it close on the Tuesday.
+    for name in ("京都国立博物館", "天王寺動物園", "大阪市立科学館", "国立国際美術館"):
+        assert on(name, 2027, 1, 11) != "休み" and on(name, 2027, 1, 12) == on(name, 2027, 1, 18) == "休み", name
+    assert (on("京都国立博物館", 2027, 1, 1), on("京都国立博物館", 2027, 1, 2), on("京都国立博物館", 2027, 1, 8)) == ("休み", "9:30〜17:00", "9:30〜20:00")
+    assert (on("大阪歴史博物館", 2027, 1, 5), on("大阪歴史博物館", 2027, 2, 23), on("大阪歴史博物館", 2027, 2, 24)) == ("休み", "9:30〜17:00", "休み")
+    assert (on("国立民族学博物館", 2027, 5, 5), on("国立民族学博物館", 2027, 5, 6)) == ("10:00〜17:00", "休み")  # named on its page
+    assert (on("万博記念公園", 2027, 1, 1), on("万博記念公園", 2027, 1, 2), on("万博記念公園", 2027, 1, 6)) == ("休み", "9:30〜17:00", "休み")
+    assert (on("大阪くらしの今昔館", 2027, 1, 5), on("大阪くらしの今昔館", 2027, 1, 6), on("大阪くらしの今昔館", 2027, 2, 24)) == ("休み", "10:00〜17:00", "10:00〜17:00")
+    assert (on("大阪市立東洋陶磁美術館", 2027, 4, 16), on("大阪市立東洋陶磁美術館", 2027, 4, 17)) == ("休み", "9:30〜17:00")
+    assert (on("大阪中之島美術館", 2027, 1, 4), on("大阪中之島美術館", 2027, 1, 5)) == ("休み", "10:00〜17:00")
+    assert hours.on(next(r["opening_hours"] for r in checked.read()["facts"] if "大阪中之島美術館" in r["names"]), date(2027, 1, 11)) is None
+    assert (on("通天閣", 2027, 1, 1), on("通天閣", 2027, 1, 2)) == ("10:00〜20:00", "9:00〜21:45")
 
 
 def test_checked_hours_know_holidays_and_closing_days():
