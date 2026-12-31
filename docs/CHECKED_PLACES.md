@@ -8,7 +8,7 @@ cd collector && python -m sources.checked > ../docs/CHECKED_PLACES.md
 
 名前を押すと、確かめたページが開く。サイトを動かしていれば、管理画面の「公式ページ」（`/admin/pages`）で、変わったページが分かる。
 
-## 料金と営業時間（101か所）
+## 料金と営業時間（107か所）
 
 | 場所 | 料金 | 営業時間 | 注意 | 確かめた日 |
 |---|---|---|---|---|
@@ -113,8 +113,14 @@ cd collector && python -m sources.checked > ../docs/CHECKED_PLACES.md
 | [依水園](https://isuien.or.jp/access) | 一般 1,200円、高校生・大学生 500円、小中学生 300円（寧楽美術館を含む） | We-Mo 09:30-16:30; Tu off "祝日なら翌平日"; PH 09:30-16:30; Dec 25-Jan 20 unknown "庭の手入れの休み"; 2026 Dec 25-2027 Jan 23 off; 2027 Feb 01-2027 Mar 16 off; 2027 Mar 23-2027 Apr 02 off; 2027 Sep 24-2027 Sep 30 off | 入園は16:00まで。火曜が祝日のときは開いて、次の平日が休み。冬と9月下旬は庭の手入れで休む。2027年1〜3月は、1月24〜31日（火曜を除く）と3月17〜22日だけ開く（2027-04-02 まで表示） | 2026-12-31 |
 | [飛鳥資料館](https://www.nabunken.go.jp/asuka/access/) | 一般 350円、大学生 200円、18歳未満と高校生・70歳以上 無料 | Tu-Su 09:00-16:30; Mo off "祝日なら翌平日"; PH 09:00-16:30; Dec 29-Jan 03 unknown "年末年始"; 2026 Dec 23-2027 Jan 03 off | 入館は16:00まで。月曜が祝日のときは開いて、次の平日が休み | 2026-12-31 |
 | [平城宮跡資料館](https://www.nabunken.go.jp/heijo/museum/information.html) | 無料 | Tu-Su 09:00-16:30; Mo off "祝日なら翌平日"; PH 09:00-16:30; Dec 29-Jan 03 unknown "年末年始"; 2026 Dec 28-2027 Jan 04 off; 2027 Feb 20 off | 入館は16:00まで。月曜が祝日のときは開いて、次の平日が休み | 2026-12-31 |
+| [三井寺](https://miidera1200.jp/information) | 大人 800円、中高生 500円、小学生 300円 | 09:00-16:30 | 受付は16:00まで | 2026-12-31 |
+| [石山寺](https://www.ishiyamadera.or.jp/guide/fee) | 大人 600円、中高生 350円、小学生 250円。本堂の内陣は別に 500円、豊浄殿（春と秋）は別に 300円 | 08:00-16:30 | 入山は16:00まで。本堂の内陣は9:00〜16:00で、1月1〜3日など休む日が多い | 2026-12-31 |
+| [日吉大社](https://hiyoshitaisha.jp/) | 大人 500円、中高生 300円、小学生以下 無料 | 09:00-16:00 | 開門は6:00（10〜3月は7:00） | 2026-12-31 |
+| [三段壁](https://sandanbeki.com/cave/) | 見るだけなら無料。三段壁洞窟 中学生以上 1,500円、小学生 750円 | — | — | 2026-12-31 |
+| [那智の滝](https://kumanonachitaisha.or.jp/pavilion/waterfall/) | 滝を見るのは無料。滝の近くの舞台（御瀧拝所）は 大人 500円、小中学生 200円 | — | 舞台は8:00〜16:00 | 2026-12-31 |
+| [串本海中公園](https://www.kushimoto.co.jp/guide_access.php) | — | 09:00-16:30; Jul 22-Aug 31 09:00-17:00 | 入館は30分前まで | 2026-12-31 |
 
-## プログラムでは読めないページ（13か所）
+## プログラムでは読めないページ（14か所）
 
 人が開いて確かめる。
 
@@ -133,6 +139,7 @@ cd collector && python -m sources.checked > ../docs/CHECKED_PLACES.md
 | [橿原市昆虫館](https://www.city.kashihara.nara.jp/kanko_bunka_sports/konchukan/index.html) | つながらない、または時間切れ | 2026-12-31 |
 | [神戸どうぶつ王国](https://www.kobe-oukoku.com/) | 営業時間が日によって違う | 2026-12-31 |
 | [書寫山圓教寺](https://www.shosha.or.jp/) | 決まった拝観時間が書かれていない | 2026-12-31 |
+| [西教寺](https://saikyoji.org/) | サイトの通信方式が古く、プログラムでは安全に開けない | 2026-12-31 |
 
 ## 閉まった場所（1か所）
 
