@@ -165,6 +165,9 @@ GET /admin/spots/{spot_id}
 PATCH /admin/spots/{spot_id}  # 送った項目だけ変更。null で空にする。AIの判定は analysis に入れる
 POST /admin/spots/{spot_id}/review
 POST /admin/spots/{spot_id}/unlock
+GET /admin/pages              # 公式ページの一覧。変わった行（gone, came）と、サイトの今の値
+POST /admin/pages/seen        # {url}。人が見比べた。今の記述を、次から比べる元にする
+POST /admin/collect           # 全部を今すぐ集め直す（公式ページも）。動いている間は requested: false
 GET /admin/events
 GET /admin/events/{event_id}
 PATCH /admin/events/{event_id}

@@ -168,7 +168,7 @@ a.card:hover { border-color: var(--ink); }
 .tagrow { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .tags { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; margin: 0; max-width: none; }
 .tabs { display: flex; gap: 1.5rem; border-bottom: 1px solid var(--ink); margin: 0 0 1.5rem; overflow-x: auto; scrollbar-width: none; }
-.tabs a, .tabs button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 44px; padding: 0 0.1rem; border: 0; background: none; color: var(--ink); font-size: 1rem; cursor: pointer; white-space: nowrap; border-bottom: 5px solid transparent; border-top: 5px solid transparent; }
+.tabs a, .tabs button { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 44px; padding: 0 0.1rem; border: 0; background: none; color: var(--ink); font-size: 1rem; cursor: pointer; white-space: nowrap; border-bottom: 5px solid transparent; border-top: 5px solid transparent; }
 .tabs a:hover, .tabs button:hover { border-bottom-color: var(--line); }
 .tabs a.active, .tabs button.active { font-weight: 700; border-bottom-color: var(--ink); }
 button.primary, a.primary { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; padding: 0.55rem 1.4rem; background: var(--blue); color: #fff; border: 0; border-radius: var(--radius); font-weight: 700; cursor: pointer; white-space: nowrap; }
@@ -279,6 +279,13 @@ main > h2 { margin-top: 2.5rem; }
 .checks li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0 1rem; padding: 0.8rem 0; border-bottom: 1px solid var(--line); }
 .checks p { margin: 0.15rem 0 0; font-size: var(--text-sm); overflow-wrap: anywhere; }
 .checks .state { font-weight: 700; }
+.changes { list-style: none; margin: 0 0 1rem; padding: 0; border-top: 2px solid var(--ink); }
+.changes > li { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.changes h3 { margin: 0; }
+.changes dl { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0.4rem 1rem; margin: 0.6rem 0; }
+.changes dt { font-weight: 700; }
+.changes dd { margin: 0; overflow-wrap: anywhere; }
+.changes dd p { margin: 0; }
 .report { margin-bottom: 2rem; }
 .report summary { min-height: 44px; line-height: 44px; cursor: pointer; color: var(--blue); width: fit-content; }
 .report textarea { width: 100%; font-size: var(--text-sm); line-height: 1.6; padding: 0.7rem; }
