@@ -7,8 +7,9 @@ visiting them. So a new site has places to rank and plan with at once. Rows
 marked `known` only add facts to places that other bundled files already have.
 
 `shown` is the everyday name (銀閣寺 for 慈照寺) and `at` a position that corrects
-a misprint in the list. A list marked `fixed` names cultural properties, not
-places to visit; its few rows are kept as they are.
+a misprint in the list. A list marked `fixed` (cultural properties, public
+buildings, an Excel file) is not read again; its rows are kept as they are, and
+`name` is the place where the list names only a hall or a statue in it.
 
 Refresh the file from the current lists (the choice of places stays):
     python -m sources.municipal_sights
