@@ -5,8 +5,10 @@ import sys
 from datetime import date
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "collector"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "backend"))
 
 import facts as F  # noqa: E402
+from app import hours  # noqa: E402
 from deduplicator import _haversine_m, match_key, place_key  # noqa: E402
 from normalizer import normalize  # noqa: E402
 from records import RawRecord  # noqa: E402
@@ -65,3 +67,35 @@ def test_closed_places_are_recognised_by_id_or_name():
     names = {c["name"] for c in checked.read()["closed"]}
     assert not names & {r.name for r in ms.to_records(ms.read(mp.FILE))}
     assert all(c["wikidata"] and c["page"].startswith("https://") for c in checked.read()["closed"])
+
+
+def test_what_was_checked_is_complete_and_from_the_places_own_pages():
+    rows = checked.read()["facts"]
+    assert len(rows) >= 20 and len({r["names"][0] for r in rows}) == len(rows)
+    for r in rows:
+        name = r["names"][0]
+        assert r["page"].startswith("https://") and "公式" in r["credit"] and date.fromisoformat(r["as_of"]), name
+        assert "price_text" in r and ("price" not in r or 0 <= r["price"][0] <= r["price"][1]), name
+        assert "opening_hours" not in r or F.clean_hours(r["opening_hours"]) == r["opening_hours"], name
+        assert all(date.fromisoformat(n["until"]) and n.get("on", "hours_note") in ("hours_note", "access_text") for n in r.get("notices", ())), name
+
+
+def test_a_notice_is_shown_until_its_last_day():
+    row = {"names": ["寺"], "lat": 34.8, "lng": 134.6, "price_text": "500円", "credit": "公式サイト", "page": "https://x", "as_of": "2026-12-31",
+           "hours_note": "入館は16:30まで", "access_text": "ロープウェイで4分",
+           "notices": [{"text": "2月は工事で休み", "until": "2027-02-28"}, {"text": "運休中", "until": "2027-10-28", "on": "access_text"}]}
+    last, after = (checked.facts({"facts": [row]}, day)[0] for day in (date(2027, 2, 28), date(2027, 3, 1)))
+    assert (last.hours_note, last.access_text) == ("入館は16:30まで。2月は工事で休み", "ロープウェイで4分。運休中")
+    assert (after.hours_note, after.price) == ("入館は16:30まで", None) and "運休中" in after.access_text
+
+
+def test_checked_hours_know_holidays_and_closing_days():
+    def on(name, *day):
+        text = next(r["opening_hours"] for r in checked.read()["facts"] if name in r["names"])
+        return hours.times_text(hours.on(text, date(*day)))
+
+    assert (on("神戸海洋博物館", 2027, 1, 11), on("神戸海洋博物館", 2027, 1, 18)) == ("10:00〜18:00", "休み")  # 成人の日 / a usual Monday
+    assert (on("王子動物園", 2027, 1, 20), on("王子動物園", 2027, 4, 1)) == ("休み", "9:00〜17:00")
+    assert (on("風見鶏の館", 2027, 1, 19), on("明石市立天文科学館", 2027, 1, 12)) == ("休み", "休み")  # third, second Tuesday
+    assert (on("神戸布引ハーブ園", 2027, 1, 25), on("神戸布引ハーブ園", 2027, 4, 3)) == ("休み", "10:00〜20:30")
+    assert (on("竹田城", 2027, 1, 3), on("竹田城", 2027, 2, 1), on("竹田城", 2027, 10, 10)) == ("10:00〜15:00", "休み", "5:00〜17:00")

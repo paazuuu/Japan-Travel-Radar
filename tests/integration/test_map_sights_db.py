@@ -45,7 +45,7 @@ def test_a_place_that_closed_disappears_and_stays_away(conn, cleanup, monkeypatc
 
     park, other = ("way/901", "試験遊園地", 34.61, 134.51, "Q900000001"), ("way/902", "試験展望台", 34.62, 134.52, None)
     assert _collect(conn, _Map(park, other))["inserted"] == 2
-    monkeypatch.setattr(checked, "read", lambda: {"closed": [{"name": "試験遊園地", "wikidata": "Q900000001"}], "prices": []})
+    monkeypatch.setattr(checked, "read", lambda: {"closed": [{"name": "試験遊園地", "wikidata": "Q900000001"}], "facts": []})
     for _ in range(2):
         _collect(conn, _Map(park, other))
         states = dict(conn.execute("SELECT name, status FROM spots WHERE source_key = 'test_map'").fetchall())
@@ -56,10 +56,23 @@ def test_a_checked_price_replaces_the_one_from_the_map(conn, cleanup):  # noqa: 
     from facts import OSM, Fact, apply
     from sources import checked
 
-    now = "SELECT estimated_budget_max, facts->'price'->>'source' FROM spots WHERE name = '姫路城'"
-    old = Fact(names=["姫路城"], lat=34.8394, lng=134.6939, source="map", url="u", priority=OSM, price=(1000, 1000))
+    now = "SELECT estimated_budget_max, facts->'price'->>'source', opening_hours FROM spots WHERE name = '姫路城'"
+    old = Fact(names=["姫路城"], lat=34.8394, lng=134.6939, source="map", url="u", priority=OSM, price=(1000, 1000), opening_hours="09:00-16:00")
     conn.execute("UPDATE spots SET estimated_budget_max = 1000, facts = facts || '{\"price\": {\"source\": \"map\"}}' WHERE name = '姫路城'")
-    assert _one(conn, now) == (1000, "map")
+    assert _one(conn, now) [:2] == (1000, "map")
     for _ in range(2):
-        apply(conn, [*checked.price_facts(checked.read()), old], lambda files: {})
-        assert _one(conn, now)[0] == 2500 and "姫路市" in _one(conn, now)[1]
+        apply(conn, [*checked.facts(checked.read()), old], lambda files: {})
+        assert _one(conn, now) == (2500, "姫路城公式サイト", "09:00-17:00; Dec 29-30 off")
+
+
+def test_every_checked_place_is_found_and_shows_what_its_own_page_says(conn):  # noqa: F811
+    from sources import checked
+
+    for fact in checked.facts(checked.read()):
+        found = conn.execute("""SELECT name, estimated_budget_min, estimated_budget_max, price_text, opening_hours, hours_note, facts
+                                FROM spots WHERE status = 'published' AND name = ANY(%s)""", (fact.names,)).fetchall()
+        assert len(found) == 1, (fact.names, [f["name"] if isinstance(f, dict) else f[0] for f in found])
+        name, low, high, price_text, hours, note, origin = found[0]
+        assert price_text == fact.price_text and (not fact.price or (low, high) == fact.price), name
+        assert (fact.opening_hours is None or hours == fact.opening_hours) and (hours is None or fact.opening_hours is None or note == fact.hours_note), name
+        assert origin["price" if fact.price else "price_text"]["url"] == fact.url, name

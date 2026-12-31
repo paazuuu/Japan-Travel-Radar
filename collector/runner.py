@@ -191,7 +191,7 @@ def main() -> int:
         # First of all, so that a new site has places to eat at once and without a network.
         print(f"[collector] bundled restaurants added: {load_presets(conn, pref_map)}", flush=True)
         results = []
-        facts: list[Fact] = checked.price_facts(checked.read())    # first: they come before equals
+        facts: list[Fact] = checked.facts(checked.read())    # first: they come before equals
         for source in build_sources():
             res = run_source(conn, source, pref_map, known)
             results.append(res)
