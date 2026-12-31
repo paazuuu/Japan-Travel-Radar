@@ -15,7 +15,7 @@ import re
 from dataclasses import asdict, dataclass, field
 
 # Bump when the rules change: rows from older rules are then analysed again.
-MODEL_ID = "rule-based/v4"
+MODEL_ID = "rule-based/v5"
 
 # Words that say what is special about a place. They are clear enough to be looked
 # for in a long description, which the rules below are not: there, 海 is found in
@@ -39,16 +39,22 @@ _TAG_RULES: dict[str, list[str]] = {
     "絶景": ["タワー", "滝"],
     "歴史": ["城", "城跡", "神社", "大社", "寺", "寺院", "神宮", "天満宮", "八幡宮", "城南宮", "遺跡", "史跡", "博物館", "資料館"],
     "文化": ["美術館", "博物館", "ミュージアム", "文化", "図書館", "建築"],
-    "自然": ["公園", "山", "湖", "滝", "海", "ビーチ", "植物園", "高原"],
+    "自然": ["公園", "湖", "滝", "ビーチ", "海岸", "海辺", "海水浴", "植物園", "高原"],
     "温泉": ["温泉", "湯"],
-    "海": ["海", "ビーチ", "海峡", "港", "水族館"],
-    "山": ["山", "高原", "六甲", "高野"],
     "家族向け": ["水族館", "動物", "テーマパーク", "科学館", "公園", "パンダ"],
+}
+
+# 山 and 海 are in many names that have nothing to do with them (竈山神社, 曳山博物館,
+# 海洋堂), so for these two a single character is not enough. 比叡山延暦寺 and
+# 生駒山上遊園地 are on mountains, and that is what the list of names is for.
+_TAG_PATTERNS = {
+    "山": re.compile(r"山(?=$|[\s（(・])|山頂|山岳|霊山|登山|ハイキング|高原|六甲|(?:高野|比叡|生駒|信貴|金剛|葛城|伊吹|愛宕|鞍馬|摩耶|書写|吉野|若草|大江|笠置|犬鳴|槇尾|青葉|五月)山"),
+    "海": re.compile(r"海(?=$|[\s（(・])|海(?:岸|辺|浜|中|上|底|峡|水浴|遊館|公園|[のをがにとへや])|ビーチ|湾|港(?![区町])"),
 }
 
 # Keyword -> category (normalized)
 _CATEGORY_RULES: list[tuple[str, list[str]]] = [
-    ("nature", ["公園", "山", "湖", "滝", "海", "ビーチ", "高原", "植物園", "自然"]),
+    ("nature", [*_TAG_RULES["自然"], "自然"]),
     ("onsen", ["温泉", "湯"]),
     ("culture", ["美術館", "博物館", "図書館", "文化", "建築"]),
     ("event", ["祭", "まつり", "イルミ", "ルミナリエ", "花灯路"]),
@@ -59,7 +65,7 @@ _CATEGORY_RULES: list[tuple[str, list[str]]] = [
 # Keyword -> season
 _SEASON_RULES: dict[str, list[str]] = {
     "spring": ["春"],
-    "summer": ["海", "ビーチ", "祭", "花火", "夏"],
+    "summer": ["海岸", "海水浴", "ビーチ", "祭", "花火", "夏"],
     "autumn": ["秋"],
     "winter": ["温泉", "イルミ", "ルミナリエ", "雪", "冬"],
 }
@@ -152,6 +158,9 @@ def analyze(name: str, description: str | None = None,
 
     tags = _match(text, _TAG_RULES) + _match(full, _THEME_RULES)
     tags += [t for t, kinds in _TAGS_BY_KIND.items() if kind in kinds]
+    tags += [t for t, pattern in _TAG_PATTERNS.items() if pattern.search(text)]
+    if "山" in tags:
+        tags.append("自然")
     if _ISLAND.search(_PLACE_NAMES.sub("", name)):
         tags += ["海", "自然"]
     categories = [c for c, kws in _CATEGORY_RULES if any(kw.lower() in text for kw in kws)]

@@ -99,3 +99,13 @@ def test_hours_credit_the_town_and_say_how_old_they_are(client):  # noqa: F811
     spot = client.get(f"/api/v1/spots/{spot_id}").json()
     assert spot["hours_week"] and spot["estimated_budget_min"] == 500
     assert "京都府" in spot["facts"]["hours"]["source"] and spot["facts"]["hours"]["as_of"] < "2027"
+
+
+@pytest.mark.parametrize("origin, purpose, within_km", [("奈良", "歴史", 15), ("和歌山", "歴史", 15), ("和歌山", "絶景", 25), ("京都", "お寺", 15)])
+def test_a_day_trip_stays_in_the_area(client, origin, purpose, within_km):  # noqa: F811
+    from app.planner.engine import haversine_m
+
+    plan = client.post("/api/v1/planner/generate", json={"origin": origin, "purpose": purpose, "budget": 10000}).json()
+    spots = [i for i in plan["items"] if i["kind"] == "spot"]
+    home = plan["origin_lat"], plan["origin_lng"]
+    assert len(spots) == 3 and max(haversine_m(*home, i["lat"], i["lng"]) for i in spots) < within_km * 1000, [i["label"] for i in spots]
