@@ -149,6 +149,27 @@ def _minutes(value: str | None) -> int | None:
     return minutes if minutes <= 24 * 60 else None
 
 
+# 月曜日(祝日の場合は翌日) ; 月曜日が祝日のときは開館し、その翌平日が閉館. Not 第3火曜日 or 月・火曜日.
+_MOVED = re.compile(
+    r"(?<!\d)(?<![月火水木金土日][・、,])([月火水木金土日])曜日?\s*[(が][^()。]{0,8}?祝(?:休)?日(?:[や・]振替休日)?(?:の場合|のとき|の時|なら)は?"
+    r"[、\s]*(?:開館し|開園し|営業し|開いて)?[、\s]*(?:その)?(翌平日|翌日)")
+
+# 月曜日(祝休日の場合は開館)、祝休日の翌日
+_AFTER_HOLIDAYS = re.compile(r"(?<!\d)([月火水木金土日])曜日?\s*\(祝休?日[^()]*開館\)[、,\s]*祝休?日の翌日")
+
+
+def with_moved_day(hours: str | None, note: str | None) -> str | None:
+    """Add what the note says about a closing day that is a holiday (see backend/app/hours.py)."""
+    rules = (hours or "").split("; ")
+    times = [r for r in rules if not r.endswith("off")]
+    m = _MOVED.search(_plain(note)) or _AFTER_HOLIDAYS.search(_plain(note))
+    if not m or '"' in (hours or "") or len(times) != 1 or not (span := re.search(r"(?:^| )([\d:,-]+)$", times[0])):
+        return hours
+    rest = [r for r in rules if r != times[0]]
+    rule = f"祝日なら{m[2]}" if m.re is _MOVED else "祝日の翌平日も休み"
+    return clean_hours("; ".join([times[0], f'{_DAYS[m[1]]} off "{rule}"', f"PH {span[1]}", *rest])) or hours
+
+
 def _closed_on(note: str) -> str:
     m = _CLOSED_ON.search(note)
     return (m[1] or m[2]) if m else ""
@@ -201,7 +222,7 @@ def hours_from_note(note: str | None) -> str | None:
         return clean_hours("; ".join(parts))
     if (m := _SITTINGS.match(text)) and not re.search(r"平日|[土日]曜|祝日", text):
         noon, evening = _span(m.groups()[:8]), _span(m.groups()[8:])
-        return clean_hours(f"{days}{noon},{evening}") if noon and evening and noon[6:] < evening[:5] else None
+        return with_moved_day(clean_hours(f"{days}{noon},{evening}"), note) if noon and evening and noon[6:] < evening[:5] else None
     # One range, maybe after a word such as 開館時間 and before a remark.
     m = re.match(r"[^\d]{0,8}" + _RANGE + r"(?=$|[^\d~])", text)
     if not m or re.search(r"チェック|宿泊|平日|夏|冬|月", text[:m.start(1)]):
@@ -213,7 +234,7 @@ def hours_from_note(note: str | None) -> str | None:
     other = re.search(_RANGE, rest)
     if span and other and (o := _span(other.groups())) and (o[:5] >= span[6:] or o[6:] <= span[:5]):
         return None  # 水炊き 17時~20時 親子丼 12時~14時
-    return clean_hours(days + span) if span else None
+    return with_moved_day(clean_hours(days + span), note) if span else None
 
 
 def hours_from_columns(days: str | None, opens: str | None, closes: str | None, note: str | None) -> str | None:
@@ -239,7 +260,7 @@ def hours_from_columns(days: str | None, opens: str | None, closes: str | None, 
     out = f"{','.join(_DAYS[d] for d in listed)} {span}"
     if (m := _NEW_YEAR.search(note)) and 20 <= int(m[1]) <= 31 and 1 <= int(m[2]) <= 15:
         out += f"; Dec {int(m[1])}-Jan {int(m[2]):02d} off"
-    return clean_hours(out)
+    return with_moved_day(clean_hours(out), note)
 
 
 # --- which spot is it about ---------------------------------------------------

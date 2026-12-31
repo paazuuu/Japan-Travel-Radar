@@ -20,7 +20,7 @@ const BASIC: Field[] = [
   { name: "estimated_budget_min", label: "予算の下限（円）", type: "number", hint: "無料なら 0" },
   { name: "estimated_budget_max", label: "予算の上限（円）", type: "number" },
   { name: "price_text", label: "料金の説明", type: "text", hint: "例: 大人600円、中学生以下無料" },
-  { name: "opening_hours", label: "営業時間", type: "text", hint: "例: Tu-Su 09:00-17:00（火〜日）、Mo-Fr 10:00-18:00; Sa,Su 09:00-20:00、24/7（24時間）" },
+  { name: "opening_hours", label: "営業時間", type: "text", hint: '例: Tu-Su 09:00-17:00（火〜日）、Mo-Fr 10:00-18:00; Sa,Su 09:00-20:00、24/7（24時間）。月曜休みで、祝日なら翌日が休み: Tu-Su 09:00-17:00; Mo off "祝日なら翌日"; PH 09:00-17:00' },
   { name: "hours_note", label: "営業時間の補足", type: "text", hint: "例: 年末年始は休館" },
   { name: "access_text", label: "アクセス", type: "long" },
   { name: "official_url", label: "公式サイト", type: "url" },
