@@ -125,6 +125,21 @@ def _sources(db: Session) -> list[dict]:
     return out
 
 
+def _pages(db: Session) -> dict | list:
+    """Official pages that say something else than when their prices and hours were taken."""
+    total, changed, names = db.execute(text("""
+        SELECT count(*), count(*) FILTER (WHERE now_lines IS NOT NULL),
+               array_agg(names[1] ORDER BY changed_at DESC) FILTER (WHERE now_lines IS NOT NULL) FROM watched_pages
+    """)).one()
+    if not total:
+        return []
+    if not changed:
+        return _check("公式ページの変化", OK, f"{total:,}ページに、まだ見ていない変化はありません")
+    more = f"など{changed:,}ページ" if changed > 5 else ""
+    return _check("公式ページの変化", WAIT, f"料金・時間・休みの記述が変わりました: {'、'.join(names[:5])}{more}",
+                  "管理画面の「公式ページ」で、変わったところを見てください（/admin/pages）")
+
+
 def _analysis(db: Session) -> dict:
     waiting = db.execute(text("""
         SELECT count(*) FROM spots s WHERE s.status = 'published'
@@ -167,7 +182,7 @@ def _goal(db: Session) -> dict:
 
 def run(db: Session) -> list[dict]:
     out: list[dict] = []
-    for check in (_goal, _spots, _restaurants, _facts, _last_collection, _sources, _analysis, _backup):
+    for check in (_goal, _spots, _restaurants, _facts, _last_collection, _sources, _pages, _analysis, _backup):
         try:
             found = check(db)
         except Exception as exc:  # noqa: BLE001 - one broken check must not hide the others

@@ -104,5 +104,20 @@
 {"names": ["依水園"], "lat": 34.685476, "lng": 135.837735, "price": [1200, 1200], "price_text": "一般 1,200円、高校生・大学生 500円、小中学生 300円（寧楽美術館を含む）", "opening_hours": "We-Mo 09:30-16:30; Tu off \"祝日なら翌平日\"; PH 09:30-16:30; Dec 25-Jan 20 unknown \"庭の手入れの休み\"; 2026 Dec 25-2027 Jan 23 off; 2027 Feb 01-2027 Mar 16 off; 2027 Mar 23-2027 Apr 02 off; 2027 Sep 24-2027 Sep 30 off", "hours_note": "入園は16:00まで。火曜が祝日のときは開いて、次の平日が休み。冬と9月下旬は庭の手入れで休む", "notices": [{"text": "2027年1〜3月は、1月24〜31日（火曜を除く）と3月17〜22日だけ開く", "until": "2027-04-02"}], "credit": "依水園公式サイト", "page": "https://isuien.or.jp/access", "as_of": "2026-12-31"},
 {"names": ["飛鳥資料館"], "lat": 34.484292, "lng": 135.825103, "price": [350, 350], "price_text": "一般 350円、大学生 200円、18歳未満と高校生・70歳以上 無料", "opening_hours": "Tu-Su 09:00-16:30; Mo off \"祝日なら翌平日\"; PH 09:00-16:30; Dec 29-Jan 03 unknown \"年末年始\"; 2026 Dec 23-2027 Jan 03 off", "hours_note": "入館は16:00まで。月曜が祝日のときは開いて、次の平日が休み", "credit": "飛鳥資料館公式サイト", "page": "https://www.nabunken.go.jp/asuka/access/", "as_of": "2026-12-31"},
 {"names": ["平城宮跡資料館"], "lat": 34.692407, "lng": 135.789347, "price": [0, 0], "opening_hours": "Tu-Su 09:00-16:30; Mo off \"祝日なら翌平日\"; PH 09:00-16:30; Dec 29-Jan 03 unknown \"年末年始\"; 2026 Dec 28-2027 Jan 04 off; 2027 Feb 20 off", "hours_note": "入館は16:00まで。月曜が祝日のときは開いて、次の平日が休み", "credit": "平城宮跡資料館公式サイト", "page": "https://www.nabunken.go.jp/heijo/museum/information.html", "as_of": "2026-12-31"}
+],
+"unread": [
+{"name": "金閣寺", "page": "https://www.shokoku-ji.jp/kinkakuji/", "why": "つながらない、または時間切れ", "as_of": "2026-12-31"},
+{"name": "銀閣寺", "page": "https://www.shokoku-ji.jp/ginkakuji/", "why": "つながらない、または時間切れ", "as_of": "2026-12-31"},
+{"name": "龍安寺", "page": "https://www.ryoanji.jp/", "why": "つながらない、または時間切れ", "as_of": "2026-12-31"},
+{"name": "東映太秦映画村", "page": "https://www.toei-eigamura.com/", "why": "自動の読み取りを断っている", "as_of": "2026-12-31"},
+{"name": "京都鉄道博物館", "page": "https://www.kyotorailwaymuseum.jp/", "why": "自動の読み取りを断っている", "as_of": "2026-12-31"},
+{"name": "天保山大観覧車", "page": "https://tempozan-kanransya.com/", "why": "自動の読み取りを断っている", "as_of": "2026-12-31"},
+{"name": "ユニバーサル・スタジオ・ジャパン", "page": "https://www.usj.co.jp/web/ja/jp", "why": "自動の読み取りを断っている", "as_of": "2026-12-31"},
+{"name": "奈良国立博物館", "page": "https://www.narahaku.go.jp/", "why": "自動の読み取りを断っている", "as_of": "2026-12-31"},
+{"name": "ヤンマーミュージアム", "page": "https://www.yanmar.com/jp/museum/", "why": "自動の読み取りを断っている", "as_of": "2026-12-31"},
+{"name": "奈良県立橿原考古学研究所附属博物館", "page": "https://www.kashikoken.jp/museum/", "why": "つながらない、または時間切れ", "as_of": "2026-12-31"},
+{"name": "橿原市昆虫館", "page": "https://www.city.kashihara.nara.jp/kanko_bunka_sports/konchukan/index.html", "why": "つながらない、または時間切れ", "as_of": "2026-12-31"},
+{"name": "神戸どうぶつ王国", "page": "https://www.kobe-oukoku.com/", "why": "営業時間が日によって違う", "as_of": "2026-12-31"},
+{"name": "書寫山圓教寺", "page": "https://www.shosha.or.jp/", "why": "決まった拝観時間が書かれていない", "as_of": "2026-12-31"}
 ]
 }

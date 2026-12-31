@@ -32,3 +32,11 @@ export async function unlock(kind: Kind, id: string) {
 export async function reviewDraft(spotId: string, platform: string, approve: boolean) {
   return send("POST", `content/drafts/${safe(spotId)}/${safe(platform)}/review`, { approve: approve === true });
 }
+
+export async function pageSeen(url: string) {
+  return send("POST", "admin/pages/seen", { url: String(url) });
+}
+
+export async function collectNow() {
+  return send("POST", "admin/collect");
+}

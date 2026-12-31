@@ -52,7 +52,7 @@ def test_an_empty_site_is_told_what_to_do(db):
     from sqlalchemy import text
 
     from app import checkup
-    for table in ("collection_errors", "collector_runs", "backup_runs", "trend_scores", "restaurants", "spots"):
+    for table in ("watched_pages", "collection_errors", "collector_runs", "backup_runs", "trend_scores", "restaurants", "spots"):
         db.execute(text(f"TRUNCATE {table} CASCADE"))
     checks = checkup.run(db)
     assert all(c["action"] for c in checks), checks

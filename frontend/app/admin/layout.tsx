@@ -6,6 +6,7 @@ const PAGES: [string, string][] = [
   ["/admin", "状況"],
   ["/admin/spots", "スポット"],
   ["/admin/events", "イベント"],
+  ["/admin/pages", "公式ページ"],
   ["/admin/drafts", "中国語の下書き"],
 ];
 

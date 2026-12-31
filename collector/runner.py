@@ -12,6 +12,7 @@ import db as dbmod
 import deduplicator as dedup
 from facts import Fact, apply
 from normalizer import normalize, normalize_name
+from pages import watch
 from presets import load_presets
 from sources import checked
 from sources import build_sources
@@ -183,7 +184,22 @@ def add_facts(conn, facts: list[Fact], key: str = "place_facts") -> dict:
     return {"source": key, "status": status, "facts": len(facts), **counts, "errors": len(errors)}
 
 
-def main() -> int:
+def watch_pages(conn, everything: bool) -> dict:
+    run_id = dbmod.start_run(conn, None, "official_pages")
+    try:
+        counts = watch(conn, everything=everything)
+        dbmod.finish_run(conn, run_id, status="success", fetched=counts["read"], inserted=0, skipped=0,
+                         error_count=0, updated=counts["changed"])
+        return {"source": "official_pages", "status": "success", **counts}
+    except Exception as exc:
+        conn.rollback()
+        dbmod.log_error(conn, run_id, "official_pages", "db", str(exc))
+        dbmod.finish_run(conn, run_id, status="failed", fetched=0, inserted=0, skipped=0, error_count=1)
+        return {"source": "official_pages", "status": "failed", "errors": 1}
+
+
+def main(everything: bool = False) -> int:
+    """`everything`: also read the official pages whose turn has not come."""
     conn = dbmod.connect()
     try:
         pref_map = dbmod.prefecture_map(conn)
@@ -203,6 +219,7 @@ def main() -> int:
         # Last, so that spots found today get theirs today.
         if facts:
             print(f"[collector] {add_facts(conn, facts)}", flush=True)
+        print(f"[collector] {watch_pages(conn, everything)}", flush=True)
         total_inserted = sum(r.get("inserted", 0) for r in results)
         total_updated = sum(r.get("updated", 0) for r in results)
         total_pruned = sum(r.get("pruned", 0) for r in results)
