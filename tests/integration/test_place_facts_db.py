@@ -89,3 +89,15 @@ def test_plan_goes_only_where_it_is_open(client, collect):  # noqa: F811
     tuesday = visits(start_date="2027-04-06")[0]
     assert name not in tuesday or tuesday[name]["start_time"] >= "11:00"
     assert "定休日は、出発日を入れると確認します" in visits()[1] or name not in visits()[0]
+
+
+def test_a_plan_knows_the_day_off_that_moved_behind_a_holiday(client, collect):  # noqa: F811
+    def visits(day):
+        plan = client.post("/api/v1/planner/generate", json={
+            "origin": "大阪", "purpose": "絶景", "budget": None, "max_spots": 4, "start_date": day}).json()
+        return [i["label"].split(": ")[1] for i in plan["items"] if i["kind"] == "spot"]
+
+    name = visits("2027-03-22")[0]          # a Monday, and 振替休日
+    collect(_fact(_spot(client, name), opening_hours='Tu-Su 06:00-23:00; Mo off "祝日なら翌日"; PH 06:00-23:00'))
+    assert name in visits("2027-03-22") and name not in visits("2027-03-23") and name in visits("2027-03-24")
+    assert name not in visits("2027-03-29")
