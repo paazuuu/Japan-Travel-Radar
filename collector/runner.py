@@ -13,6 +13,7 @@ import deduplicator as dedup
 from facts import Fact, apply
 from normalizer import normalize, normalize_name
 from presets import load_presets
+from sources import checked
 from sources import build_sources
 from sources.base import SourceAdapter
 from sources.commons import find_photos
@@ -50,8 +51,12 @@ def run_source(conn, source: SourceAdapter, pref_map, known) -> dict:
         dbmod.log_error(conn, run_id, source.key, etype, msg)
         errors += 1
 
+    closed = checked.read()["closed"]
     for record in records:
         fetched += 1
+        if checked.is_closed(record, closed):    # not "seen", so one we have is hidden below
+            skipped += 1
+            continue
         try:
             spot = normalize(record, source.tier)
             if spot.external_id:
@@ -186,7 +191,7 @@ def main() -> int:
         # First of all, so that a new site has places to eat at once and without a network.
         print(f"[collector] bundled restaurants added: {load_presets(conn, pref_map)}", flush=True)
         results = []
-        facts: list[Fact] = []
+        facts: list[Fact] = checked.price_facts(checked.read())    # first: they come before equals
         for source in build_sources():
             res = run_source(conn, source, pref_map, known)
             results.append(res)

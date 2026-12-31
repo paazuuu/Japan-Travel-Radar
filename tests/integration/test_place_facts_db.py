@@ -35,7 +35,7 @@ def collect(client, admin):  # noqa: F811
 
 
 def _spot(client, name):  # noqa: F811
-    spot = next(s for s in client.get("/api/v1/spots?limit=200").json() if s["name"] == name)
+    spot = next(s for s in client.get("/api/v1/spots/pins").json() if s["name"] == name)
     return client.get(f"/api/v1/spots/{spot['id']}").json()
 
 

@@ -68,7 +68,7 @@ def test_checkup_is_for_admins(client):  # noqa: F811
 
 
 def test_famous_places_come_before_those_with_more_tags(client, db):  # noqa: F811
-    """A science museum is 歴史 and 文化, Kiyomizu-dera only 歴史: that does not make it the better trip."""
+    """A history museum is 歴史 and 文化, Kiyomizu-dera only 歴史: that does not make it the better trip."""
     from app.routers import planner
     from app.schemas import PlanRequest
 

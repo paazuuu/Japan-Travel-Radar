@@ -7,7 +7,8 @@ visiting them. So a new site has places to rank and plan with at once. Rows
 marked `known` only add facts to places that other bundled files already have.
 
 `shown` is the everyday name (銀閣寺 for 慈照寺) and `at` a position that corrects
-a misprint in the list.
+a misprint in the list. A list marked `fixed` names cultural properties, not
+places to visit; its few rows are kept as they are.
 
 Refresh the file from the current lists (the choice of places stays):
     python -m sources.municipal_sights
@@ -48,7 +49,12 @@ def read(path: str = FILE) -> dict:
         return json.load(fh)
 
 
-def to_records(data: dict) -> list[RawRecord]:
+def _page(row: dict, source: dict) -> str:
+    """The page about the place itself where there is one, else that of the list."""
+    return f"{source['page']}/{row['osm']}" if "osm" in row else source["page"]
+
+
+def to_records(data: dict, source_key: str = "municipal_sights") -> list[RawRecord]:
     out = []
     for row in data["sights"]:
         if row["kind"] == "known":
@@ -57,10 +63,10 @@ def to_records(data: dict) -> list[RawRecord]:
         shown = row.get("shown", row["name"])
         others = [n for n in dict.fromkeys([row["name"], *_aliases(shown), *_aliases(row["name"])]) if n != shown]
         out.append(RawRecord(
-            source_key=MunicipalSightsSource.key, external_id=f"{row['list']}/{row['name']}", name=shown, url=source["page"],
+            source_key=source_key, external_id=row.get("osm") or f"{row['list']}/{row['name']}", name=shown, url=_page(row, source),
             lat=row["lat"], lng=row["lng"], category=KINDS[row["kind"]], subcategory=row["kind"],
             prefecture_code=row["prefecture"], license_note=source["credit"],
-            extra={"aliases": others, "other_names": others},
+            extra={"aliases": others, "other_names": others, **({"wikidata": row["wikidata"]} if "wikidata" in row else {})},
         ))
     return out
 
@@ -75,8 +81,8 @@ def to_facts(data: dict, today: date | None = None) -> list[Fact]:
         if "price" in values:
             values["price"] = tuple(values["price"])
         out.append(Fact(names=[row["name"], *([row["shown"]] if "shown" in row else [])], lat=row["lat"], lng=row["lng"],
-                        source=source["credit"], url=source["page"], as_of=source["as_of"],
-                        priority=priority(source["as_of"], today), bundled=True, **values))
+                        source=source["credit"], url=_page(row, source), as_of=source["as_of"],
+                        priority=priority(source["as_of"], today), bundled=True, wikidata_id=row.get("wikidata"), **values))
     return out
 
 
@@ -86,6 +92,10 @@ def rebuild(old: dict, lists: list[tuple[dict, list[Fact]]]) -> tuple[dict, list
     new: dict = {"lists": {}, "sights": []}
     missing = []
     for row in old["sights"]:
+        if old["lists"].get(row["list"], {}).get("fixed"):    # not a 観光施設一覧: nothing to read again
+            new["lists"][row["list"]] = old["lists"][row["list"]]
+            new["sights"].append(row)
+            continue
         ds, facts = found.get(row["list"], (None, {}))
         if (fact := facts.get(row["name"])) is None:
             missing.append(row["name"])
@@ -114,6 +124,7 @@ class MunicipalSightsSource(SourceAdapter):
     tier = 1
     prunes = True
     source_url = "https://data.bodik.jp/"
+    file = FILE
     license_note = "各自治体のオープンデータ（CC BY 4.0）を加工して作成"
 
     def __init__(self) -> None:
@@ -121,9 +132,9 @@ class MunicipalSightsSource(SourceAdapter):
         self.bundled_facts: list[Fact] = []
 
     def fetch(self) -> list[RawRecord]:
-        data = read()
+        data = read(self.file)
         self.bundled_facts = to_facts(data)
-        return to_records(data)
+        return to_records(data, self.key)
 
 
 def main() -> None:

@@ -49,8 +49,8 @@ def match_key(name: str) -> str:
     return _IGNORED.sub("", name).translate(_VARIANTS)
 
 
-# 大阪城天守閣 = 大阪城, 元離宮二条城 = 二条城: words that add no other place.
-_AFFIXES = re.compile(r"^(?:元離宮|特別史跡|史跡|国宝|名勝|世界遺産)|(?:天守閣?)$")
+# 大阪城天守閣 = 大阪城, 元離宮二条城 = 二条城, 竹田城跡 = 竹田城: words that add no other place.
+_AFFIXES = re.compile(r"^(?:元離宮|特別史跡|史跡|国宝|名勝|世界遺産)|(?:天守閣?|(?<=城)跡)$")
 
 
 def place_key(name: str) -> str:

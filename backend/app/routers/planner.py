@@ -83,7 +83,7 @@ def _candidate_spots(db: Session, req: PlanRequest, origin: tuple[float, float],
 
     A purpose is a theme (絶景), a kind of place (お寺), or else a word to look for.
 
-    How many of the tags a place has says little: a science museum is both 歴史 and
+    How many of the tags a place has says little: a history museum is both 歴史 and
     文化, Kiyomizu-dera only 歴史. So one is enough, and the first, which is what was
     asked for by name, counts for a little more than the related ones.
 
