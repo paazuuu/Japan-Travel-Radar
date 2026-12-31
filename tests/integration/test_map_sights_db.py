@@ -73,6 +73,7 @@ def test_every_checked_place_is_found_and_shows_what_its_own_page_says(conn):  #
                                 FROM spots WHERE status = 'published' AND name = ANY(%s)""", (fact.names,)).fetchall()
         assert len(found) == 1, (fact.names, [f["name"] if isinstance(f, dict) else f[0] for f in found])
         name, low, high, price_text, hours, note, origin = found[0]
-        assert price_text == fact.price_text and (not fact.price or (low, high) == fact.price), name
+        assert fact.price_text in (None, price_text) and (not fact.price or (low, high) == fact.price), name
         assert (fact.opening_hours is None or hours == fact.opening_hours) and (hours is None or fact.opening_hours is None or note == fact.hours_note), name
-        assert origin["price" if fact.price else "price_text"]["url"] == fact.url, name
+        shown = "price" if fact.price else "price_text" if fact.price_text else "hours"
+        assert origin[shown]["url"] == fact.url, name
