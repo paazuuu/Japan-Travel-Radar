@@ -101,7 +101,7 @@ def test_hours_credit_the_town_and_say_how_old_they_are(client):  # noqa: F811
     assert "京都府" in spot["facts"]["hours"]["source"] and spot["facts"]["hours"]["as_of"] < "2027"
 
 
-@pytest.mark.parametrize("origin, purpose, within_km", [("奈良", "歴史", 15), ("和歌山", "歴史", 15), ("和歌山", "絶景", 25), ("京都", "お寺", 15)])
+@pytest.mark.parametrize("origin, purpose, within_km", [("奈良", "歴史", 15), ("和歌山", "歴史", 15), ("神戸", "歴史", 15), ("姫路", "歴史", 15), ("和歌山", "絶景", 25), ("京都", "お寺", 15)])
 def test_a_day_trip_stays_in_the_area(client, origin, purpose, within_km):  # noqa: F811
     from app.planner.engine import haversine_m
 

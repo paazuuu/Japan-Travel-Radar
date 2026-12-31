@@ -103,3 +103,10 @@ def test_a_character_in_a_name_is_no_mountain_and_no_sea():
         assert tags(name) == {"山", "自然"}, name
     assert "海" in tags("天保山大観覧車", "大阪湾を望む大観覧車。") and "海" in tags("せんなん里海公園") and "海" in tags("海遊館")
     assert "海" not in tags("区民センター", "大阪市港区にある。")
+
+
+def test_a_science_museum_is_not_about_history():
+    for name in ("大阪市立科学館", "伊丹市昆虫館", "明石市立天文科学館", "大阪市立自然史博物館"):
+        tags = analyze(name, "", "culture", "museum").tags
+        assert "歴史" not in tags and "文化" in tags, name
+    assert "歴史" in analyze("神戸市立博物館", "", "culture", "museum").tags

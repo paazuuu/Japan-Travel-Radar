@@ -15,7 +15,7 @@ import re
 from dataclasses import asdict, dataclass, field
 
 # Bump when the rules change: rows from older rules are then analysed again.
-MODEL_ID = "rule-based/v5"
+MODEL_ID = "rule-based/v6"
 
 # Words that say what is special about a place. They are clear enough to be looked
 # for in a long description, which the rules below are not: there, 海 is found in
@@ -148,6 +148,10 @@ def _match(text: str, rules) -> list[str]:
     return hits
 
 
+# A museum is about history unless it says that it is about something else.
+_SCIENCE = re.compile("科学館|科学博物館|昆虫|天文|自然史|自然博物館|ジオパーク|コーヒー")
+
+
 def analyze(name: str, description: str | None = None,
             category: str | None = None, subcategory: str | None = None) -> AnalysisResult:
     """Rule-based classification. Deterministic and side-effect free."""
@@ -159,6 +163,8 @@ def analyze(name: str, description: str | None = None,
     tags = _match(text, _TAG_RULES) + _match(full, _THEME_RULES)
     tags += [t for t, kinds in _TAGS_BY_KIND.items() if kind in kinds]
     tags += [t for t, pattern in _TAG_PATTERNS.items() if pattern.search(text)]
+    if _SCIENCE.search(name):
+        tags = [t for t in tags if t != "歴史"]
     if "山" in tags:
         tags.append("自然")
     if _ISLAND.search(_PLACE_NAMES.sub("", name)):

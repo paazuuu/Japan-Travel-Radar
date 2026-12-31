@@ -404,7 +404,7 @@ def test_ranking_over_a_period_uses_the_average(client):
     from sqlalchemy import text
     from app.db import SessionLocal
 
-    near = {"prefecture": "28"}   # few enough places that a halved score still makes the list
+    near = {"prefecture": "30"}   # few enough places that a halved score still makes the list
     top = client.get("/api/v1/rankings/trending", params=near).json()[0]
     with SessionLocal() as db:
         add = text("""INSERT INTO trend_scores (spot_id, score_date, trend_score, growth_score, engagement_score, recency_score,
@@ -545,7 +545,7 @@ def test_spot_edit_rejects_bad_values(admin, body):
 
 
 def test_spot_edit_can_clear_a_field(admin):
-    item = next(s for s in admin("GET", "/api/v1/admin/spots?limit=200").json()["items"] if not s["source_key"])
+    item = next(s for s in admin("GET", "/api/v1/admin/spots?q=清水寺").json()["items"] if not s["source_key"])
     url = f"/api/v1/admin/spots/{item['id']}"
     before = admin("GET", url).json()
     admin("PATCH", url, json={"description": None})
