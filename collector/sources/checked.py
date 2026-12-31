@@ -1,14 +1,16 @@
 """What was checked by hand because the open data is behind.
 
 `data/checked.json` lists places that have closed for good (the map keeps them
-for months) and prices that have changed. Each entry names the page it was
-checked on. Remove an entry once the open data has caught up.
+for months) and what the places themselves say about admission and hours. Each
+entry names the page it was checked on and when. A notice is shown until its
+last day. Remove an entry once the open data has caught up.
 """
 
 from __future__ import annotations
 
 import json
 import os
+from datetime import date
 
 from facts import MUNICIPAL, Fact
 from records import RawRecord
@@ -26,6 +28,16 @@ def is_closed(record: RawRecord, closed: list[dict]) -> bool:
     return any(c["wikidata"] in ids or c["name"] == record.name for c in closed)
 
 
-def price_facts(data: dict) -> list[Fact]:
-    return [Fact(names=[p["name"]], lat=p["lat"], lng=p["lng"], source=p["credit"], url=p["page"], priority=MUNICIPAL,
-                 price=tuple(p["price"]), price_text=p["price_text"], as_of=p["as_of"]) for p in data["prices"]]
+def facts(data: dict, today: date | None = None) -> list[Fact]:
+    """What was checked, with those notices that are not over yet."""
+    day = (today or date.today()).isoformat()
+
+    def text(row: dict, column: str) -> str | None:
+        notices = [n["text"] for n in row.get("notices", ()) if n.get("on", "hours_note") == column and n["until"] >= day]
+        return "。".join(filter(None, [row.get(column), *notices])) or None
+
+    return [Fact(names=row["names"], lat=row["lat"], lng=row["lng"], source=row["credit"], url=row["page"], priority=MUNICIPAL,
+                 price=tuple(row["price"]) if "price" in row else None, price_text=row.get("price_text"),
+                 opening_hours=row.get("opening_hours"), hours_note=text(row, "hours_note"),
+                 access_text=text(row, "access_text"), as_of=row["as_of"])
+            for row in data["facts"]]
