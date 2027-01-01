@@ -114,7 +114,7 @@ export default async function SpotDetail({
         <aside className="info" aria-label="訪れる前に">
           {at && <RouteMap stops={[at]} label={`${spot.name}の位置`} />}
           <dl className="facts-table">
-            <div><dt>料金</dt><dd>{price ?? "不明"}{spot.price_text && <p>{spot.price_text}</p>}</dd></div>
+            <div><dt>料金</dt><dd>{price ?? (spot.price_text ? null : "不明")}{spot.price_text && <p>{spot.price_text}</p>}</dd></div>
             <div><dt>営業時間</dt>
               <dd>
                 {spot.hours_today ? `今日 ${spot.hours_today}` : spot.hours_note ? null : "不明"}

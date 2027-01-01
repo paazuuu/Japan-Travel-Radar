@@ -87,7 +87,7 @@ def test_what_was_checked_is_complete_and_from_the_places_own_pages():
     for r in rows:
         name = r["names"][0]
         assert r["page"].startswith("https://") and "公式" in r["credit"] and date.fromisoformat(r["as_of"]), name
-        assert ("price_text" in r or "opening_hours" in r) and ("price" not in r or 0 <= r["price"][0] <= r["price"][1]), name
+        assert {"price_text", "opening_hours", "hours_note"} & r.keys() and ("price" not in r or 0 <= r["price"][0] <= r["price"][1]), name
         assert r.get("official_url", "https://").startswith("https://"), name
         assert "opening_hours" not in r or hours.is_valid(r["opening_hours"]), name
         assert all(date.fromisoformat(n["until"]) and n.get("on", "hours_note") in ("hours_note", "access_text") for n in r.get("notices", ())), name
@@ -127,6 +127,23 @@ def test_checked_hours_in_kyoto_and_osaka():
     assert (on("京都国立博物館", 2027, 1, 1), on("京都国立博物館", 2027, 1, 2), on("京都国立博物館", 2027, 1, 8)) == ("休み", "9:30〜17:00", "9:30〜20:00")
     assert (on("大阪歴史博物館", 2027, 1, 5), on("大阪歴史博物館", 2027, 2, 23), on("大阪歴史博物館", 2027, 2, 24)) == ("休み", "9:30〜17:00", "休み")
     assert (on("国立民族学博物館", 2027, 5, 5), on("国立民族学博物館", 2027, 5, 6)) == ("10:00〜17:00", "休み")  # named on its page
+
+
+def test_checked_hours_in_shiga_and_wakayama():
+    def on(name, *day):
+        text = next(r["opening_hours"] for r in checked.read()["facts"] if name in r["names"])
+        return hours.times_text(hours.on(text, date(*day)))
+
+    # Closed on the weekday after every holiday, as on the calendar of 草津宿本陣.
+    assert [on("草津宿本陣", 2027, *d) for d in ((1, 4), (1, 11), (1, 12), (2, 11), (2, 12), (3, 22), (3, 23))] == [
+        "休み", "9:00〜17:00", "休み", "9:00〜17:00", "休み", "9:00〜17:00", "休み"]
+    assert [on("水生植物公園みずの森", 2027, *d) for d in ((2, 23), (3, 2), (3, 14), (7, 18), (7, 20))] == [
+        "9:30〜16:00", "9:00〜17:00", "休み", "7:00〜17:00", "休み"]
+    assert [on("ブルーメの丘", 2027, *d) for d in ((1, 1), (1, 5), (1, 6), (1, 9), (3, 3), (11, 3), (11, 4))] == [
+        "休み", "10:00〜16:00", "休み", "10:00〜16:00", "休み", "10:00〜17:00", "休み"]
+    assert [on("醒井養鱒場", 2027, *d) for d in ((1, 5), (1, 6), (1, 9), (8, 4))] == ["9:30〜16:00", "休み", "8:30〜16:00", "不明"]
+    assert [on("びわ湖バレイ", 2027, *d) for d in ((3, 22), (3, 23), (6, 1))] == ["8:30〜17:00", "休み", "不明"]
+    assert [on("潮岬灯台", 2027, *d) for d in ((2, 7), (3, 7))] == ["9:00〜12:00、13:00〜16:30", "8:30〜12:00、13:00〜17:00"]
     assert (on("万博記念公園", 2027, 1, 1), on("万博記念公園", 2027, 1, 2), on("万博記念公園", 2027, 1, 6)) == ("休み", "9:30〜17:00", "休み")
     assert (on("大阪くらしの今昔館", 2027, 1, 5), on("大阪くらしの今昔館", 2027, 1, 6), on("大阪くらしの今昔館", 2027, 2, 24)) == ("休み", "10:00〜17:00", "10:00〜17:00")
     assert (on("大阪市立東洋陶磁美術館", 2027, 4, 16), on("大阪市立東洋陶磁美術館", 2027, 4, 17)) == ("休み", "9:30〜17:00")
