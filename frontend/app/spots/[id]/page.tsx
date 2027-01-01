@@ -47,6 +47,13 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return { title: spot.name, description, openGraph: { title: spot.name, description, type: "article", images } };
 }
 
+/** Bundled places whose position was worked out from an address or a name on the national map. */
+function positionNote(source: string): string | null {
+  if (source.startsWith("https://nlftp.mlit.go.jp/isj/")) return "（国土交通省の位置参照情報を加工。住所から求めた位置なので、200mほどずれることがあります）";
+  if (source.startsWith("https://maps.gsi.go.jp/")) return "（国土地理院の地図を加工。地図に書かれた名前の位置なので、200mほどずれることがあります）";
+  return null;
+}
+
 export default async function SpotDetail({
   params,
 }: {
@@ -125,7 +132,7 @@ export default async function SpotDetail({
           </div>
           <div className="sources">
             <Sources facts={spot.facts} />
-            {spot.source_url && <div>場所の情報: <a href={spot.source_url} target="_blank" rel="noreferrer">出典</a>{spot.source_url.startsWith("https://nlftp.mlit.go.jp/isj/") && "（国土交通省の位置参照情報を加工。住所から求めた位置なので、200mほどずれることがあります）"}</div>}
+            {spot.source_url && <div>場所の情報: <a href={spot.source_url} target="_blank" rel="noreferrer">出典</a>{positionNote(spot.source_url)}</div>}
           </div>
         </aside>
 

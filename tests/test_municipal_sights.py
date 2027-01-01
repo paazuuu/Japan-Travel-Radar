@@ -27,8 +27,8 @@ def test_bundled_sights_are_complete_credited_and_in_their_prefecture():
     for r in records:
         south, west, north, east = BOUNDS[r.prefecture_code]
         assert south < r.lat < north and west < r.lng < east, r.name
-        assert any(name in r.license_note for name in ("Creative Commons Attribution", "CC-BY-4.0", "Public Data License", "国土交通省")), r.name
-        assert r.url.startswith(("https://data.bodik.jp/dataset/", "https://nlftp.mlit.go.jp/isj/")), r.name
+        assert any(name in r.license_note for name in ("Creative Commons Attribution", "CC-BY-4.0", "Public Data License", "国土交通省", "公共データ利用規約")), r.name
+        assert r.url.startswith(("https://data.bodik.jp/dataset/", "https://nlftp.mlit.go.jp/isj/", "https://maps.gsi.go.jp/")), r.name
         assert validate(normalize(r, 1))[1] == "published"
     assert len({match_key(r.name) for r in records}) == len({r.external_id for r in records}) == len(records)
 
@@ -61,6 +61,8 @@ def test_positions_worked_out_from_an_address_say_so():
     ours = [r for r in ms.to_records(ms.read()) if r.external_id.startswith("address:")]
     assert {"元興寺", "多賀大社", "熊野速玉大社"} <= {r.name for r in ours}
     assert all("国土交通省" in r.license_note and "住所から" in r.license_note for r in ours)
+    from_the_map = {r.name for r in ms.to_records(ms.read()) if r.external_id.startswith("map:") and "国土地理院" in r.license_note}
+    assert {"興福寺", "熊野本宮大社", "MIHO MUSEUM"} <= from_the_map
 
 
 def test_refreshing_keeps_the_choice_and_names_what_is_gone():
