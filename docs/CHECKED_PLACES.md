@@ -8,7 +8,7 @@ cd collector && python -m sources.checked > ../docs/CHECKED_PLACES.md
 
 名前を押すと、確かめたページが開く。サイトを動かしていれば、管理画面の「公式ページ」（`/admin/pages`）で、変わったページが分かる。
 
-## 料金と営業時間（121か所）
+## 料金と営業時間（122か所）
 
 | 場所 | 料金 | 営業時間 | 注意 | 確かめた日 |
 |---|---|---|---|---|
@@ -128,6 +128,7 @@ cd collector && python -m sources.checked > ../docs/CHECKED_PLACES.md
 | [根来寺](https://www.negoroji.org/keidai-annai.html) | 中学生以上 500円、小学生以下 無料 | Apr-Oct 09:10-16:30; Nov-Mar 09:10-16:00 | 10月下旬は、大師堂・大塔・大伝法堂を見られないことがある。2027年1月1〜5日は入山無料（大塔・大伝法堂は 300円）（2027-01-05 まで表示） | 2026-12-31 |
 | [高野山霊宝館](https://reihokan.or.jp/riyo/) | 一般 1,300円、高校生・大学生 800円、小中学生 600円 | 09:00-17:00; Dec 29-Jan 03 unknown "年末年始"; 2026 Dec 28-2026 Dec 31 off | 入館は16:30まで。展示替えの休みもある | 2026-12-31 |
 | [くじらの博物館](https://www.kujirakan.jp/use/) | 高校生以上 1,800円、小中学生 900円、70歳以上 1,700円 | 08:30-17:00 | 天気などで休むことがある | 2026-12-31 |
+| [南方熊楠記念館](https://www.minakatakumagusu-kinenkan.jp/how_to_use/open) | 高校生以上 700円、小中学生 300円 | Fr-We 09:00-17:00; Th off; Dec 31-Jan 01 off | 入館は16:30まで。春休み・夏休み・大型連休は木曜も開く | 2026-12-31 |
 | [三段壁](https://sandanbeki.com/cave/) | 見るだけなら無料。三段壁洞窟 中学生以上 1,500円、小学生 750円 | — | — | 2026-12-31 |
 | [那智の滝](https://kumanonachitaisha.or.jp/pavilion/waterfall/) | 滝を見るのは無料。滝の近くの舞台（御瀧拝所）は 大人 500円、小中学生 200円 | — | 舞台は8:00〜16:00 | 2026-12-31 |
 | [熊野那智大社](https://kumanonachitaisha.or.jp/pavilion/houmotsuden/) | 参拝は無料。宝物殿は 大人 300円、小人 200円 | — | 受付はおおむね8:00〜16:30。宝物殿は8:30〜15:30で、水曜休み | 2026-12-31 |

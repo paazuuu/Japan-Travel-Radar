@@ -308,6 +308,7 @@
 {"list": "address:isj-23.0a", "name": "熊野速玉大社", "kind": "shrine", "prefecture": "30", "lat": 33.732177, "lng": 135.983673},
 {"list": "address:isj-23.0a", "name": "闘鶏神社", "kind": "shrine", "prefecture": "30", "lat": 33.729334, "lng": 135.383783},
 {"list": "address:isj-23.0a", "name": "藤白神社", "kind": "shrine", "prefecture": "30", "lat": 34.144891, "lng": 135.208297},
+{"list": "address:isj-23.0a", "name": "南方熊楠記念館", "kind": "museum", "prefecture": "30", "lat": 33.693448, "lng": 135.336621},
 {"list": "address:isj-23.0a", "name": "粉河寺", "kind": "temple", "prefecture": "30", "lat": 34.28202, "lng": 135.406619},
 {"list": "address:isj-23.0a", "name": "慈尊院", "kind": "temple", "prefecture": "30", "lat": 34.2945, "lng": 135.549748},
 {"list": "address:isj-23.0a", "name": "長保寺", "kind": "temple", "prefecture": "30", "lat": 34.109511, "lng": 135.16562},
@@ -344,5 +345,19 @@
 {"list": "map:gsi-bvmap", "name": "和歌山県立博物館", "kind": "museum", "prefecture": "30", "lat": 34.224502, "lng": 135.171664},
 {"list": "map:gsi-bvmap", "name": "稲むらの火の館", "kind": "museum", "prefecture": "30", "lat": 34.025948, "lng": 135.173104},
 {"list": "map:gsi-bvmap", "name": "潮岬灯台", "kind": "viewpoint", "prefecture": "30", "lat": 33.437583, "lng": 135.754334},
-{"list": "map:gsi-bvmap", "name": "龍神温泉", "kind": "hotspring", "prefecture": "30", "lat": 33.955778, "lng": 135.562277}
+{"list": "map:gsi-bvmap", "name": "龍神温泉", "kind": "hotspring", "prefecture": "30", "lat": 33.955778, "lng": 135.562277},
+{"list": "map:gsi-bvmap", "name": "大和葛城山", "kind": "mountain", "prefecture": "29", "lat": 34.456169, "lng": 135.68229},
+{"list": "map:gsi-bvmap", "name": "大台ヶ原", "kind": "scenery", "prefecture": "29", "lat": 34.180097, "lng": 136.09786},
+{"list": "map:gsi-bvmap", "name": "メタセコイア並木", "kind": "scenery", "prefecture": "25", "lat": 35.477134, "lng": 136.035976},
+{"list": "map:gsi-bvmap", "name": "滋賀農業公園ブルーメの丘", "kind": "park", "prefecture": "25", "shown": "ブルーメの丘", "lat": 35.013472, "lng": 136.280031},
+{"list": "map:gsi-bvmap", "name": "醒井養鱒場", "kind": "park", "prefecture": "25", "lat": 35.300657, "lng": 136.338213},
+{"list": "map:gsi-bvmap", "name": "水生植物公園みずの森", "kind": "garden", "prefecture": "25", "lat": 35.074493, "lng": 135.941627},
+{"list": "map:gsi-bvmap", "name": "石塔寺", "kind": "temple", "prefecture": "25", "lat": 35.070037, "lng": 136.211371},
+{"list": "map:gsi-bvmap", "name": "正法寺", "kind": "temple", "prefecture": "25", "shown": "岩間寺", "lat": 34.932876, "lng": 135.878767},
+{"list": "map:gsi-bvmap", "name": "水口城跡", "kind": "castle-ruins", "prefecture": "25", "lat": 34.970362, "lng": 136.164671},
+{"list": "map:gsi-bvmap", "name": "弘法大師廟", "kind": "temple", "prefecture": "30", "shown": "高野山 奥之院", "lat": 34.223058, "lng": 135.605723},
+{"list": "map:gsi-bvmap", "name": "大斎原", "kind": "shrine", "prefecture": "30", "lat": 33.833849, "lng": 135.774541},
+{"list": "map:gsi-bvmap", "name": "興国寺", "kind": "temple", "prefecture": "30", "lat": 33.977282, "lng": 135.125407},
+{"list": "map:gsi-bvmap", "name": "白崎海洋公園", "kind": "scenery", "prefecture": "30", "lat": 33.976461, "lng": 135.070719},
+{"list": "map:gsi-bvmap", "name": "奇絶峡", "kind": "scenery", "prefecture": "30", "lat": 33.778487, "lng": 135.413218}
 ]}
