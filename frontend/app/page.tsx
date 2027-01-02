@@ -153,6 +153,18 @@ export default async function Home() {
                 </li>
               )] : [];
             })}
+            <li key="learn">
+              <Link href="/learn" className="guide-row">
+                <h3 className="name">勉強になる場所</h3>
+                <p className="place-text">歴史や世界の中での意味、学校で習う内容とのつながり、その場所のよさ。時代や興味から選べます。</p>
+              </Link>
+            </li>
+            <li key="rides">
+              <Link href="/rides" className="guide-row">
+                <h3 className="name">自転車で旅する</h3>
+                <p className="place-text">琵琶湖や淡路島の一周、川ぞい、峠ごえ。地図、距離、登り、道中の見どころと、自転車でこそ行きたい景色です。</p>
+              </Link>
+            </li>
           </ul>
         </Section>
       )}

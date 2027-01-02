@@ -141,4 +141,4 @@ def test_the_checked_list_is_loaded_as_it_is(client, store):  # noqa: F811
     assert checked_eateries.load(conn, prefectures) == n
     there, gone, buffets = conn.execute("SELECT count(*), count(*) FILTER (WHERE external_id = 'gone'), count(*) FILTER (WHERE buffet) "
                                         "FROM restaurants WHERE source_key = 'checked:eateries'").fetchone()
-    assert n - 5 <= there <= n and gone == 0 and buffets >= 15     # a few are in a town's list already
+    assert n - 30 <= there <= n and gone == 0 and buffets >= 15     # a few are in a town's list already

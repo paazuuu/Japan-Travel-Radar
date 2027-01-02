@@ -29,7 +29,9 @@ def test_bundled_sights_are_complete_credited_and_in_their_prefecture():
         assert south < r.lat < north and west < r.lng < east, r.name
         assert any(name in r.license_note for name in ("Creative Commons Attribution", "CC-BY-4.0", "Public Data License", "国土交通省", "公共データ利用規約", "の地図で確認")), r.name
         assert r.url.startswith(("https://data.bodik.jp/dataset/", "https://nlftp.mlit.go.jp/isj/", "https://maps.gsi.go.jp/",
-                                 "https://www.e-shigaraki.org/", "https://www.wakayama-kanko.or.jp/")), r.name
+                                 "https://www.e-shigaraki.org/", "https://www.wakayama-kanko.or.jp/", "https://www.ine-kankou.jp/",
+                                 "https://www.awajishima-kanko.jp/", "https://nachikan.jp/", "https://osaka-info.jp/",
+                                 "https://www.hyogo-tourism.jp/", "https://www.biwako-visitors.jp/")), r.name
         assert validate(normalize(r, 1))[1] == "published"
     assert len({match_key(r.name) for r in records}) == len({r.external_id for r in records}) == len(records)
 

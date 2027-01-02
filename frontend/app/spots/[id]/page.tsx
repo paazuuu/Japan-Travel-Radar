@@ -12,6 +12,7 @@ import { prefectureAt } from "../../../lib/kansai";
 import { seasonLabel } from "../../../lib/labels";
 import { SpotActions } from "../../../components/SpotActions";
 import { Weather } from "../../../components/Weather";
+import { LessonText } from "../../../components/LessonText";
 import { GuideText } from "../../../components/GuideText";
 
 const FACT_LABELS: Record<string, string> = {
@@ -140,6 +141,7 @@ export default async function SpotDetail({
 
         <div>
           {spot.guide && <GuideText guide={spot.guide} />}
+          {spot.lesson && <LessonText lesson={spot.lesson} />}
           {at && <Suspense fallback={null}><Weather lat={at.lat} lng={at.lng} /></Suspense>}
           {((nearbyFood ?? []).length > 0 || (hasShopSearch && at)) && (
             <section>

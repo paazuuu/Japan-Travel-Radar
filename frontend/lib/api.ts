@@ -53,6 +53,26 @@ export interface Guide {
   sources: { label: string; url: string; opened: boolean }[];
   as_of: string;
 }
+export interface LessonUnit { id: string; kind: "era" | "topic"; label: string; grade: string; text: string; url: string }
+export interface LessonReader { id: string; label: string }
+/** What a place means in history, at school and in the world, and for whom it is worth a visit. */
+export interface Lesson {
+  meaning: string;
+  world?: string | null;
+  heritage: boolean;
+  charm: string;
+  see: string;
+  units: LessonUnit[];
+  who: LessonReader[];
+  sources: Guide["sources"];
+  as_of: string;
+}
+export interface LessonListItem extends Pick<Lesson, "heritage" | "charm" | "units" | "who"> {
+  id: string;
+  name: string;
+  prefecture_code?: string | null;
+  prefecture?: string | null;
+}
 export interface GuideListItem {
   id: string;
   name: string;
@@ -69,6 +89,7 @@ export interface GuideListItem {
 
 export interface SpotDetail extends Spot {
   guide?: Guide | null;
+  lesson?: Lesson | null;
   hours_today?: string | null;
   hours_week: string[];
   hours_note?: string | null;
@@ -257,6 +278,9 @@ export const api = {
   facets: () => getPublic<Facets>("spots/facets"),
   guides: (theme: string) => getPublic<GuideListItem[]>(`guides?theme=${theme}`),
   guideThemes: () => getPublic<Facet[]>("guides/themes"),
+  lessons: () => getPublic<LessonListItem[]>("learn"),
+  rides: () => getPublic<{ rides: RideItem[]; views: RideView[]; as_of?: string | null }>("rides"),
+  ride: (id: string) => getPublic<Ride>(`rides/${encodeURIComponent(id)}`),
   spot: (id: string) => getPublic<SpotDetail>(`spots/${encodeURIComponent(id)}`),
   similarSpots: (id: string, limit = 6) =>
     getPublic<Spot[]>(`spots/${encodeURIComponent(id)}/similar?limit=${limit}`),
@@ -291,3 +315,21 @@ export function priceRange(min?: number | null, max?: number | null): string | n
 }
 
 export const yen = (n?: number | null) => (n == null ? "—" : `¥${n.toLocaleString()}`);
+
+export interface RideStop { name: string; lat?: number | null; lng?: number | null; text?: string | null; }
+export interface RideView extends RideStop {
+  pref: string; kind: string; why: string; station?: string | null; station_km?: number | null; care?: string | null;
+  page: string; label: string; opened: boolean; rides: string[];
+}
+export interface RideItem {
+  id: string; name: string; prefs: string[]; km: number; climb_m?: number | null; hours?: number | null;
+  level: number; shape: string; start: string; about: string; stops: RideStop[];
+}
+export interface RidePlace {
+  id: string; name: string; category?: string | null; lat: number; lng: number; price_min?: number | null; price_max?: number | null;
+  url?: string | null; off_m: number; km?: number | null; stop?: number | null;
+}
+export interface Ride extends RideItem {
+  how: string[]; care: string[]; line?: string | null; profile: [number, number][]; page: string; credit: string;
+  links: { label: string; url: string }[]; as_of: string; spots: RidePlace[]; food: RidePlace[];
+}

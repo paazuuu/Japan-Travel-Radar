@@ -182,6 +182,14 @@ class Guide(Base):
     as_of: Mapped[date] = mapped_column(Date)
 
 
+class Lesson(Base):
+    __tablename__ = "lessons"
+
+    spot_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("spots.id"), primary_key=True)
+    data: Mapped[dict] = mapped_column(JSONB)
+    as_of: Mapped[date] = mapped_column(Date)
+
+
 class Event(Base):
     __tablename__ = "events"
 

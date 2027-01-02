@@ -112,14 +112,112 @@ cd collector && python checked_eateries.py > ../docs/CHECKED_EATERIES.md
 | [琵琶湖ホテル レストラン ベルラーゴ](https://www.keihanhotels-resorts.co.jp/biwakohotel/restaurant/menu/bel_lago_buffet_lunch/) | ランチ：平日4,100円、土日祝4,300円（5歳〜小学生2,300円・2,400円、4歳以下無料）。ディナー7,400円 | Mo-Fr 11:30-15:00,17:30-21:00; Sa,Su,PH 11:30-13:00,13:30-15:00,17:30-21:00 | あり（レストランを使うと4時間無料） | あり | 2027-01-02 |
 | [ブルーメの丘 農村レストラン](https://www.blumenooka.jp/post-21771/) | 大人2,200円、小学生1,200円、3〜6歳700円 | Dec 05-Feb 28 11:00-15:30 | あり | あり | 2027-01-02 |
 
-## 京都府（2軒）
+## 京都府（100軒）
 
 | 店 | 料金 | 営業時間 | 駐車場 | 食べ放題 | 確かめた日 |
 |---|---|---|---|---|---|
 | [京都センチュリーホテル オールデイダイニング ラジョウ](https://www.keihanhotels-resorts.co.jp/kyoto-centuryhotel/restaurant/) | ランチ：平日6,500円、土日祝9,000円。ディナー：平日10,000円、土日祝13,000円（6歳以下無料） | Mo-Fr 11:30-15:00,17:30-21:30; Sa,Su,PH 11:30-13:00,13:30-15:00,17:00-21:30 | あり（約50台。3,000円以上の利用で3時間無料） | あり | 2027-01-02 |
 | [リーガロイヤルホテル京都 オールデイダイニング カザ](https://www.rihga.co.jp/kyoto/restaurant/list/kaza/) | ランチ：平日4,800円、土日祝5,800円。ディナー：平日6,500円、土日祝7,800円 | 11:30-13:00,13:30-15:00,17:30-19:00,19:30-21:00 | あり（ホテルの駐車場） | あり | 2027-01-02 |
+| [東華菜館 本店](https://www.tohkasaikan.com/main/shopinfo.html) | — | Mo-Fr 11:30-15:00,17:00-21:30; Sa,Su,PH 11:30-21:30 | — | — | 2027-01-02 |
+| [東華菜館 洛北店](https://www.tohkasaikan.com/rakuhoku/shopinfo.html) | 1人3,630円の料理がある | Mo,Tu,Fr 11:30-15:00,17:00-21:30; Sa,Su,PH 11:30-21:30 | あり（店の1階と契約駐車場） | — | 2027-01-02 |
+| [中国料理 皇家龍鳳（リーガロイヤルホテル京都）](https://www.rihga.co.jp/kyoto/restaurant/list/royalryuho/) | ランチ4,554円から、ディナー8,855円から | 11:30-15:30,17:00-21:30 | あり（117台。4,000円以上の利用で3時間無料） | — | 2027-01-02 |
+| [鼎泰豐 京都高島屋店](https://www.takashimaya.co.jp/kyoto/specialtystores/restaurant/shop/20005) | 平均予算 ランチ2,000円、ディナー3,000円 | 10:30-20:00 | — | — | 2027-01-02 |
+| [糖朝 京都高島屋店](https://www.takashimaya.co.jp/kyoto/specialtystores/restaurant/shop/70008) | 平均予算 ランチ1,600円、ディナー2,500円 | 11:00-21:30 | — | — | 2027-01-02 |
+| [香港私菜 リパルスベイ 淺水灣（京都高島屋）](https://www.takashimaya.co.jp/kyoto/specialtystores/restaurant/shop/70013) | 平均予算 昼1,600円、夜2,200円 | 11:00-21:30 | — | — | 2027-01-02 |
+| [551蓬莱 京都高島屋店](https://www.takashimaya.co.jp/kyoto/specialtystores/restaurant/shop/20008) | 平均予算 店内1,100円 | 10:30-20:00 | — | — | 2027-01-02 |
+| [ぎょうざ歩兵 京都高島屋店](https://www.takashimaya.co.jp/kyoto/specialtystores/restaurant/shop/10004) | ランチ550円〜1,500円くらい | — | — | — | 2027-01-02 |
+| [糀・幸福飯店（京都ポルタ）](https://www.porta.co.jp/shopguide/detail/56) | 昼1,000〜1,500円、夜2,000〜3,000円 | 08:00-22:00 | なし（京都駅ビル駐車場の割引の対象外） | — | 2027-01-02 |
+| [京料理 たん熊北店（リーガロイヤルホテル京都）](https://www.rihga.co.jp/kyoto/restaurant/list/tankuma/) | 昼3,289円から、夜8,855円から | Mo,Th,Fr,Sa,Su 11:30-14:30,17:00-21:00 | あり（117台。4,000円以上の利用で3時間無料） | — | 2027-01-02 |
+| [京料理 本家 たん熊（京都高島屋）](https://www.takashimaya.co.jp/kyoto/specialtystores/restaurant/shop/70002) | 平均予算 ランチ3,000円、ディナー5,000円 | 11:00-15:30,17:00-21:30 | — | — | 2027-01-02 |
+| [八起庵（京都高島屋）](https://www.takashimaya.co.jp/kyoto/specialtystores/restaurant/shop/70003) | 平均予算 昼1,700円、夜2,300円 | 11:00-21:30 | — | — | 2027-01-02 |
+| [有喜屋（京都高島屋）](https://www.takashimaya.co.jp/kyoto/specialtystores/restaurant/shop/70004) | 平均予算1,800円 | 11:00-15:30,17:00-21:30 | — | — | 2027-01-02 |
+| [京料理 光悦舗（京都高島屋7階）](https://www.takashimaya.co.jp/kyoto/specialtystores/restaurant/shop/70005) | 平均予算 ランチ2,400円、ディナー3,000円 | Mo-Fr 11:00-15:45,17:00-21:30; Sa,Su,PH 11:00-21:30 | — | — | 2027-01-02 |
+| [すし田 乾山（京都高島屋）](https://www.takashimaya.co.jp/kyoto/specialtystores/restaurant/shop/70006) | 平均予算 昼2,000円、夜2,700円 | 11:00-15:30,17:00-21:30 | — | — | 2027-01-02 |
+| [うなぎ 徳（京都高島屋）](https://www.takashimaya.co.jp/kyoto/specialtystores/restaurant/shop/70007) | 平均予算 昼2,300円、夜2,600円 | 11:00-15:00,17:00-21:30 | — | — | 2027-01-02 |
+| [天ぷら 新宿 つな八（京都高島屋）](https://www.takashimaya.co.jp/kyoto/specialtystores/restaurant/shop/70009) | 平均予算 昼2,500円、夜5,000円 | 11:00-21:30 | — | — | 2027-01-02 |
+| [三嶋亭（京都高島屋）](https://www.takashimaya.co.jp/kyoto/specialtystores/restaurant/shop/70011) | 平均予算 ランチ3,500円、ディナー6,000円 | 11:00-21:30 | — | — | 2027-01-02 |
+| [恵亭（京都高島屋）](https://www.takashimaya.co.jp/kyoto/specialtystores/restaurant/shop/70014) | 平均予算 昼1,400円、夜2,000円 | 11:00-21:30 | — | — | 2027-01-02 |
+| [京のカレーうどん 味味香（京都高島屋）](https://www.takashimaya.co.jp/kyoto/specialtystores/restaurant/shop/10005) | 平均予算1,000円 | — | — | — | 2027-01-02 |
+| [京都舞鶴港 活鮨（京都高島屋）](https://www.takashimaya.co.jp/kyoto/specialtystores/restaurant/shop/10015) | 平均予算2,500〜3,000円 | — | — | — | 2027-01-02 |
+| [京都一の傳（京都高島屋）](https://www.takashimaya.co.jp/kyoto/specialtystores/restaurant/shop/17675) | 平均予算2,300円 | 11:00-20:00 | — | — | 2027-01-02 |
+| [名代とんかつ かつくら（京都ポルタ）](https://www.porta.co.jp/shopguide/detail/1) | — | 11:00-22:00 | あり（京都駅ビル駐車場。1回5,000円以上で1時間無料） | — | 2027-01-02 |
+| [うなぎ四代目菊川（京都ポルタ）](https://www.porta.co.jp/shopguide/detail/2) | — | 11:00-22:00 | あり（京都駅ビル駐車場。1回5,000円以上で1時間無料） | — | 2027-01-02 |
+| [栄寿庵（京都ポルタ）](https://www.porta.co.jp/shopguide/detail/6) | — | 11:00-22:00 | あり（京都駅ビル駐車場。1回5,000円以上で1時間無料） | — | 2027-01-02 |
+| [金沢まいもん寿司 珠姫（京都ポルタ）](https://www.porta.co.jp/shopguide/detail/279) | — | 11:00-22:00 | あり（京都駅ビル駐車場。1回5,000円以上で1時間無料） | — | 2027-01-02 |
+| [萬重 小庵（京都ポルタ）](https://www.porta.co.jp/shopguide/detail/54) | 平均予算 昼1,700円、夜2,500円 | 11:00-22:00 | なし（京都駅ビル駐車場の割引の対象外） | — | 2027-01-02 |
+| [ハゲ天（京都ポルタ）](https://www.porta.co.jp/shopguide/detail/55) | 平均予算 昼1,500円、夜2,000円 | 11:00-22:00 | なし（京都駅ビル駐車場の割引の対象外） | — | 2027-01-02 |
+| [田ごと（京都ポルタ）](https://www.porta.co.jp/shopguide/detail/63) | 平均予算 昼1,250円、夜1,400円 | 11:00-22:00 | なし（京都駅ビル駐車場の割引の対象外） | — | 2027-01-02 |
+| [ニューすしセンター（京都ポルタ）](https://www.porta.co.jp/shopguide/detail/97) | 平均予算 昼1,300円、夜2,800円 | 11:00-22:00 | なし（京都駅ビル駐車場の割引の対象外） | — | 2027-01-02 |
+| [三喰撰酒 三重人（京都ポルタ）](https://www.porta.co.jp/shopguide/detail/100) | 平均予算 昼1,000〜2,500円、夜4,000〜5,000円 | 11:00-22:00 | なし（京都駅ビル駐車場の割引の対象外） | — | 2027-01-02 |
+| [みのるダイニング（京都ポルタ）](https://www.porta.co.jp/shopguide/detail/102) | 平均予算 昼1,500〜2,000円、夜2,000〜3,000円 | 11:00-22:00 | なし（京都駅ビル駐車場の割引の対象外） | — | 2027-01-02 |
+| [お好み焼はここやねん（京都ポルタ）](https://www.porta.co.jp/shopguide/detail/96) | 平均予算 昼980円から、夜1,500円から | 11:00-22:30 | なし（京都駅ビル駐車場の割引の対象外） | — | 2027-01-02 |
+| [ヒモノ照ラス＆スタンドヒモ子（京都ポルタ）](https://www.porta.co.jp/shopguide/detail/141) | 平均予算 昼1,150円、夜1,250円 | 11:00-22:00 | なし（京都駅ビル駐車場の割引の対象外） | — | 2027-01-02 |
+| [だし茶漬け えん（京都ポルタ）](https://www.porta.co.jp/shopguide/detail/92) | 平均予算1,000〜1,200円 | 10:00-22:00 | なし（京都駅ビル駐車場の割引の対象外） | — | 2027-01-02 |
+| [杵屋（京都ポルタ）](https://www.porta.co.jp/shopguide/detail/93) | 平均予算 昼800〜1,200円、夜800〜1,400円 | 11:00-22:00 | なし（京都駅ビル駐車場の割引の対象外） | — | 2027-01-02 |
+| [高台寺 松葉亭](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1263) | 茶がゆ2,970円、点心7,150円（予約）、懐石12,650円から（予約） | 11:30-15:00 | — | — | 2027-01-02 |
+| [京料理・湖国料理 井筒](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1264) | うな重2,800円から、松花堂弁当4,400円から（予約）、京会席11,000円から（予約） | Tu,We,Th,Fr,Sa,Su 11:30-15:00,17:00-21:00 | — | — | 2027-01-02 |
+| [貴船 喜らく](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1274) | — | 11:00-21:00 | — | — | 2027-01-02 |
+| [嵐山 熊彦](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1283) | 会席13,200円から（個室）、カウンターの会席26,400円から | Mo,Th,Fr,Sa,Su 11:30-21:00 | — | — | 2027-01-02 |
+| [権太呂 四条本店](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1285) | 天ぷらそば御膳2,400円、権太呂鍋5,000円（1人前） | Mo,Tu,Th,Fr,Sa,Su 11:00-21:00 | — | — | 2027-01-02 |
+| [総本家にしんそば松葉](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1291) | にしんそば1,870円 | Mo,Tu,Th,Fr,Sa,Su 10:30-21:00 | — | — | 2027-01-02 |
+| [すっぽん料理 大市](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1292) | すっぽんのコース26,000円 | Mo,We,Th,Fr,Sa,Su 12:00-14:00,17:00-21:00 | — | — | 2027-01-02 |
+| [玉屋 かも川店](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1295) | 昼膳5,000円（平日だけ）、会席8,000〜20,000円（税・サービス料別） | Mo,Tu,Th,Fr,Sa,Su 12:00-14:00,17:00-22:00 | — | — | 2027-01-02 |
+| [HANA吉兆](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1299) | 会席18,150円から | Mo,Tu,Th,Fr,Sa,Su 11:30-15:00,17:30-21:00 | — | — | 2027-01-02 |
+| [瓢亭](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1303) | 昼の懐石25,000円から、夜30,000円から（税・サービス料別） | Mo-Su 12:00-15:00,17:00-21:30; We off; Tu[1,3] off | — | — | 2027-01-02 |
+| [下鴨福助](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1305) | 昼の御膳3,700円、京会席7,000〜15,000円（税・サービス料別） | 11:00-20:00; Jan 01 off | — | — | 2027-01-02 |
+| [本家重兵衛](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1308) | — | Mo,We,Th,Fr,Sa,Su 11:30-14:00,17:30-22:00 | — | — | 2027-01-02 |
+| [京都貴船 右源太](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1317) | 懐石9,900〜19,900円（9,900円は川床の平日の昼など）、冬の鍋25,000円 | 11:30-20:00 | — | — | 2027-01-02 |
+| [天ぷら八坂 圓堂](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1320) | 昼コース7,700〜11,000円、夜コース16,000〜33,000円 | 11:00-15:30,17:00-21:30 | — | — | 2027-01-02 |
+| [京・朱雀 すし市場](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1322) | にぎり220〜1,155円、にぎりセット1,480円から、市場膳4,500円 | 10:30-14:00,17:00-21:00; Dec 31 off; Jan 01 off | — | — | 2027-01-02 |
+| [大徳寺 一久](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1790) | 縁高盛6,050円、本膳9,680円 | 12:00-14:00,17:00-18:00 | — | — | 2027-01-02 |
+| [京料理 六盛](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1792) | — | Tu,We,Th,Fr,Sa,Su 11:30-14:00,17:00-21:00; Mo off "祝日なら翌日"; PH 11:30-14:00,17:00-21:00 | — | — | 2027-01-02 |
+| [串くら本店](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1795) | — | 11:30-14:30,17:00-22:00; Dec 31 off; Jan 01-02 off | — | — | 2027-01-02 |
+| [京料理 木乃婦](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1796) | 昼のミニ会席6,000円から、35,000円まで | 12:00-15:00,18:00-21:30 | — | — | 2027-01-02 |
+| [有職料理 萬亀楼](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1797) | 竹籠弁当10,000円（ほかに18,975円から、56,925円からのコース） | Mo-Su 12:00-15:00,17:30-21:30; We off; Tu[1,4] off; Dec 26-Jan 05 off | — | — | 2027-01-02 |
+| [御旅町 田ごと](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1798) | — | Mo,Tu,Th,Fr,Sa,Su 11:30-15:00,17:00-21:00 | — | — | 2027-01-02 |
+| [料理旅館 鶴清](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1800) | — | 12:00-21:30 | — | — | 2027-01-02 |
+| [京懐石 美濃吉本店 竹茂楼](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1812) | 13,200円、22,000円の懐石など（サービス料別） | Mo-Sa 11:30-15:00,17:00-22:00; Su,PH 11:30-22:00 | — | — | 2027-01-02 |
+| [いもぼう平野家本家](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1813) | いもぼうの御膳2,750〜5,500円、季節の御膳5,000円 | 11:00-14:30,17:00-21:00 | — | — | 2027-01-02 |
+| [料亭 左阿彌](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1815) | 昼の華御膳8,222円から、懐石13,915〜50,600円 | 11:30-15:00,17:00-21:00 | — | — | 2027-01-02 |
+| [山荘 京大和](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1817) | 昼の懐石22,000円・38,500円（弁当16,500円は10名から）、夜38,500〜66,000円 | Mo,Tu,Th-Su 11:30-13:00,17:00-19:00 | — | — | 2027-01-02 |
+| [有喜屋 清水吉晴庵](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1818) | ざるそば1,100円、生ゆばとじそば1,800円、天ざる1,850円 | Tu,We,Th,Fr,Sa,Su 11:00-18:00; Mo off "祝日なら翌日"; PH 11:00-18:00 | — | — | 2027-01-02 |
+| [札幌かに家 京都店](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1819) | — | 11:00-15:00,17:00-22:00 | — | — | 2027-01-02 |
+| [京料理 ゆどうふ竹仙](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1822) | 名物の湯どうふ4,180円、懐石6,050円・8,800円など | Mo,Tu,We,Fr,Sa,Su 10:00-17:00 | — | — | 2027-01-02 |
+| [高雄 錦水亭](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1823) | 湯どうふ4,400円、季節の弁当5,900円、ぼたん鍋13,200円 | Mo,Tu,Th,Fr,Sa,Su 11:30-15:00,17:30-21:30 | — | — | 2027-01-02 |
+| [もみぢ家 別館 川の庵](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1825) | — | 11:00-15:00,18:00-20:30 | — | — | 2027-01-02 |
+| [渡月亭](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1828) | — | 11:00-14:00,17:00-19:00 | — | — | 2027-01-02 |
+| [京料理 清和荘](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=1831) | 5,500円、6,600円、8,800円（平日の昼だけ）、11,000円、14,300円など | Tu,We,Th,Fr,Sa,Su 12:00-15:30,18:00-22:00; Mo off "祝日なら翌日"; PH 12:00-15:30,18:00-22:00 | — | — | 2027-01-02 |
+| [魚三楼](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=2224) | 昼の花籠御膳6,000円、会席10,000〜30,000円（税・サービス料別） | Mo,We-Sa 11:30-14:30,17:00-22:00; Su 11:30-14:30,17:00-20:30; Tu off | — | — | 2027-01-02 |
+| [懐石 近又](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=2345) | — | 12:00-13:30,17:30-19:00 | — | — | 2027-01-02 |
+| [松乃家](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=2492) | — | Mo,Tu,We,Th,Fr,Sa 11:00-16:00,17:00-21:00 | — | — | 2027-01-02 |
+| [山ばな 平八茶屋](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=2507) | — | Mo,Tu,Th-Su 11:30-15:00,17:00-21:30; We off; Dec 25-Jan 05 off | — | — | 2027-01-02 |
+| [里の駅大原 花むらさき](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=2521) | — | Tu,We,Th,Fr,Sa,Su 11:00-15:30; Mo off "祝日なら翌日"; PH 11:00-15:30 | — | — | 2027-01-02 |
+| [料理処 長島](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=2526) | — | 11:30-15:00,17:00-21:30 | — | — | 2027-01-02 |
+| [清水順正 おかべ家](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=2588) | — | 10:30-17:00 | — | — | 2027-01-02 |
+| [京湯葉料理 高台寺 羽柴](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=2593) | — | 11:00-15:00 | — | — | 2027-01-02 |
+| [めん蔵人 清水店](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=2596) | — | 11:30-17:00 | — | — | 2027-01-02 |
+| [お食事処 錦鶴](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=2615) | — | 11:00-22:00 | あり | — | 2027-01-02 |
+| [泉仙 嵯峨野店](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=2625) | — | Mo,We,Th,Fr,Sa,Su 11:00-16:00 | — | — | 2027-01-02 |
+| [京都嵯峨料理 良弥](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=2628) | — | 09:00-17:30 | — | — | 2027-01-02 |
+| [京ゆば処 静家 二条城店](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=2641) | — | Mo,We,Th,Fr,Sa,Su 11:30-14:30,17:00-19:30 | — | — | 2027-01-02 |
+| [いづう](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=2914) | — | Mo,We-Sa 11:00-22:00; Su,PH 11:00-21:00; Tu off | — | — | 2027-01-02 |
+| [いわを（嵐山）](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=2915) | — | Mo,Tu,Th,Fr,Sa,Su 11:00-15:00 | — | — | 2027-01-02 |
+| [有喜屋 先斗町本店](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=2917) | — | Tu,We,Th,Fr,Sa,Su 11:30-15:00,17:00-20:30; Mo off "祝日なら翌日"; PH 11:30-15:00,17:00-20:30 | — | — | 2027-01-02 |
+| [祇園岩元](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=2919) | — | 11:30-14:30,17:30-22:00 | — | — | 2027-01-02 |
+| [京料理 直心房 さいき](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=2922) | — | Mo,Tu,Th,Fr,Sa,Su 11:30-14:30,17:30-22:30 | — | — | 2027-01-02 |
+| [京料理・京会席 せんしょう](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=2923) | 三条会席3,300円、京会席4,500〜8,500円（税別） | Mo,Th,Fr,Sa,Su 11:30-15:00,17:00-22:00 | — | — | 2027-01-02 |
+| [やげんぼり 花見小路店](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=2927) | 楽粋膳4,800円 | Mo,We,Th,Fr,Sa,Su 11:30-14:00,17:00-22:00 | — | — | 2027-01-02 |
+| [すし岩](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=2928) | — | Mo-Su 12:00-14:00,17:00-22:00; Mo off; Tu[2,4] off | — | — | 2027-01-02 |
+| [辰巳屋（宇治）](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=2932) | 昼の宇治丸弁当4,800円（税・サービス料こみ） | 11:00-15:00,17:00-22:00 | — | — | 2027-01-02 |
+| [京料理 ちもと](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=2935) | 昼の「横笛」10,752円（5名から） | Tu,We,Th,Fr,Sa,Su 12:00-15:00,17:00-21:30 | — | — | 2027-01-02 |
+| [鉄板料理 花六（ホテルカンラ京都）](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=2936) | — | 17:30-22:30 | — | — | 2027-01-02 |
+| [三嶋亭](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=2943) | 極上コース21,780円（ほかに月コースなど。昼のコースは15時まで） | Mo,Th-Su 11:00-21:00; PH 11:00-21:00; Tu,We off | — | — | 2027-01-02 |
+| [京の焼肉処 弘 三条木屋町店](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=3000) | — | 17:00-23:00 | — | — | 2027-01-02 |
+| [モリタ屋 木屋町店](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=3002) | — | Mo-Fr 11:30-15:30,17:00-22:00; Sa,Su 11:30-22:00; Dec 31 off; Jan 01 off | — | — | 2027-01-02 |
+| [日本料理 矢の](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=3042) | — | 12:00-14:00,18:00-22:00 | — | — | 2027-01-02 |
+| [日本料理 KIZAHASHI（ザ・サウザンド京都）](https://ja.kyoto.travel/tourism/single01.php?category_id=4&tourism_id=3057) | — | Mo,We,Th,Fr,Sa,Su 07:00-10:00,11:30-15:30,17:30-21:30 | — | — | 2027-01-02 |
 
-## 大阪府（131軒）
+## 大阪府（152軒）
 
 | 店 | 料金 | 営業時間 | 駐車場 | 食べ放題 | 確かめた日 |
 |---|---|---|---|---|---|
@@ -254,8 +352,29 @@ cd collector && python checked_eateries.py > ../docs/CHECKED_EATERIES.md
 | [ホテルニューオータニ大阪 大観苑](https://www.newotani.co.jp/osaka/restaurant/taikanen/) | 昼は3,000円から、コース5,560円から。夜は7,500円から | — | あり（館内。30分300円、2,000円以上の利用で2時間・5,000円以上で4時間無料） | — | 2027-01-02 |
 | [ホテルニューオータニ大阪 けやき](https://www.newotani.co.jp/osaka/restaurant/keyaki/) | 昼7,500円〜14,000円、夜16,000円〜33,000円 | — | あり（館内。30分300円、2,000円以上の利用で2時間・5,000円以上で4時間無料） | — | 2027-01-02 |
 | [ホテル阪神大阪 マルシェダイニング ネン](https://www.hankyu-hotel.com/hotel/hs/hanshin/restaurants/nen) | — | 11:30-15:00,17:00-21:30 | — | あり | 2027-01-02 |
+| [中国料理 皇家龍鳳（リーガロイヤルホテル大阪）](https://www.rihga.co.jp/osaka/restaurant/list/royalryuho) | ランチ3,922円から、ディナー13,282円から | Mo,Tu 17:00-21:00; Th 12:00-14:30,17:00-21:00; Fr-Su,PH 11:30-14:30,17:00-21:30 | あり（477台。1,000円の利用ごとに1時間無料、最大4時間） | — | 2027-01-02 |
+| [中国料理 金福来（日本橋）](https://osaka-info.jp/spot/chinese-cuisine-kinfukurai/) | ランチ780円から、宴会3,000円から | 11:00-22:30 | — | — | 2027-01-02 |
+| [中国料理 春蘭門（ホテル阪急インターナショナル）](https://www.hankyu-hotel.com/hotel/hh/hhinternational/restaurants/shunranmon) | 季節のコース ランチ5,500円・5,900円、ディナー14,200円から | Mo-Fr 11:30-15:30,17:00-22:00; Sa,Su,PH 11:30-22:00 | あり（170台。3,000円以上の利用で1時間、5,000円以上で2時間無料） | — | 2027-01-02 |
+| [中国料理 璠房（ファンファン）本店](https://fanfan-osaka.com/information) | 料理990〜1,820円など | Mo-Fr 11:30-14:30,17:00-22:30; Sa,PH 11:30-15:00,17:00-22:30; Su off; Mo[3] off | なし | — | 2027-01-02 |
+| [すき焼き・しゃぶしゃぶ 藤尾（ホテルニューオータニ大阪）](https://www.newotani.co.jp/osaka/restaurant/fujio/) | 昼2,200円から、夜7,700円から | 11:30-14:30,17:00-21:30 | — | — | 2027-01-02 |
+| [季処 一心（ホテルニューオータニ大阪）](https://www.newotani.co.jp/osaka/restaurant/isshin/) | 3,000円から、黒毛和牛の御膳5,500円 | Tu-Fr 17:00-21:00; Sa,Su 11:30-14:30,17:00-21:00; Mo off | あり（3,000円以上の利用で2時間、10,000円以上で4時間の駐車サービス） | — | 2027-01-02 |
+| [花外楼 大坂城店（ホテルニューオータニ大阪）](https://www.newotani.co.jp/osaka/restaurant/kagairo/) | 昼の小箱4,950円、会席7,700〜22,000円 | Mo,Tu,Fr,Sa,Su 11:30-15:00,17:00-22:00 | — | — | 2027-01-02 |
+| [日本料理 なかのしま（リーガロイヤルホテル大阪）](https://www.rihga.co.jp/osaka/restaurant/list/nakanoshima) | ランチ平日6,325円から、土日祝7,590円から、ディナー12,650円から | Mo-We 12:00-14:30,17:00-21:00; Fr-Su,PH 11:30-14:30,17:00-21:00 | あり（477台。1,000円の利用ごとに1時間無料、最大4時間） | — | 2027-01-02 |
+| [道頓堀 今井（リーガロイヤルホテル大阪）](https://www.rihga.co.jp/osaka/restaurant/list/imai) | — | Mo,We,Th,Fr,Sa,Su 11:00-21:30 | あり（477台。1,000円の利用ごとに1時間無料、最大4時間） | — | 2027-01-02 |
+| [神戸吉兆（リーガロイヤルホテル大阪）](https://www.rihga.co.jp/osaka/restaurant/list/kitcho) | 昼4,428円から、夜5,946円から | Mo,We,Th,Fr,Sa,Su 11:30-14:30,17:00-21:30 | あり（477台。1,000円の利用ごとに1時間無料、最大4時間） | — | 2027-01-02 |
+| [なだ万（リーガロイヤルホテル大阪）](https://www.rihga.co.jp/osaka/restaurant/list/nadaman) | 朝食4,681円、昼5,693円から、夜8,855円から | 07:00-10:30,11:30-14:00,17:00-21:00 | あり（477台。1,000円の利用ごとに1時間無料、最大4時間） | — | 2027-01-02 |
+| [小鯛雀鮨 すし萬（リーガロイヤルホテル大阪）](https://www.rihga.co.jp/osaka/restaurant/list/sushiman) | — | Tu,We,Fr,Sa,Su 11:30-14:30,17:00-21:00 | あり（477台。1,000円の利用ごとに1時間無料、最大4時間） | — | 2027-01-02 |
+| [つる家（リーガロイヤルホテル大阪）](https://www.rihga.co.jp/osaka/restaurant/list/tsuruya) | 昼5,060円から、夜8,855円から | 11:30-14:30,17:00-20:30 | あり（477台。1,000円の利用ごとに1時間無料、最大4時間） | — | 2027-01-02 |
+| [すし割烹 翁鮨（ホテル阪急インターナショナル）](https://www.hankyu-hotel.com/hotel/hh/hhinternational/restaurants/okina) | — | Mo,Tu,Fr,Sa,Su 11:30-15:30,17:00-22:00 | あり（170台。3,000円以上の利用で1時間、5,000円以上で2時間無料） | — | 2027-01-02 |
+| [京懐石 美濃吉 竹茂楼（ホテル阪急インターナショナル）](https://www.hankyu-hotel.com/hotel/hh/hhinternational/restaurants/takeshigerou) | — | Mo-Fr 07:00-10:30,11:30-15:00,17:30-22:00; Sa,Su,PH 07:00-10:30,11:30-15:00,17:00-22:00 | — | — | 2027-01-02 |
+| [日本料理・天ぷら 花座（ホテル阪神大阪）](https://www.hankyu-hotel.com/hotel/hs/hanshin/restaurants/hanaza) | — | Mo-Fr 11:30-15:00,17:00-22:00; Sa,Su,PH 11:30-15:30,17:00-22:00 | あり（48台。1時間500円。5,000円以上の利用で2時間無料） | — | 2027-01-02 |
+| [すき焼 北むら（心斎橋）](https://osaka-info.jp/spot/kitamura/) | すき焼き・水焼き9,900円、バター焼き10,800円 | Mo-Sa 16:30-21:50; PH off | — | — | 2027-01-02 |
+| [大阪ぼてぢゅう本店（難波）](https://osaka-info.jp/spot/osaka-botejyu-main-shop/) | 豚玉810円から | 11:00-23:30; Jan 01 off | — | — | 2027-01-02 |
+| [廻転寿司CHOJIRO 難波](https://osaka-info.jp/spot/rotating-sushi-chojiro/) | 1皿130〜620円 | Mo-Fr 11:00-15:00,16:45-22:30; Sa,Su,PH 11:00-22:30 | — | — | 2027-01-02 |
+| [大起水産 回転寿司 道頓堀店](https://osaka-info.jp/spot/daiki-suisan-kaitenzushi-dotombori/) | 1皿2貫100円から | 11:00-23:00 | — | — | 2027-01-02 |
+| [煌彩酒家 ファンファン（東三国）](https://fanfan-osaka.com/kousaisyuka) | 一品1,200〜2,300円、コース5,500〜7,500円 | Mo-Sa 11:30-15:00,17:00-22:30; Su off; Mo[3] off | なし（近くにコインパーキングあり） | — | 2027-01-02 |
 
-## 兵庫県（190軒）
+## 兵庫県（199軒）
 
 | 店 | 料金 | 営業時間 | 駐車場 | 食べ放題 | 確かめた日 |
 |---|---|---|---|---|---|
@@ -449,8 +568,17 @@ cd collector && python checked_eateries.py > ../docs/CHECKED_EATERIES.md
 | [神戸ポートピアホテル 聚景園](https://www.portopia.co.jp/restaurant/detail/shukeien/) | — | — | あり（立体駐車場450台。利用した金額に合わせて割引がある） | — | 2027-01-02 |
 | [神戸ポートピアホテル SOCO](https://www.portopia.co.jp/restaurant/detail/soco/) | — | 11:00-21:30 | あり（立体駐車場450台。利用した金額に合わせて割引がある） | — | 2027-01-02 |
 | [神戸酒心館 蔵の料亭 さかばやし](https://www.shushinkan.co.jp/sakabayashi) | 昼のそば膳2,500円、お造り膳2,750円、みかげ膳3,500円（そばだけなら1,100円から）。会席9,400円（2027年1月） | Mo,Tu,Th,Fr 11:30-15:00,17:30-21:00; Sa,Su,PH 11:30-17:00,17:30-21:00; We off | あり（無料、60台） | — | 2027-01-02 |
+| [北京料理 第一樓](https://daiichirou.co.jp/cat_menu/course/) | 平日ランチコース4,300円、コース7,700〜44,000円（ほかに火鍋8,800円） | Mo-Su 11:30-15:00,17:00-21:00; Dec 30 off; Jan 01-02 off; Dec 31 off | あり（立体駐車場。先着順。満車のときは近くの有料駐車場） | — | 2027-01-02 |
+| [神仙閣 神戸店](https://www.shinsenkaku.com/shinsenkakukobe-lunch) | ランチコース3,080円、4,180円、6,050円 | Mo-Fr 11:30-15:00,17:00-21:00; Sa,Su,PH 11:30-21:00 | — | — | 2027-01-02 |
+| [老房 神戸店](https://www.shinsenkaku.com/laofangkobe-lunch) | ランチ1,200〜2,200円 | Mo,We,Th,Fr,Sa,Su 11:30-15:00,17:00-22:00 | — | — | 2027-01-02 |
+| [中国料理 神戸壺中天](https://kobekochuten.jp/launch/) | ランチ1,700〜4,000円 | 11:00-14:30,17:00-21:00 | — | — | 2027-01-02 |
+| [北京料理 神戸飯店](https://kobehanten.co.jp/) | 平均予算 ランチ2,000円、ふだん6,000円 | Mo,Tu,Th,Fr,Sa,Su 11:00-15:00,17:00-21:00 | あり（ビルの共有駐車場700台） | — | 2027-01-02 |
+| [日本料理 彩羽（宝塚ホテル）](https://www.hankyu-hotel.com/hotel/hh/takarazukahotel/restaurants/iroha) | — | 11:00-15:30,17:00-21:00 | — | — | 2027-01-02 |
+| [おでん 京和田（神戸ポートピアホテル）](https://www.portopia.co.jp/restaurant/detail/kyowada/) | — | Mo,Tu,We,Fr,Sa,Su 11:30-14:30,17:00-22:00; Th off "祝日なら翌日"; PH 11:30-14:30,17:00-22:00 | — | — | 2027-01-02 |
+| [鮨 すし萬（神戸ポートピアホテル）](https://www.portopia.co.jp/restaurant/detail/sushiman/) | — | Tu-Fr 11:30-14:30,17:30-21:30; Sa,Su,PH 11:30-14:30,17:00-21:30; Mo off "祝日なら翌日" | — | — | 2027-01-02 |
+| [神戸串あげ SAKU（神戸ポートピアホテル）](https://www.portopia.co.jp/restaurant/detail/saku/) | — | Mo,Tu,Th,Fr 11:30-14:30,17:30-21:30; Sa,Su,PH 11:30-14:30,17:00-21:30; We off "祝日なら翌日" | — | — | 2027-01-02 |
 
-## 奈良県（89軒）
+## 奈良県（90軒）
 
 | 店 | 料金 | 営業時間 | 駐車場 | 食べ放題 | 確かめた日 |
 |---|---|---|---|---|---|
@@ -543,8 +671,9 @@ cd collector && python checked_eateries.py > ../docs/CHECKED_EATERIES.md
 | [食・夢工房 きのこの館](https://yamatoji.nara-kankou.or.jp/09shop/11other_meibutsu/04south_area/kinoko_no_yakata/) | — | Mo-Fr 11:00-16:00; Sa,Su,PH 11:00-18:00; Th,We[-1] off | — | — | 2027-01-02 |
 | [ホテル日航奈良 レストラン セリーナ](https://www.nikkonara.jp/restaurant/serena/) | — | 11:30-14:00,17:30-19:30; Th 11:30-14:00 | 地下の奈良市営駐車場（1時間300円、1日最大700円。レストランの利用で割引がある） | あり | 2027-01-02 |
 | [信貴山のどか村 ハウスやまびこ](https://www.sigisan-nodokamura.com/eat.html) | 平日：焼きそば定食950円、中華定食1,350円。入園料600円（12〜2月は300円） | — | あり | あり | 2027-01-02 |
+| [和処 よしの（ホテル日航奈良）](https://www.nikkonara.jp/restaurant/yoshino/) | — | Tu,We,Th,Fr,Sa,Su 11:30-14:30,17:30-19:30 | — | — | 2027-01-02 |
 
-## 和歌山県（143軒）
+## 和歌山県（184軒）
 
 | 店 | 料金 | 営業時間 | 駐車場 | 食べ放題 | 確かめた日 |
 |---|---|---|---|---|---|
@@ -691,3 +820,44 @@ cd collector && python checked_eateries.py > ../docs/CHECKED_EATERIES.md
 | [信濃路 かつらぎ店](https://www.shinanoji.jp/store/shinanoji-katsuragi/) | ざるそば700円、定食1,100円〜1,850円、膳2,750円まで | Mo-Fr 11:00-15:00,17:00-21:00; Sa,Su,PH 11:00-21:00 | あり（14台） | — | 2027-01-02 |
 | [ころも（信濃路の天ぷらの店）](https://www.shinanoji.jp/store/coromo/) | ランチ1,030円から。天ぷらの食べ放題1,980円、小学生1,300円、3歳未満無料 | 11:00-21:00 | あり（共用120台） | あり | 2027-01-02 |
 | [旬彩バイキング和音](https://www.shinanoji.jp/store/syunsaiviking-wanon/) | 平日 大人1,800円、土日祝 大人2,000円。小学生以下1,200円、小学生未満800円、3歳以下無料 | Mo,We-Fr 11:00-14:30; Tu off "祝日なら翌平日"; Sa,Su,PH 11:00-15:30; Dec 28-Jan 02 off | あり（普通車96台。無料） | あり | 2027-01-02 |
+| [福井食堂](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | We,Th,Fr,Sa,Su 11:00-18:30 | — | — | 2027-01-02 |
+| [丸京 中華そば](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | Mo,Tu,We,Fr,Sa,Su 11:00-14:00,16:00-21:00 | — | — | 2027-01-02 |
+| [多田屋](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | 09:30-22:00; Dec 29-Jan 03 unknown "年末年始" | — | — | 2027-01-02 |
+| [本家アロチ 丸髙中華そば](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | Tu,We,Th,Fr,Sa 17:30-03:00 | — | — | 2027-01-02 |
+| [中華そば まるみ](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | Tu,We,Th,Fr,Sa,Su 18:00-02:00 | — | — | 2027-01-02 |
+| [山為食堂](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | Mo-Sa 11:00-17:00; PH off; Dec 29-Jan 03 unknown "年末年始" | あり | — | 2027-01-02 |
+| [井出商店](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | Mo,Tu,We,Fr,Sa,Su 11:30-22:00 | あり | — | 2027-01-02 |
+| [中華そば 丸田屋 ぶらくり丁店](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | Tu,We,Th,Fr,Sa,Su 11:00-15:00,17:00-02:00; Mo off "祝日なら翌日"; PH 11:00-15:00,17:00-02:00 | あり（14台。無料） | — | 2027-01-02 |
+| [清乃 近鉄店](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | 10:00-19:00 | あり（近鉄の駐車場、約1,000台。近鉄で2,000円以上の買い物で1時間30分無料。最初の1時間300円、そのあと20分100円） | — | 2027-01-02 |
+| [Heaven Word（ヘブンワード）](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | Mo,We,Th,Fr,Sa,Su 17:00-04:00 | — | — | 2027-01-02 |
+| [おふくろの味 あがた](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | Mo,Tu,We,Th,Fr,Sa 17:00-04:00 | — | — | 2027-01-02 |
+| [まる万ラーメン 九番丁店](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | 11:00-14:30,17:00-21:00 | — | — | 2027-01-02 |
+| [うまいもん処 幸太郎](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | Tu,We,Th,Fr,Sa,Su 11:00-14:00,17:30-23:00 | — | — | 2027-01-02 |
+| [中国酒家くぅくぅ](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | Mo-Fr 17:00-22:00; Th unknown "木曜は休みが多い"; Sa,Su,PH 11:30-14:00,17:00-22:00 | — | — | 2027-01-02 |
+| [中華飯店 香来 和歌山ミオ](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | 10:00-22:00 | あり（近くの駐車場、約1,000台。ミオで3,000円以上の買い物で1時間30分無料。最初の1時間300円、そのあと20分100円） | — | 2027-01-02 |
+| [麺屋ひしお 本店](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | Tu,We,Th,Fr,Sa,Su 11:00-14:30,17:30-23:00 | — | — | 2027-01-02 |
+| [麺屋ひしお JR駅前店](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | 11:00-15:00,18:00-24:00 | — | — | 2027-01-02 |
+| [ラーメン まるイ 中之島本店](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | Mo,Tu,We,Th,Fr,Sa 18:00-01:00 | — | — | 2027-01-02 |
+| [ラーメン まるイ 十二番丁店](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | Mo-Fr 11:00-15:00,17:00-21:00; Sa,PH 11:00-21:00; Su 11:00-17:00; Dec 29-Jan 03 unknown "年末年始" | あり | — | 2027-01-02 |
+| [龍王亭](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | Tu,We,Th,Fr,Sa,Su 11:30-15:00,17:00-23:00; PH 11:30-15:00,17:00-23:00 | — | — | 2027-01-02 |
+| [ひまわり](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | 18:00-04:00 | — | — | 2027-01-02 |
+| [こだわりのやぐらラーメン 西ノ庄店](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | — | — | — | 2027-01-02 |
+| [中華そば 正善](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | Mo-We,Fr-Su 11:00-21:00; We[3] off; Jan 01-03 off | あり | — | 2027-01-02 |
+| [中華そば専門 丸三](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | Mo-Sa 11:00-20:00; Dec 31-Jan 04 off | あり | — | 2027-01-02 |
+| [中華そば 丸田屋 次郎丸店](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | Tu,We,Th,Fr,Sa,Su 11:00-15:00,17:00-22:00; Mo off "祝日なら翌日"; PH 11:00-15:00,17:00-22:00 | あり（14台。無料） | — | 2027-01-02 |
+| [大阪ふくちぁんラーメン 和歌山北インター店](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | Mo-Fr 11:00-20:00; Sa,Su,PH 11:00-22:00 | — | — | 2027-01-02 |
+| [まる万ラーメン 和歌ノ浦店](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | We,Th,Fr,Sa,Su 11:00-14:30,17:00-21:00 | — | — | 2027-01-02 |
+| [まる万ラーメン 大谷店](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | We,Th,Fr,Sa,Su 11:00-14:30,17:00-21:00 | — | — | 2027-01-02 |
+| [グリーンコーナー 本店](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | 11:00-22:00; Jan 01-03 off | — | — | 2027-01-02 |
+| [グリーンコーナー 築地橋店](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | 11:00-22:00; Jan 01-03 off | — | — | 2027-01-02 |
+| [ばり嗎 和歌山四ヶ郷店](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | 11:00-24:00; Dec 29-Jan 03 unknown "年末年始" | — | — | 2027-01-02 |
+| [ばり嗎 和歌山新堀店](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | 11:00-24:00; Dec 29-Jan 03 unknown "年末年始" | — | — | 2027-01-02 |
+| [ばり嗎 和歌山紀三井寺店](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | 11:00-23:00; Dec 29-Jan 03 unknown "年末年始" | — | — | 2027-01-02 |
+| [休暇村紀州加太 レストラン](https://www.city.wakayama.wakayama.jp/_res/projects/default_project/_page_/001/027/769/ramen_map_202603.pdf) | — | 11:30-14:00 | — | — | 2027-01-02 |
+| [丸木（マルキ）中華そば](https://www.wakayama-kanko.or.jp/features/detail_616.html) | — | Tu-Su 17:00-23:00; Tu[3] off | あり | — | 2027-01-02 |
+| [まるやま中華そば 小松原店](https://www.wakayama-kanko.or.jp/features/detail_616.html) | — | Tu-Fr 11:00-15:00,17:00-01:30; Sa,Su 11:00-01:30; Mo off "祝日なら翌日"; PH 11:00-01:30 | あり | — | 2027-01-02 |
+| [元車庫前 丸宮中華そば本店](https://www.wakayama-kanko.or.jp/features/detail_616.html) | — | Tu-Sa 11:00-14:00,17:30-20:30; Su 11:00-14:00,17:00-20:00; Mo off "祝日なら翌日"; PH 11:00-14:00 | あり | — | 2027-01-02 |
+| [中華そば 丸田屋 岩出本店](https://www.chukasoba.com/tenpo) | — | Tu,We,Th,Fr,Sa,Su 11:00-15:00,17:00-22:00; Mo off "祝日なら翌日"; PH 11:00-15:00,17:00-22:00 | あり（28台。無料） | — | 2027-01-02 |
+| [中華そば 丸田屋 南紀白浜店](https://www.chukasoba.com/tenpo) | — | Tu,We,Th,Fr,Sa,Su 11:00-22:00; Mo off "祝日なら翌日"; PH 11:00-22:00 | あり（42台。無料） | — | 2027-01-02 |
+| [中華そば 楠本屋](https://www.kusumotoya.jp/) | — | Mo,Tu,We,Fr,Sa,Su 11:00-21:30 | あり（15台） | — | 2027-01-02 |
+| [中華そば 速水](https://www.wakayama-kanko.or.jp/features/detail_616.html) | — | Mo-We,Fr-Su 11:30-14:00,17:30-20:00; Th 11:30-14:00 | あり | — | 2027-01-02 |

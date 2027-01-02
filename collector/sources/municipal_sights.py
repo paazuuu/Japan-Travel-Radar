@@ -36,6 +36,7 @@ KINDS = {
     "viewpoint": "sightseeing", "tower": "sightseeing", "street": "sightseeing", "waterfront": "sightseeing", "market": "gourmet",
     "zoo": "sightseeing", "aquarium": "sightseeing", "theme_park": "sightseeing", "hotspring": "onsen",
     "worship": "culture", "workshop": "culture", "sports": "sightseeing",
+    "fishing": "nature", "inn": "sightseeing",
 }
 _FACTS = ("price", "price_text", "opening_hours", "hours_note", "access_text", "description", "official_url")
 
