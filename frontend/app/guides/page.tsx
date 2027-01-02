@@ -6,7 +6,7 @@ import { api } from "../../lib/api";
 import { GUIDES } from "../../lib/guides";
 
 export const metadata: Metadata = {
-  title: "体験・見どころ", description: "外国文化の町、歴史、体験、キャンプ、スキーやプール。関西でできることから行き先を探せます。",
+  title: "体験・見どころ", description: "外国文化の町、歴史、体験、陶芸、キャンプ、スキーやプール。関西でできることから行き先を探せます。",
 };
 
 export default async function GuidesPage() {

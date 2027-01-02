@@ -24,6 +24,8 @@
 "places:0d367f22-ff01-499c-b6c6-68b5b1846878": {"credit": "和歌山県「南紀熊野ジオパークの見どころ一覧」（Creative Commons Attribution 4.0 International）を加工して作成", "page": "https://data.bodik.jp/dataset/0d367f22-ff01-499c-b6c6-68b5b1846878", "as_of": "2024-03-26", "fixed": true},
 "facilities:c3b87343-004b-480c-b774-5cba62104740": {"credit": "紀美野町「観光施設一覧」（Creative Commons Attribution 4.0 International）を加工して作成", "page": "https://data.bodik.jp/dataset/c3b87343-004b-480c-b774-5cba62104740", "as_of": "2026-07-07", "fixed": true},
 "address:isj-23.0a": {"credit": "「街区レベル位置参照情報」（2024年、国土交通省）を加工して作成（住所から求めた位置）", "page": "https://nlftp.mlit.go.jp/isj/index.html", "as_of": "2025-03-26", "fixed": true},
+"map:shigaraki": {"credit": "信楽の施設の公式ページと信楽町観光協会のページの地図で確認", "page": "https://www.e-shigaraki.org/shoplist/", "as_of": "2027-01-02", "fixed": true},
+"map:wakayama-kanko": {"credit": "和歌山県の観光サイトの地図で確認", "page": "https://www.wakayama-kanko.or.jp/activities/", "as_of": "2027-01-02", "fixed": true},
 "map:gsi-bvmap": {"credit": "「国土地理院ベクトルタイル提供実験」（国土地理院、公共データ利用規約 第1.0版）を加工して作成", "page": "https://maps.gsi.go.jp/development/vt_expt.html", "as_of": "2026-10-01", "fixed": true}
 }, "sights": [
 {"list": "facilities:6ad07527-e6ad-4528-b1ad-00e8b5bd1b38", "name": "清水寺", "kind": "known", "prefecture": "26", "lat": 34.994868, "lng": 135.785048, "price": [400, 400], "price_text": "一般 400円小・中学生 200円", "opening_hours": "06:00-18:00", "hours_note": "6時~18時(7月、8月は6時~18時30分)", "access_text": "市バス「五条坂」下車、徒歩15分市バス「清水道」下車、徒歩15分", "description": "「清水の舞台」として名高く、宝亀9年(778)延鎮上人の開創。春の桜と新緑、秋の紅葉と四季折々の美しさを背景にした舞台造りの本堂(国宝)は断崖の上にせりだし、市街地の眺望もすばらしい。境内には、奥の院・阿彌陀堂(いずれも重文)など多くの文化財を有する。", "official_url": "http://www.kiyomizudera.or.jp/"},
@@ -430,5 +432,28 @@
 {"list": "map:gsi-bvmap", "name": "グランスノー奥伊吹", "kind": "ski", "prefecture": "25", "lat": 35.521037, "lng": 136.393201},
 {"list": "map:gsi-bvmap", "name": "箱館山スキー場", "kind": "ski", "prefecture": "25", "lat": 35.432201, "lng": 135.992846},
 {"list": "address:isj-23.0a", "name": "神戸市立ポートアイランドスポーツセンター", "kind": "sports", "prefecture": "28", "lat": 34.66349, "lng": 135.210521},
-{"list": "address:isj-23.0a", "name": "関空アイスアリーナ", "kind": "sports", "prefecture": "27", "lat": 34.412953, "lng": 135.298032}
+{"list": "address:isj-23.0a", "name": "関空アイスアリーナ", "kind": "sports", "prefecture": "27", "lat": 34.412953, "lng": 135.298032},
+{"list": "address:isj-23.0a", "name": "森陶器館", "kind": "workshop", "prefecture": "26", "lat": 34.995748, "lng": 135.781099},
+{"list": "address:isj-23.0a", "name": "嘉祥窯", "kind": "workshop", "prefecture": "26", "lat": 34.997324, "lng": 135.781583},
+{"list": "address:isj-23.0a", "name": "瑞光窯 京都清水店", "kind": "workshop", "prefecture": "26", "lat": 34.998098, "lng": 135.779557},
+{"list": "address:isj-23.0a", "name": "朝日焼 作陶館", "kind": "workshop", "prefecture": "26", "lat": 34.884282, "lng": 135.791195},
+{"list": "address:isj-23.0a", "name": "西陣織会館", "kind": "workshop", "prefecture": "26", "lat": 35.028974, "lng": 135.75119},
+{"list": "address:isj-23.0a", "name": "京菓匠 七條甘春堂 本店", "kind": "workshop", "prefecture": "26", "lat": 34.98938, "lng": 135.77076},
+{"list": "address:isj-23.0a", "name": "信楽陶芸村（奥田忠左衛門窯）", "kind": "workshop", "prefecture": "25", "lat": 34.880684, "lng": 136.057527},
+{"list": "map:shigaraki", "name": "信楽陶苑 たぬき村", "kind": "workshop", "prefecture": "25", "lat": 34.914471, "lng": 136.077},
+{"list": "address:isj-23.0a", "name": "宗陶苑", "kind": "workshop", "prefecture": "25", "lat": 34.876015, "lng": 136.043685},
+{"list": "map:shigaraki", "name": "大小屋（信楽）", "kind": "workshop", "prefecture": "25", "lat": 34.886747, "lng": 136.058661},
+{"list": "address:isj-23.0a", "name": "水茎焼 陶芸の里", "kind": "workshop", "prefecture": "25", "lat": 35.160085, "lng": 136.068966},
+{"list": "address:isj-23.0a", "name": "KOBEとんぼ玉ミュージアム", "kind": "workshop", "prefecture": "28", "lat": 34.688578, "lng": 135.193693},
+{"list": "address:isj-23.0a", "name": "赤膚焼窯元 大塩昭山", "kind": "workshop", "prefecture": "29", "lat": 34.674341, "lng": 135.76034},
+{"list": "address:isj-23.0a", "name": "赤膚山元窯 古瀬堯三", "kind": "workshop", "prefecture": "29", "lat": 34.67413, "lng": 135.763357},
+{"list": "address:isj-23.0a", "name": "錦光園", "kind": "workshop", "prefecture": "29", "lat": 34.681382, "lng": 135.822833},
+{"list": "address:isj-23.0a", "name": "陶芸教室メイト 梅田", "kind": "workshop", "prefecture": "27", "lat": 34.698687, "lng": 135.49421},
+{"list": "address:isj-23.0a", "name": "ルームルームとうげいきょうしつ", "kind": "workshop", "prefecture": "27", "lat": 34.672192, "lng": 135.495468},
+{"list": "address:isj-23.0a", "name": "舞洲クラフト館", "kind": "workshop", "prefecture": "27", "lat": 34.665444, "lng": 135.395051},
+{"list": "address:isj-23.0a", "name": "堺伝匠館", "kind": "workshop", "prefecture": "27", "lat": 34.583104, "lng": 135.477681},
+{"list": "address:isj-23.0a", "name": "堺の和包丁づくり（和田商店）", "kind": "workshop", "prefecture": "27", "lat": 34.584302, "lng": 135.479716},
+{"list": "address:isj-23.0a", "name": "紀州焼 葵窯", "kind": "workshop", "prefecture": "30", "lat": 33.661725, "lng": 135.382627},
+{"list": "map:wakayama-kanko", "name": "愛賀合窯", "kind": "workshop", "prefecture": "30", "lat": 33.72902, "lng": 135.538115},
+{"list": "map:wakayama-kanko", "name": "きみの幸工房", "kind": "workshop", "prefecture": "30", "lat": 34.162129, "lng": 135.30631}
 ]}

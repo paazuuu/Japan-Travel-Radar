@@ -350,9 +350,9 @@ def test_ranking_and_map_filters(client):
         return r.json()
 
     every = get("rankings/trending", limit=100)
-    kyoto = get("rankings/trending", limit=100, prefecture="26")
-    assert kyoto and len(kyoto) < len(every) and {i["prefecture"] for i in kyoto} == {"京都府"}
-    assert {p["id"] for p in get("spots/pins", prefecture="26")} == {i["id"] for i in kyoto}
+    wakayama = get("rankings/trending", limit=100, prefecture="30")
+    assert wakayama and len(wakayama) < len(every) and {i["prefecture"] for i in wakayama} == {"和歌山県"}
+    assert {p["id"] for p in get("spots/pins", prefecture="30")} == {i["id"] for i in wakayama}
 
     cheap = get("rankings/trending", limit=100, max_budget=1000)
     assert cheap and all(i["estimated_budget_min"] <= 1000 for i in cheap)  # unknown is left out
@@ -363,8 +363,8 @@ def test_ranking_and_map_filters(client):
     typed = {s["id"] for s in _every_spot(client) if "couple" in s["travel_types"]}
     assert couples == typed and couples
 
-    both = get("rankings/trending", limit=100, prefecture="26", travel_type="solo", category="sightseeing")
-    assert both and all(i["category"] == "sightseeing" and i["prefecture"] == "京都府" for i in both)
+    both = get("rankings/trending", limit=100, prefecture="30", travel_type="solo", category="sightseeing")
+    assert both and all(i["category"] == "sightseeing" and i["prefecture"] == "和歌山県" for i in both)
 
     for bad in ({"travel_type": "nope"}, {"prefecture": "Kyoto"}, {"max_budget": -1}):
         assert client.get("/api/v1/rankings/trending", params=bad).status_code == 422

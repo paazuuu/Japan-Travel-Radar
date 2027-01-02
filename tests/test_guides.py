@@ -53,3 +53,13 @@ def test_the_spot_of_the_same_name_comes_first():
     near, far = ("a", "東福寺 通天橋", 34.9766, 135.7743), ("b", "東福寺", 34.9790, 135.7743)
     assert list(guides.match(guide, [near, far])) == ["b"]
     assert guides.match(guide, [("c", "東福寺", 34.5, 135.7743)]) == {}
+
+
+def test_every_craft_says_what_it_costs_and_can_be_found_in_each_prefecture():
+    places = [s for f in ("sights.json", "sights_osm.json")
+              for s in json.load(open(os.path.join(ROOT, "collector/sources/data", f), encoding="utf-8"))["sights"]]
+    sights = {s.get("shown", s["name"]): s["prefecture"] for s in places}
+    crafts = [g for g in GUIDES if any(t.startswith("craft:") for t in g["topics"])]
+    assert len(crafts) >= 24 and {sights[g["name"]] for g in crafts} == {"25", "26", "27", "28", "29", "30"}
+    for g in crafts:
+        assert any("円" in a["text"] for a in g["activities"]), g["name"]
