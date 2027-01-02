@@ -63,3 +63,11 @@ def test_every_craft_says_what_it_costs_and_can_be_found_in_each_prefecture():
     assert len(crafts) >= 24 and {sights[g["name"]] for g in crafts} == {"25", "26", "27", "28", "29", "30"}
     for g in crafts:
         assert any("円" in a["text"] for a in g["activities"]), g["name"]
+
+
+def test_every_place_by_the_sea_says_what_it_costs():
+    sea = [g for g in GUIDES if any(t.startswith("sea:") for t in g["topics"])]
+    assert len(sea) >= 30 and sum("sea:inn" in g["topics"] for g in sea) >= 3
+    for g in sea:
+        text = " ".join(a["text"] for a in g["activities"])
+        assert "円" in text or "無料" in text or "料金" in " ".join(a["name"] for a in g["activities"]) or "料理代" in str(g["activities"]), g["name"]

@@ -114,6 +114,7 @@ def _candidate_spots(db: Session, req: PlanRequest, origin: tuple[float, float],
                        ST_Distance(s.location, ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography) AS dist
                 FROM spots s
                 WHERE s.status = 'published' AND s.location IS NOT NULL
+                  AND s.subcategory IS DISTINCT FROM 'inn'     -- a place to sleep is not a stop
                   AND ST_DWithin(s.location, ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography, :radius)
              ),
              ranked AS (
