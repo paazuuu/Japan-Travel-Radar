@@ -9,6 +9,7 @@ import { api, type RankingItem } from "../lib/api";
 import { THEMES } from "../lib/categories";
 import { outline } from "../lib/kansai";
 import { kindOf } from "../lib/kinds";
+import { GUIDES } from "../lib/guides";
 import { currentSeason, seasonLabel } from "../lib/labels";
 
 // Osaka (Umeda) as the default day-trip origin for MVP.
@@ -65,7 +66,7 @@ function ByPrefecture({ items }: { items: RankingItem[] }) {
 
 export default async function Home() {
   await connection(); // render per request: the backend is not running at build time
-  const [rising, trending, seasonal, dayTrip, events, restaurants, facets, pins] = await Promise.all([
+  const [rising, trending, seasonal, dayTrip, events, restaurants, facets, pins, guideThemes] = await Promise.all([
     api.rankings("rising", {}, 20),
     api.rankings("trending"),
     api.rankings("seasonal", {}, 100),
@@ -74,6 +75,7 @@ export default async function Home() {
     api.restaurants("limit=8"),
     api.facets(),
     api.pins(),
+    api.guideThemes(),
   ]);
   const top = (trending ?? []).slice(0, 5);
   // A place that is near the top of several lists appears in the first of them only.
@@ -136,6 +138,24 @@ export default async function Home() {
             : <Pending />}
         </div>
       </div>
+
+      {!!guideThemes?.length && (
+        <Section title="したいことから探す">
+          <ul className="list two">
+            {GUIDES.flatMap((g) => {
+              const count = guideThemes.find((t) => t.value === g.theme)?.count;
+              return count ? [(
+                <li key={g.theme}>
+                  <Link href={`/guides/${g.theme}`} className="guide-row">
+                    <h3 className="name">{g.title}</h3><span className="place-facts"><b>{count}か所</b></span>
+                    <p className="place-text">{g.about}</p>
+                  </Link>
+                </li>
+              )] : [];
+            })}
+          </ul>
+        </Section>
+      )}
 
       <Section title="急上昇" href="/ranking?kind=rising">
         {risingNow.length ? <ul className="list two">{risingNow.map((it) => <li key={it.id}><PlaceRow place={it} text /></li>)}</ul> : <Pending />}

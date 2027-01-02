@@ -166,6 +166,20 @@ class CarPark(Base):
     as_of: Mapped[date] = mapped_column(Date)
 
 
+class Guide(Base):
+    __tablename__ = "guides"
+
+    spot_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("spots.id"), primary_key=True)
+    topics: Mapped[list] = mapped_column(ARRAY(Text))
+    lead: Mapped[str] = mapped_column(Text)
+    highlights: Mapped[list] = mapped_column(JSONB)
+    activities: Mapped[list] = mapped_column(JSONB)
+    story: Mapped[str | None] = mapped_column(Text)
+    story_en: Mapped[str | None] = mapped_column(Text)
+    sources: Mapped[list] = mapped_column(JSONB)
+    as_of: Mapped[date] = mapped_column(Date)
+
+
 class Event(Base):
     __tablename__ = "events"
 

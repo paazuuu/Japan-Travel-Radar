@@ -12,6 +12,7 @@ import { prefectureAt } from "../../../lib/kansai";
 import { seasonLabel } from "../../../lib/labels";
 import { SpotActions } from "../../../components/SpotActions";
 import { Weather } from "../../../components/Weather";
+import { GuideText } from "../../../components/GuideText";
 
 const FACT_LABELS: Record<string, string> = {
   about: "説明", price: "料金", price_text: "料金", hours: "営業時間", access: "アクセス", website: "公式サイト",
@@ -106,7 +107,7 @@ export default async function SpotDetail({
           )}
           <h1>{spot.name}</h1>
           <p className="muted">{[at && prefectureAt(at), placeKind(spot), season && season !== "一年中" && `${season}がおすすめ`].filter(Boolean).join("　")}</p>
-          {spot.description && <p className="spot-text">{spot.description}</p>}
+          {(spot.description ?? spot.guide?.lead) && <p className="spot-text">{spot.description ?? spot.guide?.lead}</p>}
           {summary && <p className="spot-text">{summary}<br /><span className="small muted">（AIによる要約{spot.ai_confidence != null && `・信頼度 ${(spot.ai_confidence * 100).toFixed(0)}%`}）</span></p>}
           <Tags tags={spot.tags} />
           <div style={{ marginTop: "1.25rem" }}><SpotActions id={spot.id} name={spot.name} /></div>
@@ -138,6 +139,7 @@ export default async function SpotDetail({
         </aside>
 
         <div>
+          {spot.guide && <GuideText guide={spot.guide} />}
           {at && <Suspense fallback={null}><Weather lat={at.lat} lng={at.lng} /></Suspense>}
           {((nearbyFood ?? []).length > 0 || (hasShopSearch && at)) && (
             <section>

@@ -41,6 +41,47 @@ class SpotOut(BaseModel):
     trend_score: float | None = None
 
 
+class NamedText(BaseModel):
+    name: str
+    text: str
+
+
+class GuideSource(BaseModel):
+    label: str
+    url: str
+
+
+class GuideOut(BaseModel):
+    """What to see and do at a spot and its story, written from its official pages."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    topics: list[str]
+    lead: str
+    highlights: list[NamedText] = []
+    activities: list[NamedText] = []
+    story: str | None = None
+    story_en: str | None = None
+    sources: list[GuideSource] = []
+    as_of: date
+
+
+class GuideListItem(BaseModel):
+    """A spot in the list of a theme."""
+
+    id: uuid.UUID
+    name: str
+    prefecture_code: str | None = None
+    prefecture: str | None = None
+    category: str | None = None
+    subcategory: str | None = None
+    estimated_budget_min: int | None = None
+    estimated_budget_max: int | None = None
+    topics: list[str]
+    lead: str
+    activities: list[str] = []
+
+
 class SpotDetailOut(SpotOut):
     """One spot with what is known about visiting it."""
 
@@ -51,6 +92,7 @@ class SpotDetailOut(SpotOut):
     image_page_url: str | None = None
     # Where collected values came from: {"price": {"source", "url", "as_of"}, ...}
     facts: dict[str, dict] = {}
+    guide: GuideOut | None = None
 
 
 class SpotPin(BaseModel):

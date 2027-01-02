@@ -15,8 +15,8 @@ from sqlalchemy.orm import Session
 from app import hours
 from app.db import get_db
 from app.filters import Food, SpotFilter, Theme, Transport, TravelType
-from app.models import Prefecture, Spot, SpotAnalysis, TrendScore
-from app.schemas import AnalysisOut, Facet, FacetsOut, SpotDetailOut, SpotOut, SpotPin
+from app.models import Guide, Prefecture, Spot, SpotAnalysis, TrendScore
+from app.schemas import AnalysisOut, Facet, FacetsOut, GuideOut, SpotDetailOut, SpotOut, SpotPin
 
 router = APIRouter(prefix="/spots", tags=["spots"])
 
@@ -233,12 +233,13 @@ def get_spot(spot_id: uuid.UUID, db: Session = Depends(get_db)) -> SpotDetailOut
     if row is None:
         raise HTTPException(status_code=404, detail="spot not found")
     spot, today = row[0], datetime.now(hours.JST).date()
+    guide = db.get(Guide, spot_id)
     return SpotDetailOut(
         **_row_to_out(row).model_dump(),
         hours_today=hours.times_text(hours.on(spot.opening_hours, today)) if spot.opening_hours else None,
         hours_week=hours.week_text(spot.opening_hours, today),
         hours_note=spot.hours_note, price_text=spot.price_text, image_page_url=spot.image_page_url,
-        facts=spot.facts,
+        facts=spot.facts, guide=GuideOut.model_validate(guide) if guide else None,
     )
 
 

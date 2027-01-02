@@ -42,7 +42,33 @@ export interface FactSource {
 }
 
 /** One spot with what is known about visiting it; from /spots/{id}. */
+interface NamedText { name: string; text: string }
+export interface Guide {
+  topics: string[];
+  lead: string;
+  highlights: NamedText[];
+  activities: NamedText[];
+  story?: string | null;
+  story_en?: string | null;
+  sources: { label: string; url: string }[];
+  as_of: string;
+}
+export interface GuideListItem {
+  id: string;
+  name: string;
+  prefecture_code?: string | null;
+  prefecture?: string | null;
+  category?: string | null;
+  subcategory?: string | null;
+  estimated_budget_min?: number | null;
+  estimated_budget_max?: number | null;
+  topics: string[];
+  lead: string;
+  activities: string[];
+}
+
 export interface SpotDetail extends Spot {
+  guide?: Guide | null;
   hours_today?: string | null;
   hours_week: string[];
   hours_note?: string | null;
@@ -225,6 +251,8 @@ export const api = {
     return getPublic<RankingItem[]>(`rankings/${kind}?${query}`);
   },
   facets: () => getPublic<Facets>("spots/facets"),
+  guides: (theme: string) => getPublic<GuideListItem[]>(`guides?theme=${theme}`),
+  guideThemes: () => getPublic<Facet[]>("guides/themes"),
   spot: (id: string) => getPublic<SpotDetail>(`spots/${encodeURIComponent(id)}`),
   similarSpots: (id: string, limit = 6) =>
     getPublic<Spot[]>(`spots/${encodeURIComponent(id)}/similar?limit=${limit}`),
