@@ -49,6 +49,7 @@ class NamedText(BaseModel):
 class GuideSource(BaseModel):
     label: str
     url: str
+    opened: bool = True  # False: linked for the visitor, the text was not checked against it
 
 
 class GuideOut(BaseModel):
