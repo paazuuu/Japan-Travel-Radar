@@ -157,7 +157,7 @@ def wanted(conn, data: dict) -> dict[str, dict]:
     for kind, rows in (("place", data["facts"]), ("manual", data.get("unread", []))):
         for row in rows:
             name = row["names"][0] if "names" in row else row["name"]
-            page = pages.setdefault(row["page"], {"kind": kind, "names": [], "note": row.get("why"), "checked_on": row["as_of"]})
+            page = pages.setdefault(row["page"], {"kind": "manual" if "why" in row else kind, "names": [], "note": row.get("why"), "checked_on": row["as_of"]})
             page["names"].append(name)
             page["checked_on"] = max(page["checked_on"], row["as_of"])
     events = conn.execute("""

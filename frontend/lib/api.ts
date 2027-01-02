@@ -50,7 +50,7 @@ export interface Guide {
   activities: NamedText[];
   story?: string | null;
   story_en?: string | null;
-  sources: { label: string; url: string }[];
+  sources: { label: string; url: string; opened: boolean }[];
   as_of: string;
 }
 export interface GuideListItem {

@@ -77,6 +77,17 @@ def test_places_no_program_can_read_are_written_down():
     assert not {r["page"] for r in data["unread"]} & {r["page"] for r in data["facts"]}
 
 
+def test_a_page_that_refuses_programs_is_left_to_people():
+    """Its price came from elsewhere, so the page must not be asked for every week."""
+    class Connection:
+        def execute(self, *_): return self
+        def fetchall(self): return []
+
+    found = pages.wanted(Connection(), checked.read())
+    refused = [r["page"] for r in checked.read()["facts"] if "why" in r]
+    assert refused and all(found[url]["kind"] == "manual" and found[url]["note"] for url in refused)
+
+
 def test_a_request_ends_the_wait_for_the_next_daily_run(monkeypatch):
     collector = collector_main()
     waiting, slept = [None, None, (1,)], []

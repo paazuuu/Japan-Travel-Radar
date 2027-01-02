@@ -11,8 +11,13 @@ function Points({ title, of }: { title: string; of: Guide["highlights"] }) {
   );
 }
 
+function Pages({ of }: { of: Guide["sources"] }) {
+  return of.map((s, i) => <span key={s.url}>{i > 0 && "、"}<a href={s.url} target="_blank" rel="noreferrer">{s.label}</a></span>);
+}
+
 /** What to see, what to do and the story of a place, with the pages it was written from. */
 export function GuideText({ guide: g }: { guide: Guide }) {
+  const opened = g.sources.filter((s) => s.opened), rest = g.sources.filter((s) => !s.opened);
   return (
     <>
       <Points title="見どころ" of={g.highlights} />
@@ -25,8 +30,10 @@ export function GuideText({ guide: g }: { guide: Guide }) {
         </section>
       )}
       <p className="sources">
-        {day(g.as_of)}に次のページを確かめて、AIがまとめた文章です。
-        {g.sources.map((s, i) => <span key={s.url}>{i > 0 && "、"}<a href={s.url} target="_blank" rel="noreferrer">{s.label}</a></span>)}
+        {opened.length > 0
+          ? <>{day(g.as_of)}に次のページを確かめて、AIがまとめた文章です。<Pages of={opened} /></>
+          : <>{day(g.as_of)}に検索結果をもとに、AIがまとめた文章です。</>}
+        {rest.length > 0 && <><br />次のページの中身は、まだ確かめていません。行く前に見てください。<Pages of={rest} /></>}
       </p>
     </>
   );

@@ -21,6 +21,13 @@ def test_every_bundled_guide_reaches_its_spot(client):  # noqa: F811
     assert client.get("/api/v1/guides", params={"theme": "nothing"}).json() == []
 
 
+def test_a_page_that_was_not_opened_is_told_apart(client):  # noqa: F811
+    place = next(r for r in client.get("/api/v1/guides?theme=experience").json() if "TechnoBird" in r["name"])
+    assert [s["opened"] for s in client.get(f"/api/v1/spots/{place['id']}").json()["guide"]["sources"]] == [False]
+    place = next(r for r in client.get("/api/v1/guides?theme=outdoors").json() if "くつわ池" in r["name"])
+    assert [s["opened"] for s in client.get(f"/api/v1/spots/{place['id']}").json()["guide"]["sources"]] == [False, True]
+
+
 def test_a_guide_is_shown_with_its_spot_and_hidden_with_it(client, admin):  # noqa: F811
     place = next(r for r in client.get("/api/v1/guides?theme=culture").json() if r["name"] == "大阪コリアタウン")
     spot = client.get(f"/api/v1/spots/{place['id']}").json()
