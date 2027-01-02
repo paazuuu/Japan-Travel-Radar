@@ -9,7 +9,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 from geoalchemy2 import Geography, Geometry
 from pydantic import StringConstraints
-from sqlalchemy import cast, func, select
+from sqlalchemy import cast, func, or_, select
 from sqlalchemy.orm import Session
 
 from app import hours
@@ -78,7 +78,8 @@ def list_restaurants(
     fish: bool | None = Query(default=None),
     max_price: int | None = Query(default=None, ge=0, description="cheapest meal, per person; leaves out unknown prices"),
     over_price: int | None = Query(default=None, ge=0, description="the cheapest meal costs more than this"),
-    car_park: bool = Query(default=False, description="only with a car park within walking distance"),
+    parking: bool = Query(default=False, description="only with parking of its own or of a partner"),
+    car_park: bool = Query(default=False, description="only with parking of its own, of a partner, or within walking distance"),
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
 ) -> list[RestaurantOut]:
@@ -98,8 +99,11 @@ def list_restaurants(
         stmt = stmt.where(Restaurant.price_min <= max_price)
     if over_price is not None:
         stmt = stmt.where(Restaurant.price_min > over_price)
+    has_parking = Restaurant.parking.in_(("own", "partner"))
+    if parking:
+        stmt = stmt.where(has_parking)
     if car_park:
-        stmt = stmt.where(select(CarPark.name).where(_near_car_park()).exists())
+        stmt = stmt.where(or_(has_parking, select(CarPark.name).where(_near_car_park()).exists()))
     stmt = stmt.order_by(told[0], turn, Restaurant.id).limit(limit).offset(offset)
     return _with_car_parks(db, [_row_to_out(r) for r in db.execute(stmt).all()])
 

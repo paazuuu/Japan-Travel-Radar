@@ -76,7 +76,7 @@ def test_filters_and_their_choices(client):  # noqa: F811
         rows = client.get(f"/api/v1/restaurants?limit=200&prefecture={f['value']}").json()
         assert len(rows) == min(f["count"], 200) and {r["prefecture"] for r in rows} == {f["label"]}
     for f in facets["kinds"]:
-        param = "flag" if f["value"] in ("fish", "meat", "vegetarian") else "category"
+        param = "flag" if f["value"] in ("fish", "meat", "vegetarian", "buffet") else "category"
         assert len(client.get(f"/api/v1/restaurants?limit=200&{param}={f['value']}").json()) == min(f["count"], 200)
     cheap = client.get("/api/v1/restaurants?limit=200&max_price=1000").json()
     assert cheap and all(r["price_min"] <= 1000 for r in cheap)
@@ -106,3 +106,39 @@ def test_lunch_is_planned_where_no_restaurant_is_known(client):  # noqa: F811
     plan, meals = _lunch(client, origin="和歌山", max_spots=1, transport="walk", party_size=2, purpose=None)
     assert [(m["restaurant_id"], m["cost_assumed"], m["estimated_cost"]) for m in meals] == [(None, True, 3000)]
     assert "の近くで" in meals[0]["label"] and "昼食の時間と予算だけ" in plan["summary"]
+
+
+def test_what_was_checked_by_hand_wins_over_openstreetmap_and_fills_in_a_town(client, store):  # noqa: F811
+    parking = {"parking": "own", "parking_text": "あり（5台）"}
+    assert store("osm_restaurants", "まぐろ亭", id="node/1", lat=AT["lat"] + 0.002, official_url="https://a.jp") == "inserted"
+    assert store("checked:t", "まぐろ亭", extra={"opening_hours": "11:00-15:00", "buffet": False, **parking}, description="食べ放題ではない") == "inserted"
+    (r,) = _there(client)
+    assert (r["official_url"], r["parking"], r["parking_text"], r["buffet"]) == ("https://a.jp", "own", "あり（5台）", False)
+    assert store("osm_restaurants", "まぐろ亭", id="node/1", lat=AT["lat"] + 0.002) == "known"
+
+    assert store("facilities:t", "町の店", extra={"price": (900, 900), "price_text": "900円"}) == "inserted"
+    assert store("checked:t", "町の店", extra={"price": (1200, 1200), "price_text": "1,200円", **parking}) == "known"
+    town = next(r for r in _there(client) if r["name"] == "町の店")
+    assert (town["price_min"], town["price_text"], town["parking"], town["parking_text"]) == (900, "900円", "own", "あり（5台）")
+
+
+def test_parking_of_its_own_or_of_a_partner(client, store):  # noqa: F811
+    for name, parking in (("自前", "own"), ("提携", "partner"), ("なし", "none"), ("不明", None)):
+        store("checked:t", name, extra={"parking": parking, "parking_text": parking})
+    near = {r["name"]: r for r in _there(client)}
+    assert near["不明"]["parking"] is None and near["なし"]["parking"] == "none"
+    for query in ("parking", "car_park"):
+        found = {r["name"] for r in client.get(f"/api/v1/restaurants?prefecture=30&limit=200&{query}=true").json()}
+        assert {"自前", "提携"} <= found and not found & {"なし", "不明"}
+
+
+def test_the_checked_list_is_loaded_as_it_is(client, store):  # noqa: F811
+    import checked_eateries
+
+    conn, prefectures = store.conn, store.db.prefecture_map(store.conn)
+    n = checked_eateries.load(conn, prefectures)
+    conn.execute("INSERT INTO restaurants (name, source_key, external_id) VALUES ('消えた店', 'checked:eateries', 'gone')")
+    assert checked_eateries.load(conn, prefectures) == n
+    there, gone, buffets = conn.execute("SELECT count(*), count(*) FILTER (WHERE external_id = 'gone'), count(*) FILTER (WHERE buffet) "
+                                        "FROM restaurants WHERE source_key = 'checked:eateries'").fetchone()
+    assert n - 5 <= there <= n and gone == 0 and buffets >= 15     # a few are in a town's list already

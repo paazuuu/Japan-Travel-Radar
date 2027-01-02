@@ -169,6 +169,10 @@ export interface Restaurant {
   vegan: boolean;
   local_specialty: boolean;
   buffet: boolean;
+  /** null: not known. partner: a car park the shop has an arrangement with. */
+  parking?: "own" | "partner" | "none" | null;
+  parking_text?: string | null;
+  price_text?: string | null;
   car_park?: CarPark | null;
   prefecture?: string | null;
   description?: string | null;

@@ -26,6 +26,6 @@ export function foodQuery({ prefecture, kind, price, car }: FoodFilterValues): U
   const [over, max] = Object.hasOwn(BANDS, price) ? BANDS[price] : [null, null];
   if (over != null) query.set("over_price", String(over));
   if (max != null) query.set("max_price", String(max));
-  if (car) query.set("car_park", "true");
+  if (car) query.set(car === "own" ? "parking" : "car_park", "true");
   return query;
 }

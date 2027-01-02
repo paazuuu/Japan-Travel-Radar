@@ -19,9 +19,10 @@ def test_the_nearest_car_park_within_a_walk(client, store):  # noqa: F811
         store.conn.commit()
 
         def names(**query):
-            return [r["name"] for r in client.get("/api/v1/restaurants", params={"prefecture": "30", **query}).json()]
+            found = client.get("/api/v1/restaurants", params={"prefecture": "30", "limit": 200, **query}).json()
+            return [r["name"] for r in found if r["name"] in ("食べ放題の店", "離れた店")]
 
-        rows = {r["name"]: r for r in client.get("/api/v1/restaurants?prefecture=30").json()}
+        rows = {r["name"]: r for r in client.get("/api/v1/restaurants?prefecture=30&limit=200").json()}
         near = rows["食べ放題の店"]["car_park"]
         assert (near["name"], near["kind"], near["fee"], round(near["distance_m"], -1)) == ("近い駐車場", "mall", "30分200円", 300)
         assert rows["離れた店"]["car_park"] is None
