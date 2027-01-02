@@ -10,6 +10,8 @@ export function FoodRow({ restaurant: r, details = false, level: Name = "h3" }: 
 }) {
   const price = priceRange(r.price_min, r.price_max);
   const where = r.distance_m != null ? `${(r.distance_m / 1000).toFixed(1)}km` : r.prefecture;
+  const looked = r.license_note?.endsWith("のページを確認");   // its page is about this very place, and access_text is an address
+  const place = r.lat != null && r.lng != null ? `${r.lat},${r.lng}` : looked && r.access_text && `${r.name} ${r.access_text}`;
   return (
     <div className="food">
       <Name className="name">{r.name}</Name>
@@ -20,14 +22,17 @@ export function FoodRow({ restaurant: r, details = false, level: Name = "h3" }: 
       {details && (
         <>
           {r.description && <p className="place-text clamp-3">{r.description}</p>}
+          {r.price_text && r.price_text.length > 8 && <p className="place-meta">{r.price_text}</p>}
           {r.access_text && <p className="place-meta">{r.access_text}</p>}
-          {r.car_park && <CarParkLine park={r.car_park} />}
+          {r.parking_text && <p className="place-meta">お店の駐車場: {r.parking_text}</p>}
+          {r.car_park && r.parking !== "own" && <CarParkLine park={r.car_park} />}
           <p className="facts-line">
             {r.official_url && <a className="link-inline tap" href={r.official_url} target="_blank" rel="noreferrer">公式サイト</a>}
-            {r.lat != null && r.lng != null && (
-              <a className="link-inline tap" href={`https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}`} target="_blank" rel="noreferrer">経路</a>
+            {looked && <a className="link-inline tap" href={r.source_url!} target="_blank" rel="noreferrer">観光サイトの案内</a>}
+            {place && (
+              <a className="link-inline tap" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place)}`} target="_blank" rel="noreferrer">経路</a>
             )}
-            {r.lat != null && r.lng != null && !r.car_park && (
+            {r.lat != null && r.lng != null && !r.car_park && r.parking !== "own" && (
               <a className="link-inline tap" href={`https://www.google.com/maps/search/${encodeURIComponent("駐車場")}/@${r.lat},${r.lng},17z`} target="_blank" rel="noreferrer">周りの駐車場</a>
             )}
             {r.as_of && <span>{month(r.as_of)}時点の情報</span>}

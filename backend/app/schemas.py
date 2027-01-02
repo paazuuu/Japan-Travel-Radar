@@ -315,6 +315,8 @@ class RestaurantOut(BaseModel):
     vegan: bool = False
     local_specialty: bool = False
     buffet: bool = False
+    parking: str | None = None          # own, partner (a car park it has an arrangement with), none; null: not known
+    parking_text: str | None = None
     car_park: CarParkOut | None = None  # the nearest one within walking distance
     prefecture: str | None = None
     description: str | None = None

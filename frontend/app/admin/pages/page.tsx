@@ -11,7 +11,7 @@ interface Item {
   start_at?: string; end_at?: string | null; time_text?: string | null;
 }
 interface WatchedPage {
-  url: string; kind: "place" | "event" | "manual"; names: string[]; note: string | null; checked_on: string | null;
+  url: string; kind: "place" | "event" | "manual" | "eatery"; names: string[]; note: string | null; checked_on: string | null;
   changed: boolean; changed_at: string | null; read_at: string | null; problem: string | null;
   gone: string[]; came: string[]; items: Item[];
 }
@@ -42,7 +42,7 @@ function Site({ page }: { page: WatchedPage }) {
   return page.items.map((item) => (
     <p key={item.id}>
       {page.items.length > 1 && `${item.name}: `}{shown(page, item)}{" "}
-      <Link className="link-inline" href={`/admin/${kind}/${item.id}`} prefetch={false} aria-label={`${item.name}を直す`}>直す</Link>
+      {page.kind !== "eatery" && <Link className="link-inline" href={`/admin/${kind}/${item.id}`} prefetch={false} aria-label={`${item.name}を直す`}>直す</Link>}
     </p>
   ));
 }
@@ -65,7 +65,7 @@ export default async function AdminPages() {
   return (
     <main>
       <h1>公式ページ</h1>
-      <p>料金・営業時間・イベントのもとになった公式ページです。週に1度読みに行き、料金・時間・休みの記述が前と変わったものを上に出します。サイトの値は自動では変わりません。</p>
+      <p>料金・営業時間・イベントのもとになった公式ページです。週に1度（飲食店のページは4週に1度）読みに行き、料金・時間・休みの記述が前と変わったものを上に出します。サイトの値は自動では変わりません。飲食店の値は <code>collector/sources/data/checked_eateries.json</code> で直します。</p>
       <CollectButton running={running} />
       <p className="small muted">
         すべての情報源を集め直し、下の公式ページも全部読み直します。10分ほどかかります。

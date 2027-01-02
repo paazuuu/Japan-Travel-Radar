@@ -24,7 +24,7 @@ export function FoodFilters({ values: applied, facets }: { values: FoodFilterVal
       <FilterSelect label="地域" name="prefecture" value={values.prefecture} options={facetOptions(facets?.prefectures)} onChange={set("prefecture")} />
       <FilterSelect label="種類" name="kind" value={values.kind} options={facetOptions(facets?.kinds, { ...CUISINES, ...FOODS })} onChange={set("kind")} />
       <FilterSelect label="料金（1人）" name="price" value={values.price} all="指定なし" options={Object.entries(MEAL_PRICES)} onChange={set("price")} />
-      <FilterSelect label="車で行く" name="car" value={values.car} all="指定なし" options={[["1", "歩いて10分以内に駐車場がある"]]} onChange={set("car")} />
+      <FilterSelect label="車で行く" name="car" value={values.car} all="指定なし" options={[["own", "お店の駐車場がある（提携も）"], ["1", "お店か、歩いて10分以内にある"]]} onChange={set("car")} />
       {Object.values(values).some(Boolean) && <Link href="/food" scroll={false} className="small filter-clear">条件をクリア</Link>}
     </div>
   );

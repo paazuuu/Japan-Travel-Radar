@@ -122,3 +122,31 @@ def test_updating_everything_is_asked_for_once_and_done_by_the_collector(client,
     request = client.get("/api/v1/admin/pages", headers=KEY).json()["request"]
     assert request["started_at"] and request["finished_at"]
     assert client.post("/api/v1/admin/collect", headers=KEY).json() == {"requested": True}
+
+
+def test_eatery_pages_are_read_some_at_a_time(client, conn, pages, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(pages, "MAX_EATERIES", 2)
+    eateries = [{"name": f"店{i}", "page": f"https://test.example.jp/eat/{i}", "as_of": "2026-12-31"} for i in range(5)]
+    turns = []
+
+    def read(urls):
+        turns.append(sorted(u for u in urls if "/eat/" in u))
+        return {u: ["昼 1,000円"] for u in urls}
+
+    for _ in range(4):
+        pages.watch(conn, data=_data(), eateries=eateries, read=read)
+    assert [len(t) for t in turns] == [2, 2, 1] and len({u for t in turns for u in t}) == 5
+    conn.execute("UPDATE watched_pages SET read_at = now() - interval '8 days'")
+    conn.commit()
+    pages.watch(conn, data=_data(), eateries=eateries, read=read)
+    assert turns[-1] == []      # only the other pages are due after a week
+
+    conn.execute("INSERT INTO restaurants (name, source_url, price_text, source_key, external_id) VALUES ('店0', %s, '昼1,000円', 'checked:t', '0')",
+                 (eateries[0]["page"],))
+    conn.commit()
+    try:
+        shown = {p["url"]: p for p in client.get("/api/v1/admin/pages", headers=KEY).json()["pages"]}[eateries[0]["page"]]
+        assert shown["kind"] == "eatery" and [i["price_text"] for i in shown["items"]] == ["昼1,000円"]
+    finally:
+        conn.execute("DELETE FROM restaurants WHERE source_key = 'checked:t'")
+        conn.commit()

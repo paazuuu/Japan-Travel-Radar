@@ -1,7 +1,7 @@
 """Watches the official pages behind the prices, hours and events.
 
 A price typed in from a page stays right only until the page changes. Once a
-week each page is read again, and only its lines about prices, times and
+week (once in four weeks for a place to eat) each page is read again, and only its lines about prices, times and
 closures are compared with those of last time. A difference is shown on
 /admin/pages next to a link to the page; nothing on the site changes by itself,
 because a program cannot tell a new price from a special offer.
@@ -19,10 +19,13 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit
 from urllib.robotparser import RobotFileParser
 
+import checked_eateries
 from polite import user_agent
 from sources import checked
 
 DAYS = 7              # how often a page is read
+EATERY_DAYS = 28      # the same for a place to eat: there are many on few sites
+MAX_EATERIES = 60     # at a time
 EVENT_DAYS = 60       # events that start later are not watched yet
 MAX_EVENTS = 60
 MAX_BYTES = 3_000_000
@@ -152,9 +155,9 @@ def difference(before: list[str], now: list[str]) -> tuple[list[str], list[str]]
     return [line for line in before if line not in new], [line for line in now if line not in old]
 
 
-def wanted(conn, data: dict) -> dict[str, dict]:
+def wanted(conn, data: dict, eateries: list[dict] = ()) -> dict[str, dict]:
     pages: dict[str, dict] = {}
-    for kind, rows in (("place", data["facts"]), ("manual", data.get("unread", []))):
+    for kind, rows in (("place", data["facts"]), ("manual", data.get("unread", [])), ("eatery", eateries)):
         for row in rows:
             name = row["names"][0] if "names" in row else row["name"]
             page = pages.setdefault(row["page"], {"kind": "manual" if "why" in row else kind, "names": [], "note": row.get("why"), "checked_on": row["as_of"]})
@@ -170,9 +173,11 @@ def wanted(conn, data: dict) -> dict[str, dict]:
     return pages
 
 
-def watch(conn, *, everything: bool = False, data: dict | None = None, read=read_pages) -> dict:
+def watch(conn, *, everything: bool = False, data: dict | None = None, eateries: list[dict] | None = None, read=read_pages) -> dict:
     """Brings the list of pages up to date and reads those whose turn it is."""
-    pages = wanted(conn, checked.read() if data is None else data)
+    if eateries is None:
+        eateries = checked_eateries.read()["eateries"] if data is None else []
+    pages = wanted(conn, checked.read() if data is None else data, eateries)
     conn.execute("DELETE FROM watched_pages WHERE NOT url = ANY(%s)", (list(pages),))
     for url, page in pages.items():
         # A newer check by hand starts the comparison afresh.
@@ -191,9 +196,12 @@ def watch(conn, *, everything: bool = False, data: dict | None = None, read=read
 
     # One that failed is tried again the next day.
     due = [url for url, in conn.execute("""
-        SELECT url FROM watched_pages WHERE kind <> 'manual' AND (%s OR read_at IS NULL
-            OR read_at < now() - make_interval(days => CASE WHEN problem IS NULL THEN %s ELSE 1 END) + interval '1 hour')
-        ORDER BY url""", (everything, DAYS)).fetchall()]
+        SELECT url FROM (
+            SELECT url, kind = 'eatery' AS eatery, row_number() OVER (PARTITION BY kind ORDER BY read_at NULLS FIRST, url) AS turn
+            FROM watched_pages WHERE kind <> 'manual' AND (%(all)s OR read_at IS NULL OR read_at < now() + interval '1 hour'
+                - make_interval(days => CASE WHEN problem IS NOT NULL THEN 1 WHEN kind = 'eatery' THEN %(eatery)s ELSE %(days)s END))
+        ) p WHERE %(all)s OR NOT eatery OR turn <= %(most)s
+        ORDER BY url""", {"all": everything, "days": DAYS, "eatery": EATERY_DAYS, "most": MAX_EATERIES}).fetchall()]
     conn.commit()     # nothing stays locked while the sites answer
     found = read(due) if due else {}
     changed = failed = 0

@@ -318,13 +318,16 @@ def _same_eatery(a: str, b: str, metres: float) -> bool:
     return a == b or (metres <= 60 and min(len(a), len(b)) >= 2 and (a in b or b in a))
 
 
+_LISTED = ("facilities:", "checked:")   # sources whose words win: a town's list, and what was checked by hand
+
+
 def _known_eatery(cur, rec) -> tuple | None:
     """The same place from another source: (id, whether a town listed it, locked, hours, website)."""
     cur.execute(
         """
-        SELECT id, name, ST_Distance(location, p.g), source_key LIKE 'facilities:%%', locked, opening_hours, official_url
+        SELECT id, name, ST_Distance(location, p.g), source_key LIKE 'facilities:%%' OR source_key LIKE 'checked:%%', locked, opening_hours, official_url
         FROM restaurants, (SELECT ST_SetSRID(ST_MakePoint(%s, %s), 4326)::geography AS g) p
-        WHERE ST_DWithin(location, p.g, 150) AND source_key IS DISTINCT FROM %s
+        WHERE ST_DWithin(location, p.g, 300) AND source_key IS DISTINCT FROM %s
         ORDER BY ST_Distance(location, p.g)
         """, (rec.lng, rec.lat, rec.source_key))
     return next(((r[0], *r[3:]) for r in cur.fetchall() if _same_eatery(rec.name, r[1], r[2])), None)
@@ -341,14 +344,23 @@ def upsert_restaurant(conn: psycopg.Connection, rec, *, source_id: str, tier: in
     from normalizer import normalize_name
     from records import content_hash
 
-    municipal = rec.source_key.startswith("facilities:")
-    hours, website = rec.extra.get("opening_hours"), rec.official_url
+    listing = rec.source_key.startswith(_LISTED)
+    price = rec.extra.get("price") or (None, None)
+    told = {"hours": rec.extra.get("opening_hours"), "website": rec.official_url, "price_min": price[0], "price_max": price[1],
+            "price_text": rec.extra.get("price_text"), "parking": rec.extra.get("parking"), "parking_text": rec.extra.get("parking_text")}
+    hours, website = told["hours"], told["website"]
     with conn.cursor() as cur:
         if rec.lat is not None and rec.lng is not None and (other := _known_eatery(cur, rec)):
             other_id, listed, locked, other_hours, other_website = other
-            if listed or locked or not municipal:
-                cur.execute("UPDATE restaurants SET opening_hours = COALESCE(opening_hours, %s), "
-                            "official_url = COALESCE(official_url, %s) WHERE id = %s AND locked = false", (hours, website, other_id))
+            if listed or locked or not listing:
+                # A price and its words belong together, and so do the two about parking.
+                cur.execute("""
+                    UPDATE restaurants SET opening_hours = COALESCE(opening_hours, %(hours)s), official_url = COALESCE(official_url, %(website)s),
+                        price_min = CASE WHEN p THEN %(price_min)s ELSE price_min END, price_max = CASE WHEN p THEN %(price_max)s ELSE price_max END,
+                        price_text = CASE WHEN p THEN %(price_text)s ELSE price_text END,
+                        parking_text = CASE WHEN parking IS NULL THEN %(parking_text)s ELSE parking_text END, parking = COALESCE(parking, %(parking)s)
+                    FROM (SELECT price_min IS NULL AND price_text IS NULL AS p FROM restaurants WHERE id = %(id)s) blank
+                    WHERE id = %(id)s AND locked = false""", {**told, "id": other_id})
                 conn.commit()
                 return "known"
             hours, website = hours or other_hours, website or other_website
@@ -356,18 +368,17 @@ def upsert_restaurant(conn: psycopg.Connection, rec, *, source_id: str, tier: in
 
         about = " ".join(t for t in ((rec.description or "")[:120], rec.extra.get("price_text")) if t)
         f = infer_food(rec.category, rec.name, about)
-        price = rec.extra.get("price") or (None, None)
         geo = ("ST_SetSRID(ST_MakePoint(%(lng)s, %(lat)s), 4326)::geography"
                if rec.lat is not None and rec.lng is not None else "NULL")
         cur.execute(
             f"""
             INSERT INTO restaurants (name, prefecture_id, location, category, fish, meat, vegetarian, vegan, local_specialty, buffet,
                                      description, price_min, price_max, price_text, access_text, opening_hours, hours_note, as_of,
-                                     official_url, image_url, source_id, source_url, content_hash, collected_at,
+                                     official_url, image_url, parking, parking_text, source_id, source_url, content_hash, collected_at,
                                      license_note, data_class, source_key, external_id)
             VALUES (%(name)s, %(pref_id)s, {geo}, %(category)s, %(fish)s, %(meat)s, %(vegetarian)s, %(vegan)s, %(local)s, %(buffet)s,
                     %(description)s, %(price_min)s, %(price_max)s, %(price_text)s, %(access)s, %(hours)s, %(hours_note)s, %(as_of)s,
-                    %(official_url)s, %(image_url)s, %(source_id)s, %(source_url)s, %(content_hash)s, now(),
+                    %(official_url)s, %(image_url)s, %(parking)s, %(parking_text)s, %(source_id)s, %(source_url)s, %(content_hash)s, now(),
                     %(license)s, %(data_class)s, %(source_key)s, %(external_id)s)
             ON CONFLICT (source_key, external_id)
                 WHERE source_key IS NOT NULL AND external_id IS NOT NULL
@@ -376,7 +387,7 @@ def upsert_restaurant(conn: psycopg.Connection, rec, *, source_id: str, tier: in
                 category = EXCLUDED.category, fish = EXCLUDED.fish, meat = EXCLUDED.meat, vegetarian = EXCLUDED.vegetarian,
                 vegan = EXCLUDED.vegan, local_specialty = EXCLUDED.local_specialty, buffet = EXCLUDED.buffet, description = EXCLUDED.description,
                 price_min = EXCLUDED.price_min, price_max = EXCLUDED.price_max, price_text = EXCLUDED.price_text,
-                access_text = EXCLUDED.access_text, hours_note = EXCLUDED.hours_note, as_of = EXCLUDED.as_of,
+                access_text = EXCLUDED.access_text, parking = EXCLUDED.parking, parking_text = EXCLUDED.parking_text, hours_note = EXCLUDED.hours_note, as_of = EXCLUDED.as_of,
                 official_url = COALESCE(EXCLUDED.official_url, restaurants.official_url),
                 image_url = COALESCE(EXCLUDED.image_url, restaurants.image_url),
                 opening_hours = COALESCE(EXCLUDED.opening_hours, restaurants.opening_hours),
@@ -388,9 +399,9 @@ def upsert_restaurant(conn: psycopg.Connection, rec, *, source_id: str, tier: in
             {
                 "name": rec.name, "pref_id": pref_map.get(rec.prefecture_code or ""), "lat": rec.lat, "lng": rec.lng,
                 "category": f["category"], "fish": f["fish"], "meat": f["meat"],
-                "vegetarian": f["vegetarian"], "vegan": f["vegan"], "local": f["local_specialty"], "buffet": f["buffet"],
-                "description": rec.description, "price_min": price[0], "price_max": price[1],
-                "price_text": rec.extra.get("price_text"), "access": rec.extra.get("access_text"),
+                "vegetarian": f["vegetarian"], "vegan": f["vegan"], "local": f["local_specialty"], "buffet": rec.extra.get("buffet", f["buffet"]),
+                "description": rec.description, **{k: told[k] for k in ("price_min", "price_max", "price_text", "parking", "parking_text")},
+                "access": rec.extra.get("access_text"),
                 "hours": hours, "hours_note": rec.extra.get("hours_note"), "as_of": rec.extra.get("as_of"),
                 "official_url": website, "image_url": rec.image_url, "source_id": source_id, "source_url": rec.url,
                 "content_hash": content_hash(rec.source_key, rec.external_id, normalize_name(rec.name), rec.lat, rec.lng),

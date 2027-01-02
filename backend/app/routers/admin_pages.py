@@ -41,7 +41,11 @@ def pages(db: Session = Depends(get_db)) -> dict:
         SELECT w.url, s.id, s.name, s.price_text, s.estimated_budget_min AS low, s.estimated_budget_max AS high, s.opening_hours, s.hours_note
         FROM watched_pages w JOIN spots s ON s.status = 'published'
          AND (s.name = ANY(w.names) OR s.facts->'price'->>'url' = w.url OR s.facts->'hours'->>'url' = w.url)
-        WHERE w.kind <> 'event' ORDER BY s.name
+        WHERE w.kind IN ('place', 'manual') ORDER BY s.name
+    """)).mappings().all()
+    eateries = db.execute(text("""
+        SELECT w.url, r.id, r.name, r.price_text, r.price_min AS low, r.price_max AS high, r.opening_hours, r.hours_note
+        FROM watched_pages w JOIN restaurants r ON r.source_url = w.url WHERE w.kind = 'eatery' ORDER BY r.name
     """)).mappings().all()
     events = db.execute(text("""
         SELECT official_url AS url, id, name, start_at, end_at, time_text, price_text FROM events
@@ -49,7 +53,7 @@ def pages(db: Session = Depends(get_db)) -> dict:
     """)).mappings().all()
     today = datetime.now(hours.JST).date()
     shown: dict[str, list[dict]] = {}
-    for item in (*spots, *events):
+    for item in (*spots, *eateries, *events):
         entry = {k: v for k, v in item.items() if k != "url"}
         if entry.get("opening_hours"):
             entry["today"] = hours.times_text(hours.on(entry["opening_hours"], today))
