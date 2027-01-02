@@ -7,7 +7,7 @@ from app.config import get_settings
 from app.db import engine
 from app.middleware import CacheHeadersMiddleware, RateLimiterMiddleware
 from app.routers import (
-    admin, admin_edit, admin_pages, auth, content, events, guides, me, planner, rankings, restaurants, search, spots,
+    admin, admin_edit, admin_pages, auth, content, events, guides, me, planner, rankings, restaurants, rides, search, spots,
 )
 
 settings = get_settings()
@@ -24,6 +24,7 @@ app.include_router(search.router, prefix=API_PREFIX)
 app.include_router(rankings.router, prefix=API_PREFIX)
 app.include_router(events.router, prefix=API_PREFIX)
 app.include_router(guides.router, prefix=API_PREFIX)
+app.include_router(rides.router, prefix=API_PREFIX)
 app.include_router(planner.router, prefix=API_PREFIX)
 app.include_router(content.router, prefix=API_PREFIX)
 app.include_router(auth.router, prefix=API_PREFIX)

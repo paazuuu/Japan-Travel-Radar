@@ -13,6 +13,7 @@ import checked_eateries
 import db as dbmod
 import deduplicator as dedup
 import guides
+import rides
 from facts import Fact, apply
 from normalizer import normalize, normalize_name
 from pages import watch
@@ -212,6 +213,7 @@ def main(everything: bool = False) -> int:
         print(f"[collector] eateries checked by hand: {checked_eateries.load(conn, pref_map)}", flush=True)
         print(f"[collector] car parks: {car_parks.load(conn)}", flush=True)
         results = []
+        print(f"[collector] rides: {rides.load(conn)}", flush=True)
         facts: list[Fact] = checked.facts(checked.read())    # first: they come before equals
         for source in build_sources():
             res = run_source(conn, source, pref_map, known)

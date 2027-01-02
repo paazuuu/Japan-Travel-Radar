@@ -257,6 +257,8 @@ export const api = {
   facets: () => getPublic<Facets>("spots/facets"),
   guides: (theme: string) => getPublic<GuideListItem[]>(`guides?theme=${theme}`),
   guideThemes: () => getPublic<Facet[]>("guides/themes"),
+  rides: () => getPublic<{ rides: RideItem[]; views: RideView[]; as_of?: string | null }>("rides"),
+  ride: (id: string) => getPublic<Ride>(`rides/${encodeURIComponent(id)}`),
   spot: (id: string) => getPublic<SpotDetail>(`spots/${encodeURIComponent(id)}`),
   similarSpots: (id: string, limit = 6) =>
     getPublic<Spot[]>(`spots/${encodeURIComponent(id)}/similar?limit=${limit}`),
@@ -291,3 +293,21 @@ export function priceRange(min?: number | null, max?: number | null): string | n
 }
 
 export const yen = (n?: number | null) => (n == null ? "—" : `¥${n.toLocaleString()}`);
+
+export interface RideStop { name: string; lat?: number | null; lng?: number | null; text?: string | null; }
+export interface RideView extends RideStop {
+  pref: string; kind: string; why: string; station?: string | null; station_km?: number | null; care?: string | null;
+  page: string; label: string; opened: boolean; rides: string[];
+}
+export interface RideItem {
+  id: string; name: string; prefs: string[]; km: number; climb_m?: number | null; hours?: number | null;
+  level: number; shape: string; start: string; about: string; stops: RideStop[];
+}
+export interface RidePlace {
+  id: string; name: string; category?: string | null; lat: number; lng: number; price_min?: number | null; price_max?: number | null;
+  url?: string | null; off_m: number; km?: number | null; stop?: number | null;
+}
+export interface Ride extends RideItem {
+  how: string[]; care: string[]; line?: string | null; profile: [number, number][]; page: string; credit: string;
+  links: { label: string; url: string }[]; as_of: string; spots: RidePlace[]; food: RidePlace[];
+}

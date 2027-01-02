@@ -67,6 +67,84 @@ class GuideOut(BaseModel):
     as_of: date
 
 
+class RideStop(BaseModel):
+    name: str
+    lat: float | None = None
+    lng: float | None = None
+    text: str | None = None
+
+
+class RideView(RideStop):
+    """A view that is better by bike."""
+
+    pref: str
+    kind: str                       # carfree, far, stop
+    why: str
+    station: str | None = None
+    station_km: float | None = None
+    care: str | None = None
+    page: str
+    label: str
+    opened: bool = True
+    rides: list[str] = []
+
+
+class RideItem(BaseModel):
+    """A cycling route in the list."""
+
+    id: str
+    name: str
+    prefs: list[str]
+    km: float
+    climb_m: int | None = None
+    hours: float | None = None
+    level: int                      # 1 easy, 2 medium, 3 hard
+    shape: str                      # loop, oneway, many
+    start: str
+    about: str
+    stops: list[RideStop]
+
+
+class RidePlace(BaseModel):
+    """A spot or a place to eat on the way."""
+
+    id: uuid.UUID
+    name: str
+    category: str | None = None
+    lat: float
+    lng: float
+    price_min: int | None = None
+    price_max: int | None = None
+    url: str | None = None
+    off_m: float
+    km: float | None = None         # from the start, when the line is known
+    stop: int | None = None         # otherwise the nearest stop that has a position
+
+
+class RideLink(BaseModel):
+    label: str
+    url: str
+
+
+class RideOut(RideItem):
+    how: list[str] = []
+    care: list[str] = []
+    line: str | None = None         # encoded polyline
+    profile: list[tuple[float, float]] = []
+    page: str
+    credit: str
+    links: list[RideLink] = []
+    as_of: date
+    spots: list[RidePlace] = []
+    food: list[RidePlace] = []
+
+
+class RideListOut(BaseModel):
+    rides: list[RideItem]
+    views: list[RideView]
+    as_of: date | None = None
+
+
 class GuideListItem(BaseModel):
     """A spot in the list of a theme."""
 

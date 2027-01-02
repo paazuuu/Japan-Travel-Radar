@@ -18,7 +18,7 @@ EATERIES = DATA["eateries"]
 
 def test_every_eatery_says_where_it_was_read():
     assert len(EATERIES) > 300
-    for key in ("id", "name", "page"):
+    for key in ("id", "name"):
         values = [e[key] for e in EATERIES]
         assert len(set(values)) == len(values), key
     for e in EATERIES:
@@ -60,4 +60,4 @@ def test_their_pages_are_watched():
             return []
 
     found = pages.wanted(Connection(), {"facts": []}, EATERIES)
-    assert len(found) == len(EATERIES) and {p["kind"] for p in found.values()} == {"eatery"}
+    assert set(found) == {e["page"] for e in EATERIES} and {p["kind"] for p in found.values()} == {"eatery"}

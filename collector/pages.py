@@ -20,6 +20,7 @@ from urllib.parse import urlsplit
 from urllib.robotparser import RobotFileParser
 
 import checked_eateries
+import rides
 from polite import user_agent
 from sources import checked
 
@@ -30,7 +31,7 @@ EVENT_DAYS = 60       # events that start later are not watched yet
 MAX_EVENTS = 60
 MAX_BYTES = 3_000_000
 _PAUSE = 2.0          # seconds between two pages of a site
-_TELLING = re.compile(r"\d\s*円|[¥￥]\s*\d|無料|\d\s*[:：時]\s*\d{0,2}|休[館園業み止]|定休|無休|閉[館園門山鎖]|中止|延期|改定|値上")
+_TELLING = re.compile(r"\d\s*円|[¥￥]\s*\d|無料|\d\s*[:：時]\s*\d{0,2}|休[館園業み止]|定休|無休|閉[館園門山鎖]|中止|延期|改定|値上|通行止|迂回")
 _TODAY = re.compile(r"^(?:本日|今日|ただいま|現在)|\d\s*(?:分\s*)?現在")   # another line every day
 _SKIP = {"script", "style", "noscript", "template", "svg"}
 _INLINE = {"a", "abbr", "b", "big", "em", "font", "i", "img", "label", "mark", "ruby", "small", "span", "strong", "sub", "sup", "u"}
@@ -155,9 +156,9 @@ def difference(before: list[str], now: list[str]) -> tuple[list[str], list[str]]
     return [line for line in before if line not in new], [line for line in now if line not in old]
 
 
-def wanted(conn, data: dict, eateries: list[dict] = ()) -> dict[str, dict]:
+def wanted(conn, data: dict, eateries: list[dict] = (), routes: list[dict] = ()) -> dict[str, dict]:
     pages: dict[str, dict] = {}
-    for kind, rows in (("place", data["facts"]), ("manual", data.get("unread", [])), ("eatery", eateries)):
+    for kind, rows in (("place", data["facts"]), ("manual", data.get("unread", [])), ("eatery", eateries), ("ride", routes)):
         for row in rows:
             name = row["names"][0] if "names" in row else row["name"]
             page = pages.setdefault(row["page"], {"kind": "manual" if "why" in row else kind, "names": [], "note": row.get("why"), "checked_on": row["as_of"]})
@@ -177,7 +178,7 @@ def watch(conn, *, everything: bool = False, data: dict | None = None, eateries:
     """Brings the list of pages up to date and reads those whose turn it is."""
     if eateries is None:
         eateries = checked_eateries.read()["eateries"] if data is None else []
-    pages = wanted(conn, checked.read() if data is None else data, eateries)
+    pages = wanted(conn, checked.read() if data is None else data, eateries, rides.pages() if data is None else [])
     conn.execute("DELETE FROM watched_pages WHERE NOT url = ANY(%s)", (list(pages),))
     for url, page in pages.items():
         # A newer check by hand starts the comparison afresh.

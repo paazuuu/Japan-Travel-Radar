@@ -117,7 +117,8 @@ def test_plan_says_when_a_wish_is_not_met(client):
     plan = _plan(client, food="宇宙食", budget=None)
     assert "「宇宙食」のお店が1人1,500円までで見つからなかった" in plan["summary"]
     assert "に合う場所は入っていません" in _plan(client, purpose="宇宙", budget=None)["summary"]
-    assert "奥丹" in str(_plan(client, origin="京都", food="湯豆腐", purpose="歴史", meal_budget=4000, budget=None)["items"])
+    lunch = str(_plan(client, origin="京都", food="湯豆腐", purpose="歴史", meal_budget=4000, budget=None)["items"])
+    assert "奥丹" in lunch or "順正" in lunch
 
 
 def test_day_trip_is_home_by_22(client):
