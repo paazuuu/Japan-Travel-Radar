@@ -11,7 +11,7 @@ function Points({ title, of }: { title: string; of: Guide["highlights"] }) {
   );
 }
 
-function Pages({ of }: { of: Guide["sources"] }) {
+export function Pages({ of }: { of: Guide["sources"] }) {
   return of.map((s, i) => <span key={s.url}>{i > 0 && "、"}<a href={s.url} target="_blank" rel="noreferrer">{s.label}</a></span>);
 }
 

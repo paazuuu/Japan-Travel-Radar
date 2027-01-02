@@ -53,6 +53,26 @@ export interface Guide {
   sources: { label: string; url: string; opened: boolean }[];
   as_of: string;
 }
+export interface LessonUnit { id: string; kind: "era" | "topic"; label: string; grade: string; text: string; url: string }
+export interface LessonReader { id: string; label: string }
+/** What a place means in history, at school and in the world, and for whom it is worth a visit. */
+export interface Lesson {
+  meaning: string;
+  world?: string | null;
+  heritage: boolean;
+  charm: string;
+  see: string;
+  units: LessonUnit[];
+  who: LessonReader[];
+  sources: Guide["sources"];
+  as_of: string;
+}
+export interface LessonListItem extends Pick<Lesson, "heritage" | "charm" | "units" | "who"> {
+  id: string;
+  name: string;
+  prefecture_code?: string | null;
+  prefecture?: string | null;
+}
 export interface GuideListItem {
   id: string;
   name: string;
@@ -69,6 +89,7 @@ export interface GuideListItem {
 
 export interface SpotDetail extends Spot {
   guide?: Guide | null;
+  lesson?: Lesson | null;
   hours_today?: string | null;
   hours_week: string[];
   hours_note?: string | null;
@@ -257,6 +278,7 @@ export const api = {
   facets: () => getPublic<Facets>("spots/facets"),
   guides: (theme: string) => getPublic<GuideListItem[]>(`guides?theme=${theme}`),
   guideThemes: () => getPublic<Facet[]>("guides/themes"),
+  lessons: () => getPublic<LessonListItem[]>("learn"),
   rides: () => getPublic<{ rides: RideItem[]; views: RideView[]; as_of?: string | null }>("rides"),
   ride: (id: string) => getPublic<Ride>(`rides/${encodeURIComponent(id)}`),
   spot: (id: string) => getPublic<SpotDetail>(`spots/${encodeURIComponent(id)}`),

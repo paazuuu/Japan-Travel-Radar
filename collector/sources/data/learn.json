@@ -1,0 +1,3466 @@
+{
+ "as_of": "2027-01-02",
+ "units": {
+  "yayoi": {
+   "kind": "era",
+   "label": "弥生時代まで",
+   "grade": "小学6年 社会",
+   "text": "狩りや採集のくらしから、米づくりのくらしへ",
+   "url": "https://www.mext.go.jp/content/1413522_001.pdf"
+  },
+  "kofun": {
+   "kind": "era",
+   "label": "古墳時代",
+   "grade": "小学6年 社会",
+   "text": "古墳と、大和朝廷が国をまとめていくようす",
+   "url": "https://www.mext.go.jp/content/1413522_001.pdf"
+  },
+  "asuka": {
+   "kind": "era",
+   "label": "飛鳥時代",
+   "grade": "小学6年 社会",
+   "text": "大陸の文化の取り入れと大化の改新。聖徳太子、小野妹子、中大兄皇子、中臣鎌足",
+   "url": "https://www.mext.go.jp/content/1413522_001.pdf"
+  },
+  "nara": {
+   "kind": "era",
+   "label": "奈良時代",
+   "grade": "小学6年 社会",
+   "text": "大仏づくりと、天皇を中心とした政治。聖武天皇、行基、鑑真",
+   "url": "https://www.mext.go.jp/content/1413522_001.pdf"
+  },
+  "heian": {
+   "kind": "era",
+   "label": "平安時代",
+   "grade": "小学6年 社会",
+   "text": "貴族のくらしと日本風の文化。藤原道長、紫式部、清少納言",
+   "url": "https://www.mext.go.jp/content/1413522_001.pdf"
+  },
+  "bushi": {
+   "kind": "era",
+   "label": "鎌倉時代まで（武士の始まり）",
+   "grade": "小学6年 社会",
+   "text": "源平の戦いと鎌倉幕府、元との戦い。平清盛、源頼朝、源義経、北条時宗",
+   "url": "https://www.mext.go.jp/content/1413522_001.pdf"
+  },
+  "muromachi": {
+   "kind": "era",
+   "label": "室町時代",
+   "grade": "小学6年 社会",
+   "text": "いまにつながる室町文化。足利義満、足利義政、雪舟",
+   "url": "https://www.mext.go.jp/content/1413522_001.pdf"
+  },
+  "sengoku": {
+   "kind": "era",
+   "label": "戦国・安土桃山時代",
+   "grade": "小学6年 社会",
+   "text": "キリスト教の伝来と天下統一。ザビエル、織田信長、豊臣秀吉",
+   "url": "https://www.mext.go.jp/content/1413522_001.pdf"
+  },
+  "edo": {
+   "kind": "era",
+   "label": "江戸時代",
+   "grade": "小学6年 社会",
+   "text": "江戸幕府の始まり、参勤交代、鎖国、身分制。徳川家康、徳川家光",
+   "url": "https://www.mext.go.jp/content/1413522_001.pdf"
+  },
+  "chonin": {
+   "kind": "era",
+   "label": "江戸の町人文化",
+   "grade": "小学6年 社会",
+   "text": "歌舞伎や浮世絵、国学や蘭学。近松門左衛門、歌川広重、本居宣長、杉田玄白、伊能忠敬",
+   "url": "https://www.mext.go.jp/content/1413522_001.pdf"
+  },
+  "meiji": {
+   "kind": "era",
+   "label": "幕末・明治時代",
+   "grade": "小学6年 社会",
+   "text": "黒船、明治維新、文明開化と、国の力がのびていくようす",
+   "url": "https://www.mext.go.jp/content/1413522_001.pdf"
+  },
+  "kindai": {
+   "kind": "era",
+   "label": "大正・昭和の戦争まで",
+   "grade": "小学6年 社会",
+   "text": "日中戦争と第二次世界大戦",
+   "url": "https://www.mext.go.jp/content/1413522_001.pdf"
+  },
+  "sengo": {
+   "kind": "era",
+   "label": "戦後",
+   "grade": "小学6年 社会",
+   "text": "日本国憲法、オリンピック、国民生活の向上",
+   "url": "https://www.mext.go.jp/content/1413522_001.pdf"
+  },
+  "sekai": {
+   "kind": "topic",
+   "label": "世界の国々",
+   "grade": "小学6年 社会",
+   "text": "日本とつながりの深い国々の人びとのくらし、国際交流",
+   "url": "https://www.mext.go.jp/content/1413522_001.pdf"
+  },
+  "kyodo": {
+   "kind": "topic",
+   "label": "地域の文化と先人",
+   "grade": "小学4年 社会",
+   "text": "県内の伝統や文化、地域のために力をつくした人",
+   "url": "https://www.mext.go.jp/content/1413522_001.pdf"
+  },
+  "bosai": {
+   "kind": "topic",
+   "label": "災害から命を守る",
+   "grade": "小学4年 社会",
+   "text": "自然災害から人々を守る活動",
+   "url": "https://www.mext.go.jp/content/1413522_001.pdf"
+  },
+  "sangyo": {
+   "kind": "topic",
+   "label": "工業とものづくり",
+   "grade": "小学5年 社会",
+   "text": "工業生産と、それを支える人の工夫や努力",
+   "url": "https://www.mext.go.jp/content/1413522_001.pdf"
+  },
+  "craft": {
+   "kind": "topic",
+   "label": "伝統の技",
+   "grade": "小学4年 社会",
+   "text": "県内の伝統や文化と、受けついできた人",
+   "url": "https://www.mext.go.jp/content/1413522_001.pdf"
+  },
+  "chiri": {
+   "kind": "topic",
+   "label": "国の位置と時差",
+   "grade": "中学校 社会（地理）",
+   "text": "日本の位置と、世界各地との時差",
+   "url": "https://www.mext.go.jp/content/20230120-mxt_kyoiku02-100002604_02.pdf"
+  },
+  "chiso": {
+   "kind": "topic",
+   "label": "大地のつくり",
+   "grade": "小学6年 理科",
+   "text": "地層のでき方、火山の噴火や地震による土地の変化",
+   "url": "https://www.mext.go.jp/content/1413522_001.pdf"
+  },
+  "hoshi": {
+   "kind": "topic",
+   "label": "月と星",
+   "grade": "小学4年 理科",
+   "text": "月や星の見え方と、明るさや色のちがい",
+   "url": "https://www.mext.go.jp/content/1413522_001.pdf"
+  }
+ },
+ "who": {
+  "kids": "子どもと一緒に",
+  "history": "歴史が好きな人",
+  "build": "建築や庭が好きな人",
+  "art": "美術や文学が好きな人",
+  "world": "外国とのつながりを知りたい人",
+  "science": "理科や自然が好きな人",
+  "craft": "ものづくりが好きな人",
+  "life": "生き方や命を考えたい人"
+ },
+ "places": [
+  {
+   "name": "清水寺",
+   "lat": 34.9949,
+   "lng": 135.785,
+   "units": [
+    "heian"
+   ],
+   "who": [
+    "build",
+    "history",
+    "world"
+   ],
+   "meaning": "平安京ができる前からある観音の寺。貴族だけでなく、ふつうの人もお参りした。いまの建物の多くは、火事のあと江戸時代の1633年に建て直された",
+   "world": "世界文化遺産「古都京都の文化財」の1つ（1994年登録）",
+   "heritage": true,
+   "charm": "がけに張り出した「舞台」は、柱に木をさしこんで組んでいる。下から見上げると、昔の大工の工夫がよく分かる",
+   "see": "「なぜ、がけの上に建てたのか」を考えながら、舞台の上と下の両方から見る",
+   "sources": [
+    {
+     "label": "清水寺 歴史",
+     "url": "https://www.kiyomizudera.or.jp/history.php",
+     "opened": true
+    },
+    {
+     "label": "音羽山 清水寺",
+     "url": "http://www.kiyomizudera.or.jp/",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 古都京都の文化財",
+     "url": "https://whc.unesco.org/en/list/688",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "二条城",
+   "lat": 35.0142,
+   "lng": 135.7481,
+   "units": [
+    "edo",
+    "meiji"
+   ],
+   "who": [
+    "history",
+    "build",
+    "kids"
+   ],
+   "meaning": "徳川家康が京都の宿として建てた城。江戸幕府の始まりと、最後の将軍慶喜が政治を天皇に返す考えを示した「大政奉還」の、両方の舞台になった",
+   "world": "世界文化遺産「古都京都の文化財」の1つ（1994年登録）",
+   "heritage": true,
+   "charm": "江戸時代の最初と最後を、同じ建物の中で歩ける。歩くと鳴る廊下や金色のふすま絵で、将軍の力の見せ方が分かる",
+   "see": "大広間で、将軍がどこにすわり、大名がどこにいたかを見る",
+   "sources": [
+    {
+     "label": "二条城 歴史",
+     "url": "https://nijo-jocastle.city.kyoto.lg.jp/introduction/highlights/history/",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 古都京都の文化財",
+     "url": "https://whc.unesco.org/en/list/688",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "平等院",
+   "lat": 34.8896,
+   "lng": 135.8078,
+   "units": [
+    "heian"
+   ],
+   "who": [
+    "build",
+    "art",
+    "history"
+   ],
+   "meaning": "「この世の終わりが来る」と信じられた1052年に、藤原頼通が寺にした。翌年、極楽をこの世に作ろうとした鳳凰堂ができた。頼通の父は藤原道長",
+   "world": "世界文化遺産「古都京都の文化財」の1つ（1994年登録）",
+   "heritage": true,
+   "charm": "約1000年前の建物と仏像がそのまま残る。十円玉の絵と見くらべられるので、子どもも入りやすい",
+   "see": "池の向こうから見て、次に博物館で仏像と鳳凰を近くで見る",
+   "sources": [
+    {
+     "label": "古今平等院",
+     "url": "https://www.byodoin.or.jp/learn/history/",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 古都京都の文化財",
+     "url": "https://whc.unesco.org/en/list/688",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "金閣寺",
+   "lat": 35.0394,
+   "lng": 135.7292,
+   "units": [
+    "muromachi"
+   ],
+   "who": [
+    "history",
+    "build",
+    "kids"
+   ],
+   "meaning": "室町幕府の将軍、足利義満の別荘がもと。公家の文化と武士の文化がまざった、室町時代の前半（北山文化）を代表する",
+   "world": "世界文化遺産「古都京都の文化財」の1つ（1994年登録）",
+   "heritage": true,
+   "charm": "ひと目で「力のある人が作った」と伝わる建物。銀閣寺と同じ日に見ると、同じ室町時代でも好みが大きくちがうと分かる",
+   "see": "1階・2階・3階で、建物の作り方がちがう所をさがす",
+   "sources": [
+    {
+     "label": "鹿苑寺（金閣寺）",
+     "url": "https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=490",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 古都京都の文化財",
+     "url": "https://whc.unesco.org/en/list/688",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "銀閣寺",
+   "lat": 35.027032,
+   "lng": 135.798208,
+   "units": [
+    "muromachi"
+   ],
+   "who": [
+    "build",
+    "art",
+    "history"
+   ],
+   "meaning": "将軍の足利義政が作った別荘がもと。たたみの部屋、床の間、庭、お茶など、いまの「和室」につながる東山文化の中心",
+   "world": "世界文化遺産「古都京都の文化財」の1つ（1994年登録）",
+   "heritage": true,
+   "charm": "金色ではないのに心に残る。静かな庭を歩くと、「わび・さび」という言葉の意味が体で分かる",
+   "see": "国宝の東求堂は、いまの和室のもとになった部屋がある。公開の日を確かめる",
+   "sources": [
+    {
+     "label": "慈照寺（銀閣寺）",
+     "url": "https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=308",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 古都京都の文化財",
+     "url": "https://whc.unesco.org/en/list/688",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "龍安寺",
+   "lat": 35.034494,
+   "lng": 135.718285,
+   "units": [
+    "muromachi"
+   ],
+   "who": [
+    "art",
+    "build"
+   ],
+   "meaning": "水を使わずに石と砂で景色を表す「枯山水」の庭で知られる禅の寺。だれが、何を表したのかは、いまも分かっていない",
+   "world": "世界文化遺産「古都京都の文化財」の1つ（1994年登録）",
+   "heritage": true,
+   "charm": "正解が書かれていない庭。15個の石は、どこにすわっても1つはかくれるといわれる。見る人の数だけ答えがある",
+   "see": "すわる場所を変えて石を数え、自分なら何に見えるかを話し合う",
+   "sources": [
+    {
+     "label": "龍安寺",
+     "url": "https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=482",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 古都京都の文化財",
+     "url": "https://whc.unesco.org/en/list/688",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "仁和寺",
+   "lat": 35.031102,
+   "lng": 135.713818,
+   "units": [
+    "heian"
+   ],
+   "who": [
+    "history",
+    "build"
+   ],
+   "meaning": "888年に宇多天皇が完成させた寺。皇族が代々住職をつとめたので「御室御所」と呼ばれた",
+   "world": "世界文化遺産「古都京都の文化財」の1つ（1994年登録）",
+   "heritage": true,
+   "charm": "御殿を歩くと、寺というより宮殿のよう。天皇と寺がどれほど近い関係だったかが分かる",
+   "see": "『徒然草』に出てくる「仁和寺の法師」の話を読んでから行くとおもしろい",
+   "sources": [
+    {
+     "label": "総本山仁和寺",
+     "url": "https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=439",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 古都京都の文化財",
+     "url": "https://whc.unesco.org/en/list/688",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "天龍寺",
+   "lat": 35.0159,
+   "lng": 135.6738,
+   "units": [
+    "muromachi"
+   ],
+   "who": [
+    "build",
+    "history",
+    "world"
+   ],
+   "meaning": "足利尊氏が、戦った相手の後醍醐天皇をとむらうために建てた。寺を作るお金を得るため、中国（元）へ貿易船を出した",
+   "world": "世界文化遺産「古都京都の文化財」の1つ（1994年登録）",
+   "heritage": true,
+   "charm": "庭は、後ろの嵐山まで景色に取り入れている。約700年前の庭の形がいまも残る",
+   "see": "なぜ敵だった人のために寺を建てたのかを考える",
+   "sources": [
+    {
+     "label": "天龍寺について：世界遺産",
+     "url": "https://www.tenryuji.com/about/",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 古都京都の文化財",
+     "url": "https://whc.unesco.org/en/list/688",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "東寺",
+   "lat": 34.980607,
+   "lng": 135.747786,
+   "units": [
+    "heian"
+   ],
+   "who": [
+    "history",
+    "art",
+    "build"
+   ],
+   "meaning": "平安京の入り口に建てられた国の寺。823年に空海（弘法大師）にまかされ、真言宗の中心になった。平安京の寺で、もとの場所に残るのはここ",
+   "world": "世界文化遺産「古都京都の文化財」の1つ（1994年登録）。寺に伝わった約2万5千通の「東寺百合文書」は、ユネスコ「世界の記憶」にもなった",
+   "heritage": true,
+   "charm": "五重塔は京都でいちばん目立つ目印。講堂に並ぶ21体の仏像は、空海の教えを立体の図にしたもので、本で見るよりずっと分かりやすい",
+   "see": "講堂の仏像の並び方を見て、真ん中にだれがいるかをたしかめる",
+   "sources": [
+    {
+     "label": "東寺 拝観のご案内",
+     "url": "https://toji.or.jp/admission/",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 古都京都の文化財",
+     "url": "https://whc.unesco.org/en/list/688",
+     "opened": true
+    },
+    {
+     "label": "文部科学省 ユネスコ「世界の記憶」",
+     "url": "https://www.mext.go.jp/unesco/006/1354664.htm",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "西本願寺",
+   "lat": 34.991748,
+   "lng": 135.751737,
+   "units": [
+    "sengoku",
+    "edo"
+   ],
+   "who": [
+    "history",
+    "build",
+    "art"
+   ],
+   "meaning": "親鸞が開いた浄土真宗の本山。大阪の石山本願寺で織田信長と10年も戦い、のちに豊臣秀吉から京都の土地をもらった",
+   "world": "世界文化遺産「古都京都の文化財」の1つ（1994年登録）",
+   "heritage": true,
+   "charm": "世界遺産なのに、大きなお堂に入ってすわっていられる。はなやかな唐門には桃山時代の彫刻がびっしり",
+   "see": "唐門の彫刻を1つずつ見る。一日見ていてもあきないので「日暮らし門」と呼ばれる",
+   "sources": [
+    {
+     "label": "本願寺（西本願寺）",
+     "url": "https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=215",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 古都京都の文化財",
+     "url": "https://whc.unesco.org/en/list/688",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "醍醐寺",
+   "lat": 34.951033,
+   "lng": 135.819565,
+   "units": [
+    "heian",
+    "sengoku"
+   ],
+   "who": [
+    "history",
+    "build",
+    "kids"
+   ],
+   "meaning": "874年に始まった山と町の寺。五重塔は951年の完成で、京都府に残るいちばん古い木の建物。豊臣秀吉が死ぬ年に開いた「醍醐の花見」でも有名",
+   "world": "世界文化遺産「古都京都の文化財」の1つ（1994年登録）",
+   "heritage": true,
+   "charm": "塔は戦や火事をくぐりぬけて1000年以上立っている。桜の時期は、秀吉が見た花見を思いながら歩ける",
+   "see": "塔の高さと、上へ行くほど小さくなる屋根を見る",
+   "sources": [
+    {
+     "label": "醍醐寺",
+     "url": "https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=404",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 古都京都の文化財",
+     "url": "https://whc.unesco.org/en/list/688",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "上賀茂神社",
+   "lat": 35.059293,
+   "lng": 135.752531,
+   "units": [
+    "heian"
+   ],
+   "who": [
+    "history",
+    "build"
+   ],
+   "meaning": "京都に都が来る前から、この地の賀茂氏がまつってきた神社。都ができると、町を守る神社として天皇にも大切にされた。葵祭の神社の1つ",
+   "world": "世界文化遺産「古都京都の文化財」の1つ（1994年登録）",
+   "heritage": true,
+   "charm": "広い芝生と小川があり、子どもが走り回れる。古い神社と毎日のくらしが一緒にある",
+   "see": "三角の形の2つの砂の山「立砂」が何を表すかを調べる",
+   "sources": [
+    {
+     "label": "賀茂別雷神社（上賀茂神社）",
+     "url": "https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=253",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 古都京都の文化財",
+     "url": "https://whc.unesco.org/en/list/688",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "下鴨神社",
+   "lat": 35.039196,
+   "lng": 135.773007,
+   "units": [
+    "heian"
+   ],
+   "who": [
+    "history",
+    "science",
+    "kids"
+   ],
+   "meaning": "上賀茂神社とならぶ、京都でもっとも古い神社の1つ。葵祭は、紫式部の『源氏物語』にも出てくる",
+   "world": "世界文化遺産「古都京都の文化財」の1つ（1994年登録）",
+   "heritage": true,
+   "charm": "境内の「糺の森」は、町の中に残る昔の森。夏もすずしく、都ができる前の景色を想像できる",
+   "see": "森の中の小川をたどり、どんな木があるかを見る",
+   "sources": [
+    {
+     "label": "賀茂御祖神社（下鴨神社）",
+     "url": "https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=498",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 古都京都の文化財",
+     "url": "https://whc.unesco.org/en/list/688",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "高山寺",
+   "lat": 35.060564,
+   "lng": 135.678454,
+   "units": [
+    "bushi"
+   ],
+   "who": [
+    "art",
+    "history",
+    "kids"
+   ],
+   "meaning": "鎌倉時代に明恵上人がたて直した山の寺。「鳥獣人物戯画」が伝わり、日本でもっとも古い茶園のあった所ともいわれる",
+   "world": "世界文化遺産「古都京都の文化財」の1つ（1994年登録）",
+   "heritage": true,
+   "charm": "カエルとウサギがすもうをとる絵は、絵でお話を伝える楽しさを教えてくれる。静かな山の中で、人が少ない",
+   "see": "まんがと見くらべて、動きの線や声の出し方をさがす（本物は博物館にあることが多い）",
+   "sources": [
+    {
+     "label": "高山寺＜右京区栂尾＞",
+     "url": "https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=432",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 古都京都の文化財",
+     "url": "https://whc.unesco.org/en/list/688",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "宇治上神社",
+   "lat": 34.892075,
+   "lng": 135.811431,
+   "units": [
+    "heian"
+   ],
+   "who": [
+    "build",
+    "history"
+   ],
+   "meaning": "平等院と宇治川をはさんで向かいにある神社。本殿は11世紀後半に建てられた、いま残る神社の本殿でいちばん古い建物",
+   "world": "世界文化遺産「古都京都の文化財」の1つ（1994年登録）",
+   "heritage": true,
+   "charm": "小さくて静か。でも、約1000年前の大工の仕事が目の前にある。派手でなくても世界遺産になる理由が分かる",
+   "see": "本殿は、大きな屋根の中に小さな社が3つ並んでいる。すき間からのぞいてみる",
+   "sources": [
+    {
+     "label": "世界遺産（世界文化遺産） 宇治上神社／京都府ホームページ",
+     "url": "https://www.pref.kyoto.jp/isan/ujigami.html",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 古都京都の文化財",
+     "url": "https://whc.unesco.org/en/list/688",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "比叡山延暦寺",
+   "lat": 35.0703,
+   "lng": 135.8407,
+   "units": [
+    "heian",
+    "sengoku"
+   ],
+   "who": [
+    "history",
+    "life"
+   ],
+   "meaning": "788年に最澄が開いた天台宗の寺。法然、親鸞、道元、日蓮など、のちに新しい仏教を開いた人たちがここで学んだ。1571年に織田信長に焼かれた",
+   "world": "世界文化遺産「古都京都の文化財」の1つ（1994年登録）",
+   "heritage": true,
+   "charm": "「日本の仏教の学校」だった山。1200年受けつがれてきた火を見ると、続けることの重さが伝わる",
+   "see": "3つの地区に分かれて広い。初めてなら根本中堂のある東塔から",
+   "sources": [
+    {
+     "label": "比叡山延暦寺 歴史",
+     "url": "https://www.hieizan.or.jp/about/history.html",
+     "opened": true
+    },
+    {
+     "label": "比叡山延暦寺 祖師",
+     "url": "https://www.hieizan.or.jp/about/founders.html",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 古都京都の文化財",
+     "url": "https://whc.unesco.org/en/list/688",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "三十三間堂",
+   "lat": 34.987895,
+   "lng": 135.771713,
+   "units": [
+    "bushi"
+   ],
+   "who": [
+    "art",
+    "build",
+    "kids"
+   ],
+   "meaning": "後白河上皇のために平清盛が建てた（1164年）。火事のあと、鎌倉時代に建て直した建物がいまも残る",
+   "world": null,
+   "heritage": false,
+   "charm": "人の大きさの観音像が1001体。1体ずつ顔がちがい、会いたい人に似た顔が必ずあるといわれる。写真では伝わらない迫力",
+   "see": "前に並ぶ風神・雷神の像を見て、絵で見る風神・雷神とくらべる",
+   "sources": [
+    {
+     "label": "蓮華王院本堂（三十三間堂）",
+     "url": "https://ja.kyoto.travel/tourism/single02.php?category_id=9&tourism_id=2254",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "南禅寺",
+   "lat": 35.011253,
+   "lng": 135.793259,
+   "units": [
+    "bushi",
+    "meiji"
+   ],
+   "who": [
+    "build",
+    "history"
+   ],
+   "meaning": "1291年に亀山上皇が自分の離宮を寺にした。京都の禅の寺の中で、いちばん上の位とされた。明治に、琵琶湖の水を運ぶ水路が境内に作られた",
+   "world": null,
+   "heritage": false,
+   "charm": "昔の寺の中に、明治のれんがの水道橋がある。古い物と新しい物がまざっても美しい、めずらしい場所",
+   "see": "水路閣の上を、いまも琵琶湖の水が流れている。横の坂から見られる",
+   "sources": [
+    {
+     "label": "臨済宗大本山 南禅寺 公式サイト :: 南禅寺",
+     "url": "https://nanzenji.or.jp/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "東福寺",
+   "lat": 34.97662,
+   "lng": 135.774367,
+   "units": [
+    "bushi"
+   ],
+   "who": [
+    "build",
+    "art"
+   ],
+   "meaning": "鎌倉時代に、奈良の東大寺と興福寺から1字ずつ取って名づけた大きな禅の寺。19年かけて造った",
+   "world": null,
+   "heritage": false,
+   "charm": "約80年前に作られた市松もようの苔の庭は、古い寺の中の新しい芸術。「伝統は作りつづけるもの」と感じられる",
+   "see": "4つの方角の庭をくらべて、好きな庭を1つ選ぶ",
+   "sources": [
+    {
+     "label": "臨済宗大本山 東福寺",
+     "url": "https://tofukuji.jp/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "高台寺",
+   "lat": 35.000778,
+   "lng": 135.781113,
+   "units": [
+    "sengoku",
+    "edo"
+   ],
+   "who": [
+    "history",
+    "build"
+   ],
+   "meaning": "豊臣秀吉が死んだあと、妻のねねが秀吉をとむらうために1606年に開いた寺。徳川家康がお金を出した",
+   "world": null,
+   "heritage": false,
+   "charm": "戦国の話は武将ばかりになりがち。ここでは、ねねという一人の女性から歴史を見られる",
+   "see": "金で絵をかいた「高台寺蒔絵」をさがす",
+   "sources": [
+    {
+     "label": "鷲峰山 高台寺：特別茶会",
+     "url": "https://www.kodaiji.com/chakai.html",
+     "opened": true
+    },
+    {
+     "label": "鷲峰山 高台寺",
+     "url": "http://www.kodaiji.com/",
+     "opened": true
+    },
+    {
+     "label": "鷲峰山 高台寺：拝観",
+     "url": "https://www.kodaiji.com/haikan.html",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "建仁寺",
+   "lat": 35.001059,
+   "lng": 135.77374,
+   "units": [
+    "bushi"
+   ],
+   "who": [
+    "art",
+    "history"
+   ],
+   "meaning": "1202年に栄西が開いた、京都でいちばん古い禅の寺。栄西は中国から禅とお茶の飲み方を伝えた",
+   "world": null,
+   "heritage": false,
+   "charm": "祇園のにぎやかな町のすぐとなりで、しんと静かになる。「風神雷神図」の複製を近くで、写真もとりながら見られる",
+   "see": "お茶の木が植えてある。お茶が薬だったころの話を思い出す",
+   "sources": [
+    {
+     "label": "建仁寺 The Oldest Zen Temple Kenninji",
+     "url": "https://www.kenninji.jp/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "京都御所",
+   "lat": 35.025423,
+   "lng": 135.762126,
+   "units": [
+    "heian",
+    "meiji"
+   ],
+   "who": [
+    "history",
+    "build",
+    "kids"
+   ],
+   "meaning": "約500年の間、天皇が住んだ所。いまの建物の多くは1855年に建て直したもの。明治維新のときに新しい政治の方針が話し合われた",
+   "world": null,
+   "heritage": false,
+   "charm": "だれでも予約なしで、無料で入れる。教科書の「平安時代の貴族のくらし」を、ほんとうの大きさで見られる",
+   "see": "紫宸殿の前の「左近の桜」「右近の橘」は、ひな人形のかざりと同じ並び",
+   "sources": [
+    {
+     "label": "京都御所",
+     "url": "https://ja.kyoto.travel/tourism/single01.php?category_id=8&tourism_id=331",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "北野天満宮",
+   "lat": 35.031135,
+   "lng": 135.735109,
+   "units": [
+    "heian"
+   ],
+   "who": [
+    "history",
+    "kids"
+   ],
+   "meaning": "学問の神様、菅原道真をまつる。道真は遣唐使をやめるように言った人。政治の争いで九州へ送られて死に、たたりをおそれてまつられた",
+   "world": null,
+   "heritage": false,
+   "charm": "こわい神様が、勉強の神様に変わった。受験生がお参りする理由を知ると、絵馬の見え方が変わる",
+   "see": "牛の像が多いわけを調べる",
+   "sources": [
+    {
+     "label": "北野天満宮",
+     "url": "https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=2497",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "伏見稲荷大社",
+   "lat": 34.9671,
+   "lng": 135.7727,
+   "units": [
+    "kyodo"
+   ],
+   "who": [
+    "kids",
+    "world",
+    "history"
+   ],
+   "meaning": "全国の稲荷神社の総本宮。711年に始まったと伝わる。米づくりの神様が、商売の神様として広く信じられるようになった",
+   "world": null,
+   "heritage": false,
+   "charm": "千本鳥居は、願いがかなった人たちがおさめたもの。一つひとつに名前と年があり、いまも増えつづける「生きている」場所",
+   "see": "鳥居のうら側の字を読み、どこの人がいつおさめたかを見る",
+   "sources": [
+    {
+     "label": "伏見稲荷大社",
+     "url": "https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=448",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "桂離宮",
+   "lat": 34.984002,
+   "lng": 135.709572,
+   "units": [
+    "edo"
+   ],
+   "who": [
+    "build",
+    "art",
+    "world"
+   ],
+   "meaning": "江戸時代のはじめ、皇族の智仁親王・智忠親王が2代で作った別荘",
+   "world": null,
+   "heritage": false,
+   "charm": "かざりをへらした美しさは、いまの建築やデザインが好きな人にとくにおすすめ。歩くたびに景色が変わる庭",
+   "see": "見学は申しこみが必要。飛び石の並び方で、足の向きと見える景色が変わることに気づく",
+   "sources": [
+    {
+     "label": "桂離宮",
+     "url": "https://ja.kyoto.travel/tourism/single01.php?category_id=8&tourism_id=330",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "平安神宮",
+   "lat": 35.015994,
+   "lng": 135.782427,
+   "units": [
+    "meiji",
+    "heian"
+   ],
+   "who": [
+    "history",
+    "kids",
+    "build"
+   ],
+   "meaning": "都が京都に来て1100年の1895年に作られた。東京に都がうつって元気をなくした京都を、もり上げるためだった。建物は平安京の役所をまねたもの",
+   "world": null,
+   "heritage": false,
+   "charm": "平安時代の都の大きさと色を、いちばん分かりやすく見られる。明治の人の「町を立て直したい」という思いも感じる",
+   "see": "赤い柱の大極殿の前に立ち、都の中心にいるつもりで見わたす",
+   "sources": [
+    {
+     "label": "平安神宮",
+     "url": "https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=453",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "石清水八幡宮",
+   "lat": 34.879649,
+   "lng": 135.700065,
+   "units": [
+    "heian",
+    "meiji"
+   ],
+   "who": [
+    "history",
+    "build",
+    "science"
+   ],
+   "meaning": "859年に始まった、都の南西を守る神社。源氏が武士の神としてあつくうやまった。発明王エジソンは、ここの山の竹を電球に使った",
+   "world": null,
+   "heritage": false,
+   "charm": "国宝の社殿と、電球の発明が同じ山にある。歴史好きと理科好きが一緒に楽しめる",
+   "see": "エジソンの記念碑をさがす。竹がなぜ電球に向いていたかを考える",
+   "sources": [
+    {
+     "label": "山城地域の国宝(石清水八幡宮)／京都やましろ観光",
+     "url": "https://www.pref.kyoto.jp/kyotoyamashiro/treasure_8.html",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "天橋立",
+   "lat": 35.568,
+   "lng": 135.195,
+   "units": [
+    "chiso",
+    "heian"
+   ],
+   "who": [
+    "science",
+    "kids",
+    "history"
+   ],
+   "meaning": "砂が波で運ばれてできた、細長い松並木の陸地。約4000年前に海の上に現れたと考えられている。「日本三景」の1つで、昔の和歌にもよまれた",
+   "world": null,
+   "heritage": false,
+   "charm": "自然が長い時間をかけて作った形を、上からも、中を歩いても見られる。またのぞきは、大人もつい夢中になる",
+   "see": "山の上から形を見て、どちらから砂が来たのかを考える",
+   "sources": [
+    {
+     "label": "天橋立の概要／京都府ホームページ",
+     "url": "https://www.pref.kyoto.jp/tango/tango-doboku/hashitate_gaiyo.html",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "舞鶴引揚記念館",
+   "lat": 35.5097,
+   "lng": 135.3966,
+   "units": [
+    "kindai",
+    "sengo"
+   ],
+   "who": [
+    "life",
+    "world",
+    "history"
+   ],
+   "meaning": "第二次世界大戦のあと、シベリアなどから日本へ帰る人を13年にわたってむかえた港。約66万人が帰ってきた",
+   "world": "舞鶴の引き揚げの記録570点は、2015年にユネスコ「世界の記憶」になった",
+   "heritage": false,
+   "charm": "白樺の皮に書いた日記や、家族を待つ手紙がある。数字ではなく、一人ひとりの気持ちから戦争を考えられる",
+   "see": "小学生にも分かる説明がある。見たあとに、家族で話す時間をとりたい",
+   "sources": [
+    {
+     "label": "舞鶴引揚記念館",
+     "url": "https://www.uminokyoto.jp/spot/detail.php?sid=105",
+     "opened": true
+    },
+    {
+     "label": "文部科学省 ユネスコ「世界の記憶」",
+     "url": "https://www.mext.go.jp/unesco/006/1354664.htm",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "萬福寺",
+   "lat": 34.913824,
+   "lng": 135.807269,
+   "units": [
+    "edo"
+   ],
+   "who": [
+    "world",
+    "build",
+    "life"
+   ],
+   "meaning": "江戸時代に中国から来た僧、隠元が1661年に開いた。インゲン豆や、急須で飲む煎茶の文化を伝えたといわれる",
+   "world": null,
+   "heritage": false,
+   "charm": "門も仏像もお経の読み方も中国ふう。鎖国の時代にも外国の文化が入っていたと、ひと目で分かる",
+   "see": "木の大きな魚（木魚のもとといわれる）をさがす。中国の精進料理「普茶料理」も食べられる",
+   "sources": [
+    {
+     "label": "黄檗宗大本山萬福寺 ‐京都府宇治市",
+     "url": "https://www.obakusan.or.jp/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "琴引浜",
+   "lat": 35.702382,
+   "lng": 135.048511,
+   "units": [
+    "chiso"
+   ],
+   "who": [
+    "science",
+    "kids"
+   ],
+   "meaning": "歩くと「キュッ」と鳴る砂浜。石英という石の砂が、とてもきれいなときだけ鳴る。国の天然記念物",
+   "world": null,
+   "heritage": false,
+   "charm": "足の下から音がする。「海がよごれると鳴かなくなる」ので、きれいな海を守るわけが体で分かる",
+   "see": "かわいた砂を、すり足で歩く。たばこや花火は禁止",
+   "sources": [
+    {
+     "label": "琴引浜",
+     "url": "https://www.pref.kyoto.jp/kankyo/rdb/geo/db/sur0026.html",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "東大寺",
+   "lat": 34.689,
+   "lng": 135.8398,
+   "units": [
+    "nara"
+   ],
+   "who": [
+    "kids",
+    "history",
+    "build",
+    "world"
+   ],
+   "meaning": "聖武天皇が、病気や反乱で苦しむ国を仏教の力で落ち着かせようと大仏を作った。僧の行基が全国の人に協力をよびかけた。源平の戦いと戦国時代に焼け、そのたびに人々が直した",
+   "world": "世界文化遺産「古都奈良の文化財」の1つ（1998年登録）",
+   "heritage": true,
+   "charm": "大仏の大きさは、数字で知るのと前に立つのとでまったくちがう。約1300年前の人の願いの大きさが、そのまま伝わる",
+   "see": "大仏殿の中の、焼ける前の建物の模型とくらべる。南大門の金剛力士像も見る",
+   "sources": [
+    {
+     "label": "東大寺の歴史 - 東大寺",
+     "url": "https://www.todaiji.or.jp/history/",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 古都奈良の文化財",
+     "url": "https://whc.unesco.org/en/list/870",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "興福寺",
+   "lat": 34.683584,
+   "lng": 135.831147,
+   "units": [
+    "nara",
+    "heian"
+   ],
+   "who": [
+    "art",
+    "history"
+   ],
+   "meaning": "藤原氏の寺。藤原鎌足と不比等の時代に始まり、平城京へうつった。大きな力を持ち、奈良の町のもとになった",
+   "world": "世界文化遺産「古都奈良の文化財」の1つ（1998年登録）",
+   "heritage": true,
+   "charm": "阿修羅像は3つの顔がみなちがう表情。仏像にきょうみがない人でも、少年のようななやんだ顔に足が止まる",
+   "see": "国宝館で阿修羅の3つの顔を、横からも見る",
+   "sources": [
+    {
+     "label": "興福寺",
+     "url": "https://yamatoji.nara-kankou.or.jp/01shaji/02tera/01north_area/kofukuji/",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 古都奈良の文化財",
+     "url": "https://whc.unesco.org/en/list/870",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "春日大社",
+   "lat": 34.6819,
+   "lng": 135.8483,
+   "units": [
+    "nara"
+   ],
+   "who": [
+    "history",
+    "science",
+    "kids"
+   ],
+   "meaning": "藤原氏の神社。768年に社殿ができた。鹿は神様の使いとして大切にされてきた。うしろの春日山は、841年に木を切ることが禁じられた森",
+   "world": "世界文化遺産「古都奈良の文化財」の1つ（1998年登録）（春日山原始林も、いっしょに登録されている）",
+   "heritage": true,
+   "charm": "鹿、3000もの灯籠、原生林が一度に見られる。「人と自然がいっしょに生きる」を、1000年やってきた場所",
+   "see": "灯籠にきざまれた名前と年を読む",
+   "sources": [
+    {
+     "label": "春日大社について",
+     "url": "https://www.kasugataisha.or.jp/about/",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 古都奈良の文化財",
+     "url": "https://whc.unesco.org/en/list/870",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "元興寺",
+   "lat": 34.678021,
+   "lng": 135.831216,
+   "units": [
+    "asuka",
+    "nara"
+   ],
+   "who": [
+    "history",
+    "build"
+   ],
+   "meaning": "日本最初の本格的な寺、飛鳥寺が、平城京へうつってきた寺。屋根に飛鳥時代の瓦がいまも使われている",
+   "world": "世界文化遺産「古都奈良の文化財」の1つ（1998年登録）",
+   "heritage": true,
+   "charm": "ならまちの中の小さな寺。1400年前の瓦が、いまも雨をふせいでいる。「古い」の意味が変わる",
+   "see": "本堂のうら側の屋根で、色のちがう瓦をさがす",
+   "sources": [
+    {
+     "label": "元興寺 - 奈良の国宝・世界文化遺産",
+     "url": "https://gangoji-tera.or.jp/",
+     "opened": true
+    },
+    {
+     "label": "元興寺について",
+     "url": "https://gangoji-tera.or.jp/about/",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 古都奈良の文化財",
+     "url": "https://whc.unesco.org/en/list/870",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "薬師寺",
+   "lat": 34.66873,
+   "lng": 135.784524,
+   "units": [
+    "asuka",
+    "nara"
+   ],
+   "who": [
+    "build",
+    "art"
+   ],
+   "meaning": "天武天皇が、皇后（のちの持統天皇）の病気が治るように願って建てた寺。藤原京から平城京へうつった。東塔は奈良時代の建物",
+   "world": "世界文化遺産「古都奈良の文化財」の1つ（1998年登録）",
+   "heritage": true,
+   "charm": "古い東塔と、昭和に建て直した西塔が並ぶ。1300年前にできたばかりの色を、となりの塔で見られる",
+   "see": "東塔と西塔の、色・窓・屋根のそりのちがいをさがす。お坊さんの話もおもしろい",
+   "sources": [
+    {
+     "label": "お写経について - 奈良薬師寺 公式サイト",
+     "url": "https://yakushiji.or.jp/osyakyo/",
+     "opened": true
+    },
+    {
+     "label": "薬師寺 -->",
+     "url": "https://yakushiji.or.jp/",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 古都奈良の文化財",
+     "url": "https://whc.unesco.org/en/list/870",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "唐招提寺",
+   "lat": 34.675863,
+   "lng": 135.785386,
+   "units": [
+    "nara"
+   ],
+   "who": [
+    "history",
+    "world",
+    "life"
+   ],
+   "meaning": "中国の僧、鑑真が759年に開いた。日本に来るまでに何度も失敗し、目が見えなくなっても約束を守って来た。学校で習う人物の一人",
+   "world": "世界文化遺産「古都奈良の文化財」の1つ（1998年登録）",
+   "heritage": true,
+   "charm": "「約束を守る」ことの重さを教えてくれる寺。金堂の太い柱の並びは、中国やギリシャの建物ともくらべられる",
+   "see": "境内のおくにある、鑑真の墓まで歩く",
+   "sources": [
+    {
+     "label": "唐招提寺とは",
+     "url": "https://toshodaiji.jp/about.html",
+     "opened": true
+    },
+    {
+     "label": "唐招提寺",
+     "url": "https://toshodaiji.jp/",
+     "opened": true
+    },
+    {
+     "label": "唐招提寺 拝観のご案内",
+     "url": "https://toshodaiji.jp/haikan.html",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 古都奈良の文化財",
+     "url": "https://whc.unesco.org/en/list/870",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "平城宮跡",
+   "lat": 34.69059,
+   "lng": 135.795852,
+   "units": [
+    "nara"
+   ],
+   "who": [
+    "kids",
+    "history",
+    "build"
+   ],
+   "meaning": "710年から約70年つづいた奈良の都の、天皇の住まいと役所のあと。シルクロードの文化がとどいた",
+   "world": "世界文化遺産「古都奈良の文化財」の1つ（1998年登録）",
+   "heritage": true,
+   "charm": "何もない広さが、都の大きさを教えてくれる。復元された大極殿と朱雀門があり、広場で遊べて無料",
+   "see": "朱雀門から大極殿まで歩き、どれくらい遠いかを体で知る",
+   "sources": [
+    {
+     "label": "飛鳥・藤原を世界遺産に / 奈良県",
+     "url": "https://www.pref.nara.lg.jp/n002/63128.html",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 古都奈良の文化財",
+     "url": "https://whc.unesco.org/en/list/870",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "法隆寺",
+   "lat": 34.613983,
+   "lng": 135.735981,
+   "units": [
+    "asuka"
+   ],
+   "who": [
+    "history",
+    "build",
+    "art",
+    "world"
+   ],
+   "meaning": "聖徳太子が建てた寺。一度焼けたが、建て直した建物は、いま残る世界でもっとも古い木造の建物とされる",
+   "world": "「法隆寺地域の仏教建造物」として1993年に登録された、日本で最初の世界文化遺産の1つ",
+   "heritage": true,
+   "charm": "1300年以上前の木の柱に、手がとどく近さで会える。朝いちばんの静かな時間がとくによい",
+   "see": "真ん中がふくらんだ柱を見る。五重塔のいちばん下にある仏像の場面も見のがさない",
+   "sources": [
+    {
+     "label": "法隆寺",
+     "url": "https://yamatoji.nara-kankou.or.jp/01shaji/02tera/02west_area/horyuji/",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 法隆寺地域の仏教建造物",
+     "url": "https://whc.unesco.org/en/list/660",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "法起寺",
+   "lat": 34.622777,
+   "lng": 135.746023,
+   "units": [
+    "asuka"
+   ],
+   "who": [
+    "build",
+    "history"
+   ],
+   "meaning": "法隆寺の近くにある小さな寺。三重塔は706年に完成した、いま残るいちばん古い三重塔",
+   "world": "世界文化遺産「法隆寺地域の仏教建造物」の1つ（1993年登録）",
+   "heritage": true,
+   "charm": "田んぼの中に塔が立つ景色は、昔の斑鳩のまま。人が少なく、自転車で行くのにちょうどよい",
+   "see": "法隆寺・法輪寺の塔と形をくらべる",
+   "sources": [
+    {
+     "label": "法起寺",
+     "url": "https://yamatoji.nara-kankou.or.jp/01shaji/02tera/02west_area/hokiji/",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 法隆寺地域の仏教建造物",
+     "url": "https://whc.unesco.org/en/list/660",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "吉野山",
+   "lat": 34.360461,
+   "lng": 135.867088,
+   "units": [
+    "muromachi"
+   ],
+   "who": [
+    "history",
+    "science"
+   ],
+   "meaning": "修験道という山の信仰の中心。後醍醐天皇が京都をのがれて朝廷を開き、南北朝の時代になった。豊臣秀吉の大きな花見でも知られる",
+   "world": "世界文化遺産「紀伊山地の霊場と参詣道」の1つ（2004年登録）",
+   "heritage": true,
+   "charm": "桜は見せるためではなく、神様へのおそなえとして植えられてきた。だから山ぜんぶが桜になった",
+   "see": "下・中・上・奥と、上へ行くほどおそく咲く。1日で「春の進み方」が見える",
+   "sources": [
+    {
+     "label": "ユネスコ 紀伊山地の霊場と参詣道",
+     "url": "https://whc.unesco.org/en/list/1142",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "金峯山寺",
+   "lat": 34.36828,
+   "lng": 135.85798,
+   "units": [
+    "heian"
+   ],
+   "who": [
+    "build",
+    "history",
+    "life"
+   ],
+   "meaning": "山で修行する修験道の中心の寺。役行者が始めたと伝わる。本堂の蔵王堂は、とても大きな木の建物",
+   "world": "世界文化遺産「紀伊山地の霊場と参詣道」の1つ（2004年登録）",
+   "heritage": true,
+   "charm": "「山そのものが先生」という考え方に出会える。青い大きな蔵王権現の像は、ふだんは公開されないのでお知らせを見て行く",
+   "see": "柱の太さと、曲がった木をそのまま使った柱を見る",
+   "sources": [
+    {
+     "label": "金峯山寺 修行体験",
+     "url": "https://www.kinpusen.or.jp/ascetic/",
+     "opened": true
+    },
+    {
+     "label": "金峯山修験本宗 総本山 金峯山寺",
+     "url": "https://www.kinpusen.or.jp/",
+     "opened": true
+    },
+    {
+     "label": "金峯山寺 拝観時間・拝観料金",
+     "url": "https://www.kinpusen.or.jp/about/admissionfee.html",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 紀伊山地の霊場と参詣道",
+     "url": "https://whc.unesco.org/en/list/1142",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "飛鳥寺",
+   "lat": 34.478654,
+   "lng": 135.820168,
+   "units": [
+    "asuka"
+   ],
+   "who": [
+    "history",
+    "art",
+    "kids"
+   ],
+   "meaning": "蘇我馬子が建てた、日本で最初の本格的な寺。朝鮮半島の百済から来た人たちが、瓦や建て方を教えた",
+   "world": "世界文化遺産「飛鳥・藤原の宮都」の1つ（2026年7月登録）",
+   "heritage": true,
+   "charm": "飛鳥大仏は、東大寺の大仏より140年以上も前のもの。きずだらけの顔に、1400年の時間が見える。写真をとってもよい",
+   "see": "すぐ近くに蘇我入鹿の首塚がある。大化の改新の話とつながる",
+   "sources": [
+    {
+     "label": "飛鳥寺",
+     "url": "https://yamatoji.nara-kankou.or.jp/01shaji/02tera/03east_area/asukadera/",
+     "opened": true
+    },
+    {
+     "label": "飛鳥の謎解き石めぐり",
+     "url": "https://yamatoji.nara-kankou.or.jp/029education/modelcourse/03east_area/yooqfdbyf4/1day/",
+     "opened": true
+    },
+    {
+     "label": "飛鳥・藤原を世界遺産に / 奈良県",
+     "url": "https://www.pref.nara.lg.jp/n002/63128.html",
+     "opened": true
+    },
+    {
+     "label": "明日香村観光サイト 世界遺産「飛鳥・藤原の宮都」とは",
+     "url": "https://asukamura.com/asuka-fujiwara/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "石舞台古墳",
+   "lat": 34.466849,
+   "lng": 135.826144,
+   "units": [
+    "kofun",
+    "asuka"
+   ],
+   "who": [
+    "kids",
+    "history",
+    "build"
+   ],
+   "meaning": "7世紀のはじめの大きな墓。上の土がなくなり、石の部屋が見えている。力をもった蘇我馬子の墓とする考えが有力",
+   "world": "世界文化遺産「飛鳥・藤原の宮都」の1つ（2026年7月登録）",
+   "heritage": true,
+   "charm": "石の部屋の中に入れる。クレーンのない時代に、どうやってこの石を運んだのかを、親子で話したくなる",
+   "see": "中に入って天井の石を見上げる。いちばん大きい石の重さを予想してから調べる",
+   "sources": [
+    {
+     "label": "石舞台古墳 飛鳥の謎解き石めぐり",
+     "url": "https://yamatoji.nara-kankou.or.jp/029education/modelcourse/03east_area/yooqfdbyf4/1day/",
+     "opened": true
+    },
+    {
+     "label": "奈良県 石舞台古墳",
+     "url": "https://www.pref.nara.lg.jp/ikasu-nara/bunkashigen/main10646.html",
+     "opened": false
+    },
+    {
+     "label": "明日香村観光サイト 世界遺産「飛鳥・藤原の宮都」とは",
+     "url": "https://asukamura.com/asuka-fujiwara/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "高松塚古墳",
+   "lat": 34.462246,
+   "lng": 135.806158,
+   "units": [
+    "asuka"
+   ],
+   "who": [
+    "art",
+    "history",
+    "world"
+   ],
+   "meaning": "7世紀末から8世紀初めの墓。1972年に、色のついた「飛鳥美人」の絵が見つかり、日本中が古代史に夢中になった",
+   "world": "世界文化遺産「飛鳥・藤原の宮都」の1つ（2026年7月登録）",
+   "heritage": true,
+   "charm": "服の形や絵のかき方は、中国や朝鮮半島の絵とよくにている。1300年前に、もう世界とつながっていた",
+   "see": "本物の絵は守るため別の所にある。となりの壁画館で、もとの大きさの絵を見る",
+   "sources": [
+    {
+     "label": "高松塚古墳",
+     "url": "https://yamatoji.nara-kankou.or.jp/03history/06kofun/03east_area/takamatsuzukakofun/",
+     "opened": true
+    },
+    {
+     "label": "高松塚古墳 飛鳥の謎解き石めぐり",
+     "url": "https://yamatoji.nara-kankou.or.jp/029education/modelcourse/03east_area/yooqfdbyf4/1day/",
+     "opened": true
+    },
+    {
+     "label": "高松塚古墳 キトラ古墳 / 奈良県",
+     "url": "https://www.pref.nara.lg.jp/ikasu-nara/bunkashigen/main10644.html",
+     "opened": true
+    },
+    {
+     "label": "明日香村観光サイト 世界遺産「飛鳥・藤原の宮都」とは",
+     "url": "https://asukamura.com/asuka-fujiwara/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "キトラ古墳",
+   "lat": 34.45121,
+   "lng": 135.80514,
+   "units": [
+    "asuka",
+    "hoshi"
+   ],
+   "who": [
+    "science",
+    "art",
+    "history"
+   ],
+   "meaning": "7世紀末から8世紀はじめの墓。四方の壁に、青龍・白虎・朱雀・玄武。天井に、とても古い本格的な星の図がある",
+   "world": "世界文化遺産「飛鳥・藤原の宮都」の1つ（2026年7月登録）",
+   "heritage": true,
+   "charm": "歴史と星、両方が好きな人のための場所。1300年前の人も、同じ空を見上げていた",
+   "see": "となりの「四神の館」で、いま見える星座と、天井の星の図をくらべる",
+   "sources": [
+    {
+     "label": "キトラ古墳 / 奈良県",
+     "url": "https://www.pref.nara.lg.jp/ikasu-nara/bunkashigen/main10644.html",
+     "opened": true
+    },
+    {
+     "label": "明日香村観光サイト 世界遺産「飛鳥・藤原の宮都」とは",
+     "url": "https://asukamura.com/asuka-fujiwara/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "藤原宮跡",
+   "lat": 34.501816,
+   "lng": 135.807782,
+   "units": [
+    "asuka"
+   ],
+   "who": [
+    "history",
+    "build",
+    "kids"
+   ],
+   "meaning": "694年から710年まで、持統天皇がうつした日本で最初の本格的な都のあと。中国の都をお手本にした",
+   "world": "世界文化遺産「飛鳥・藤原の宮都」の1つ（2026年7月登録）",
+   "heritage": true,
+   "charm": "大和三山にかこまれた、広い空。季節の花畑があり、歴史にきょうみがない人もさんぽで楽しめる",
+   "see": "3つの山の真ん中に立ち、なぜここを都にえらんだのかを考える",
+   "sources": [
+    {
+     "label": "藤原宮跡 -->",
+     "url": "https://asukamura.com/asuka-fujiwara/",
+     "opened": true
+    },
+    {
+     "label": "明日香村観光サイト 世界遺産「飛鳥・藤原の宮都」とは",
+     "url": "https://asukamura.com/asuka-fujiwara/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "箸墓古墳",
+   "lat": 34.539021,
+   "lng": 135.840527,
+   "units": [
+    "kofun"
+   ],
+   "who": [
+    "history"
+   ],
+   "meaning": "3世紀なかごろの、とても古い大きな前方後円墳。卑弥呼の墓ではないかという説がある（まだ分かっていない）",
+   "world": null,
+   "heritage": false,
+   "charm": "「まだ答えが出ていない」歴史の入り口。研究者も意見が分かれるなぞを、自分でも考えられる",
+   "see": "中には入れない。池の向こうから全体の形を見る",
+   "sources": [
+    {
+     "label": "箸墓古墳",
+     "url": "https://yamatoji.nara-kankou.or.jp/03history/06kofun/03east_area/hashihakakofun/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "大神神社",
+   "lat": 34.528789,
+   "lng": 135.853026,
+   "units": [
+    "kofun"
+   ],
+   "who": [
+    "history",
+    "life"
+   ],
+   "meaning": "本殿がなく、三輪山そのものを神様としておがむ。建物を作る前の、古い信仰の形が残る",
+   "world": null,
+   "heritage": false,
+   "charm": "「神様は、建物の中ではなく山にいる」。自然をおそれ、大切にした昔の人の気持ちが分かる",
+   "see": "拝殿のうしろの三ツ鳥居と山を見る。山に登るには、決まりと受付がある",
+   "sources": [
+    {
+     "label": "トップページ - 大神神社（おおみわじんじゃ）",
+     "url": "https://oomiwa.or.jp/",
+     "opened": true
+    },
+    {
+     "label": "宝物収蔵庫 展示案内 - 大神神社（おおみわじんじゃ）",
+     "url": "https://oomiwa.or.jp/keidaimap/houmotsu/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "談山神社",
+   "lat": 34.465726,
+   "lng": 135.861448,
+   "units": [
+    "asuka"
+   ],
+   "who": [
+    "history",
+    "build"
+   ],
+   "meaning": "中大兄皇子と中臣鎌足が、蘇我氏をたおす相談をしたと伝わる山にある。これが大化の改新につながった。鎌足をまつる",
+   "world": null,
+   "heritage": false,
+   "charm": "教科書の1行が、山の中の場所になる。木で作ったものではめずらしい十三重塔があり、秋の紅葉がとくによい",
+   "see": "「大化の改新の絵巻」の場面を見て、話の順番をたどる",
+   "sources": [
+    {
+     "label": "【公式】談山神社",
+     "url": "https://www.tanzan.or.jp/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "奈良県立橿原考古学研究所附属博物館",
+   "lat": 34.492202,
+   "lng": 135.791422,
+   "units": [
+    "kofun",
+    "asuka"
+   ],
+   "who": [
+    "history",
+    "kids"
+   ],
+   "meaning": "奈良の遺跡からほり出した本物が、時代の順にならぶ。石器から、古墳、飛鳥、奈良の都まで",
+   "world": null,
+   "heritage": false,
+   "charm": "古墳や都のあとを見る前に来ると、あとで見る景色が何倍もおもしろくなる",
+   "see": "藤ノ木古墳の、金色の馬の道具を見る",
+   "sources": [
+    {
+     "label": "奈良県立橿原考古学研究所附属博物館",
+     "url": "https://yamatoji.nara-kankou.or.jp/04public/02museum/03east_area/prefnara-kashikoken_fuzoku/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "新薬師寺",
+   "lat": 34.675835,
+   "lng": 135.845886,
+   "units": [
+    "nara"
+   ],
+   "who": [
+    "art",
+    "history"
+   ],
+   "meaning": "聖武天皇の病気が治るように、光明皇后が建てたと伝わる。本堂は奈良時代の建物",
+   "world": null,
+   "heritage": false,
+   "charm": "薬師如来をぐるりとかこむ十二神将は、ほとんどが奈良時代の土の像。こわい顔の一つひとつに、守ろうとする気持ちがある",
+   "see": "自分の干支の神将をさがす",
+   "sources": [
+    {
+     "label": "新薬師寺",
+     "url": "https://yamatoji.nara-kankou.or.jp/01shaji/02tera/01north_area/shinyakushiji/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "室生寺",
+   "lat": 34.537968,
+   "lng": 136.04062,
+   "units": [
+    "heian"
+   ],
+   "who": [
+    "build",
+    "art",
+    "history"
+   ],
+   "meaning": "奈良時代の終わりごろに始まった山の寺。女性の参拝をみとめ、「女人高野」と呼ばれた",
+   "world": null,
+   "heritage": false,
+   "charm": "外に立つものでは日本でいちばん小さい五重塔。高い木にかこまれ、大きな塔とちがうやさしさがある",
+   "see": "台風で塔がこわれ、直した話を調べる",
+   "sources": [
+    {
+     "label": "女人高野 室生寺",
+     "url": "https://www.murouji.or.jp/",
+     "opened": true
+    },
+    {
+     "label": "拝観･交通案内 - 女人高野 室生寺",
+     "url": "https://www.murouji.or.jp/guide/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "今井まちなみ交流センター「華甍」",
+   "lat": 34.505234,
+   "lng": 135.789484,
+   "units": [
+    "edo"
+   ],
+   "who": [
+    "build",
+    "history"
+   ],
+   "meaning": "今井町は、戦国時代に寺を中心に作られ、江戸時代に商人の町としてさかえた。いまも江戸時代からの家が多くならぶ",
+   "world": null,
+   "heritage": false,
+   "charm": "映画のセットではなく、いまも人が住んでいる江戸時代の町。歩くだけで、商人のくらしが見える",
+   "see": "最初に華甍で模型を見てから町を歩く。住む人の家なので静かに",
+   "sources": [
+    {
+     "label": "今井町【重要伝統的建造物群保存地区】",
+     "url": "https://yamatoji.nara-kankou.or.jp/03history/02old_house/03east_area/imaichonomachinami/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "仁徳天皇陵古墳",
+   "lat": 34.564309,
+   "lng": 135.487472,
+   "units": [
+    "kofun"
+   ],
+   "who": [
+    "history",
+    "world",
+    "kids"
+   ],
+   "meaning": "5世紀に作られた、日本でいちばん大きい前方後円墳（約486m）。大王の力と、多くの人を動かすしくみがあったことを示す",
+   "world": "世界文化遺産「百舌鳥・古市古墳群」の1つ（2019年登録）。長さは世界でも最大級の墓",
+   "heritage": true,
+   "charm": "地上からは森にしか見えない。「大きすぎて分からない」ことが、昔の王の力を教えてくれる",
+   "see": "近くの堺市博物館の映像や、市役所の21階の展望ロビーから見る",
+   "sources": [
+    {
+     "label": "仁徳天皇陵古墳（大山古墳・大仙陵古墳）",
+     "url": "https://www.sakai-tcb.or.jp/spot/detail/126",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 百舌鳥・古市古墳群",
+     "url": "https://whc.unesco.org/en/list/1593",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "葛井寺",
+   "lat": 34.57019,
+   "lng": 135.596579,
+   "units": [
+    "nara"
+   ],
+   "who": [
+    "art",
+    "history"
+   ],
+   "meaning": "渡来人の子孫、葛井氏の寺として奈良時代に始まったと伝わる。国宝の千手観音は、ほんとうに1000本をこえる手を持つ",
+   "world": null,
+   "heritage": false,
+   "charm": "「千手」を本気で1000本作った人がいた。毎月18日だけ会える、というのも特別",
+   "see": "18日に行く。遠くから見て光のように広がる手、近くで1本ずつの手を見る",
+   "sources": [
+    {
+     "label": "藤井寺市 葛井寺と国宝千手観音",
+     "url": "https://www.city.fujiidera.lg.jp/soshiki/kyoikuiinkai/bunkazaihogo/fuziiderasinositeibunnkazai/kunifusiteibunkazai/1387693341754.html",
+     "opened": false
+    }
+   ]
+  },
+  {
+   "name": "大阪城",
+   "lat": 34.6873,
+   "lng": 135.5259,
+   "units": [
+    "sengoku",
+    "edo"
+   ],
+   "who": [
+    "kids",
+    "history"
+   ],
+   "meaning": "豊臣秀吉が、天下統一の中心として作った城。豊臣氏は1615年の大坂の陣でほろび、いまの石垣は徳川氏が作り直した。天守閣は1931年に市民の寄付でできた",
+   "world": null,
+   "heritage": false,
+   "charm": "「秀吉の城」と思って見ている石垣は徳川のもの。その下に秀吉の石垣がうまっている。歴史は重なっていると分かる",
+   "see": "畳36枚分ともいわれる大きな石「蛸石」をさがす",
+   "sources": [
+    {
+     "label": "大阪城天守閣",
+     "url": "https://www.osakacastle.net/library/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "四天王寺",
+   "lat": 34.655456,
+   "lng": 135.517382,
+   "units": [
+    "asuka"
+   ],
+   "who": [
+    "history",
+    "life",
+    "build"
+   ],
+   "meaning": "聖徳太子が593年に建てたと伝わる、とても古い寺。門・塔・金堂・講堂が一直線にならぶ。戦や台風で何度もこわれ、そのたびに建て直した",
+   "world": null,
+   "heritage": false,
+   "charm": "病気の人や貧しい人を助ける場所もあったと伝わる。いまも病院や学校につながっている",
+   "see": "建物が一直線にならぶようすを、南の門から見る",
+   "sources": [
+    {
+     "label": "和宗総本山 四天王寺 - 日本仏法最初の官寺",
+     "url": "https://www.shitennoji.or.jp/",
+     "opened": true
+    },
+    {
+     "label": "拝観ご案内 - 参拝・供養・祈祷 - 和宗総本山 四天王寺",
+     "url": "https://www.shitennoji.or.jp/admission.html",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "住吉大社",
+   "lat": 34.61212,
+   "lng": 135.49322,
+   "units": [
+    "asuka",
+    "heian"
+   ],
+   "who": [
+    "history",
+    "build",
+    "world"
+   ],
+   "meaning": "海の神様。遣唐使は、ここで航海の安全をいのって船出した。4つの本殿は国宝で、神社の古い建て方「住吉造」",
+   "world": null,
+   "heritage": false,
+   "charm": "急な「太鼓橋」をわたるのが楽しい。いまは陸の中だが、昔はすぐ前が海だった。大阪が世界への玄関だったと分かる",
+   "see": "4つの本殿の並び方を見る。船の並びのようだといわれる",
+   "sources": [
+    {
+     "label": "大阪市：22．住吉大社 （…>文化・スポーツ・生涯学習>生涯学習）",
+     "url": "https://www.city.osaka.lg.jp/kensetsu/page/0000009356.html",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "堺市博物館",
+   "lat": 34.558913,
+   "lng": 135.484384,
+   "units": [
+    "kofun",
+    "sengoku"
+   ],
+   "who": [
+    "history",
+    "kids",
+    "world"
+   ],
+   "meaning": "古墳の時代から、外国との貿易でさかえた堺の町までを学べる。堺は鉄砲づくりでも知られた",
+   "world": "百舌鳥・古市古墳群（2019年、世界文化遺産）を学ぶ場所",
+   "heritage": false,
+   "charm": "古墳の大きさは、ここの映像で見てはじめて分かる。本物の火縄銃も見られる",
+   "see": "仁徳天皇陵古墳へ行く前に寄る",
+   "sources": [
+    {
+     "label": "堺市博物館",
+     "url": "https://www.sakai-tcb.or.jp/spot/detail/70",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 百舌鳥・古市古墳群",
+     "url": "https://whc.unesco.org/en/list/1593",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "さかい利晶の杜",
+   "lat": 34.576076,
+   "lng": 135.470062,
+   "units": [
+    "sengoku",
+    "meiji"
+   ],
+   "who": [
+    "art",
+    "history",
+    "life"
+   ],
+   "meaning": "お茶を「わび茶」として完成させた千利休と、歌人の与謝野晶子。堺で生まれた二人から、戦国時代と明治・大正を学ぶ",
+   "world": null,
+   "heritage": false,
+   "charm": "たった2畳の部屋で、天下人と商人が向き合った。せまいからこそ生まれる近さを、復元した茶室で感じられる",
+   "see": "「さかい待庵」を見学する（予約を確かめる）",
+   "sources": [
+    {
+     "label": "さかい利晶の杜 茶の湯体験",
+     "url": "https://sakai-rishonomori.com/tyanoyutaiken-2/",
+     "opened": true
+    },
+    {
+     "label": "さかい利晶の杜",
+     "url": "https://www.sakai-tcb.or.jp/spot/detail/434",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "シマノ自転車博物館",
+   "lat": 34.58267,
+   "lng": 135.48537,
+   "units": [
+    "meiji",
+    "sangyo"
+   ],
+   "who": [
+    "kids",
+    "science",
+    "craft"
+   ],
+   "meaning": "堺は、古墳づくりの鉄の技術から、刃物、鉄砲、自転車の部品へと、金属の仕事がつながった町",
+   "world": null,
+   "heritage": false,
+   "charm": "ペダルのない自転車から今まで、発明の道すじが目で見える。自転車の旅の前に寄ると、自分の自転車が好きになる",
+   "see": "200年の間に何が変わり、何が変わらないかをさがす",
+   "sources": [
+    {
+     "label": "シマノ自転車博物館",
+     "url": "https://www.sakai-tcb.or.jp/spot/detail/81",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "万博記念公園",
+   "lat": 34.8073,
+   "lng": 135.53,
+   "units": [
+    "sengo"
+   ],
+   "who": [
+    "kids",
+    "art",
+    "world",
+    "history"
+   ],
+   "meaning": "1970年の大阪万博の会場。戦争から25年、豊かになった日本に、世界の国々が集まった",
+   "world": "アジアで最初の万国博覧会の会場",
+   "heritage": false,
+   "charm": "太陽の塔は、「進歩」だけをよろこぶ万博の真ん中で、いのちの力をうったえた作品。大人になってから見ると、ちがって見える",
+   "see": "塔の中は予約制。生き物の進化の木を下から上へたどる",
+   "sources": [
+    {
+     "label": "万博記念公園",
+     "url": "https://www.expo70-park.jp/",
+     "opened": true
+    },
+    {
+     "label": "万博記念公園 ご利用料金",
+     "url": "https://www.expo70-park.jp/guide/fee/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "国立民族学博物館",
+   "lat": 34.81292,
+   "lng": 135.52979,
+   "units": [
+    "sekai"
+   ],
+   "who": [
+    "world",
+    "kids",
+    "art"
+   ],
+   "meaning": "世界の人びとの道具、服、家、楽器がならぶ。「世界の国々の文化のちがい」を、本物で学べる",
+   "world": "世界でも大きな民族学の博物館の1つ",
+   "heritage": false,
+   "charm": "「ふつう」は国によってちがう。1日で世界を一周でき、自分の当たり前を見直せる",
+   "see": "気になる国を1つ決めて、その国の道具を5つさがす",
+   "sources": [
+    {
+     "label": "国立民族学博物館 公式サイト",
+     "url": "https://www.minpaku.ac.jp/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "大阪歴史博物館",
+   "lat": 34.68261,
+   "lng": 135.52078,
+   "units": [
+    "asuka",
+    "sengoku",
+    "edo"
+   ],
+   "who": [
+    "history",
+    "kids"
+   ],
+   "meaning": "大化の改新のあとの都「難波宮」のあとの上に建つ。奈良時代の宮殿から、江戸時代の町、昭和のにぎわいまで",
+   "world": null,
+   "heritage": false,
+   "charm": "10階の窓から、難波宮のあとと大阪城をいっしょに見下ろせる。大阪が「都」だったと知らない人はびっくりする",
+   "see": "上の階から時代の順におりる",
+   "sources": [
+    {
+     "label": "大阪歴史博物館 公式サイト",
+     "url": "https://www.osakamushis.jp",
+     "opened": true
+    },
+    {
+     "label": "大阪歴史博物館：利用案内：観覧料・利用料",
+     "url": "https://www.osakamushis.jp/visit/fee.html",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "造幣局(大阪)",
+   "lat": 34.69721,
+   "lng": 135.5216,
+   "units": [
+    "meiji"
+   ],
+   "who": [
+    "kids",
+    "science",
+    "craft"
+   ],
+   "meaning": "1871年にお金づくりを始めた、近代日本の最初の大きな工場の1つ。技術を教えた外国人もいた",
+   "world": null,
+   "heritage": false,
+   "charm": "毎日使う硬貨が生まれる所。予約すれば無料で工場を見られ、「お金とは何か」を子どもと話すよいきっかけになる",
+   "see": "500円玉のギザギザや、かくれた文字をさがす",
+   "sources": [
+    {
+     "label": "造幣局(大阪) 公式サイト",
+     "url": "https://www.mint.go.jp/enjoy/plant-osaka/plant_visit_honkyoku01.html",
+     "opened": false
+    }
+   ]
+  },
+  {
+   "name": "大阪くらしの今昔館",
+   "lat": 34.71032,
+   "lng": 135.51168,
+   "units": [
+    "chonin"
+   ],
+   "who": [
+    "kids",
+    "history",
+    "build"
+   ],
+   "meaning": "江戸時代の大阪の町を、ほんとうの大きさで建物の中に作った博物館。「天下の台所」の町人のくらしが分かる",
+   "world": null,
+   "heritage": false,
+   "charm": "見るのではなく、町の中に入る。1日の時間や天気も変わり、小さい子どもでも江戸時代を歩ける",
+   "see": "工事で長く休むことがあるので、開いているかを確かめてから行く",
+   "sources": [
+    {
+     "label": "大阪くらしの今昔館 TOPページ",
+     "url": "https://www.osaka-angenet.jp/konjyakukan/",
+     "opened": true
+    },
+    {
+     "label": "大阪くらしの今昔館 開館時間・入館料",
+     "url": "https://www.osaka-angenet.jp/konjyakukan/guide",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "姫路城",
+   "lat": 34.8394,
+   "lng": 134.6939,
+   "units": [
+    "edo",
+    "sengoku"
+   ],
+   "who": [
+    "build",
+    "kids",
+    "history",
+    "world"
+   ],
+   "meaning": "関ヶ原の戦いのあと、池田輝政が1609年に今の大きな天守にした。江戸時代の初めの城が、大きな戦いにあわず、空襲でも焼けずに残った",
+   "world": "日本で最初の世界文化遺産の1つ（1993年）。日本の木造の城の最高の作品とされる",
+   "heritage": true,
+   "charm": "「美しい」と「攻めにくい」を、両方とも本気でやった城。まっすぐ行けない道を歩くと、攻める側の気持ちになる",
+   "see": "壁の丸・三角・四角の穴は、何を出す穴かを考える",
+   "sources": [
+    {
+     "label": "世界文化遺産・国宝 姫路城 便覧",
+     "url": "https://www.himejicastle.jp/",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 姫路城",
+     "url": "https://whc.unesco.org/en/list/661",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "大中遺跡",
+   "lat": 34.726778,
+   "lng": 134.876883,
+   "units": [
+    "yayoi"
+   ],
+   "who": [
+    "kids",
+    "history"
+   ],
+   "meaning": "弥生時代の終わりごろのむらのあと。1962年に地元の中学生が見つけた",
+   "world": null,
+   "heritage": false,
+   "charm": "竪穴住居の中に入れる。「遺跡を見つけたのは子どもだった」という話は、子どもにいちばんひびく",
+   "see": "となりの兵庫県立考古博物館で、さわって学ぶ",
+   "sources": [
+    {
+     "label": "兵庫県立考古博物館",
+     "url": "https://www.hyogo-koukohaku.jp/modules/info/index.php?action=PageView&page_id=4",
+     "opened": false
+    }
+   ]
+  },
+  {
+   "name": "五色塚古墳",
+   "lat": 34.629674,
+   "lng": 135.04593,
+   "units": [
+    "kofun"
+   ],
+   "who": [
+    "kids",
+    "history",
+    "build"
+   ],
+   "meaning": "4世紀後半の、兵庫県でいちばん大きい前方後円墳（194m）。日本で初めて、作られた時の姿に直された",
+   "world": null,
+   "heritage": false,
+   "charm": "古墳は「緑の山」ではなく、石でおおわれて光る大きな建物だった。登って、明石海峡を見わたせる",
+   "see": "上に立って、なぜ海のよく見える場所に作ったのかを考える",
+   "sources": [
+    {
+     "label": "神戸市：国指定史跡「五色塚（千壺）古墳 小壺古墳」",
+     "url": "https://www.city.kobe.lg.jp/a21651/kanko/bunka/bunkazai/estate/bunkazai/syokai/goshiki.html",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "五斗長垣内遺跡",
+   "lat": 34.504365,
+   "lng": 134.908168,
+   "units": [
+    "yayoi"
+   ],
+   "who": [
+    "craft",
+    "history",
+    "science"
+   ],
+   "meaning": "約1900年前の、鉄の道具を作ったむら。朝鮮半島から来た鉄を加工した、国内でも最大級の鉄の工房あと",
+   "world": null,
+   "heritage": false,
+   "charm": "海をわたってきた鉄で、島の人が道具を作っていた。弥生時代は「米」だけではないと分かる",
+   "see": "復元した大きな竪穴の工房に入る。鉄づくり体験の日を調べる",
+   "sources": [
+    {
+     "label": "五斗長垣内遺跡 観光スポット",
+     "url": "https://www.hyogo-tourism.jp/spot/result/1073",
+     "opened": true
+    },
+    {
+     "label": "五斗長垣内(ごっさかいと)遺跡",
+     "url": "https://www.awajishima-kanko.jp/manual/detail.html?bid=757",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "赤穂城",
+   "lat": 34.745825,
+   "lng": 134.389278,
+   "units": [
+    "edo"
+   ],
+   "who": [
+    "history",
+    "kids"
+   ],
+   "meaning": "「忠臣蔵」で知られる赤穂藩の城。1648年から13年かけて作った。塩づくりで豊かだった",
+   "world": "赤穂の塩の話は文化庁の「日本遺産」",
+   "heritage": false,
+   "charm": "「主君のかたきをうつ」ことは正しかったのか。江戸時代の人も意見が分かれた問いを、自分でも考えられる",
+   "see": "でこぼこした石垣の形を見て、どこから敵をねらうのかを考える",
+   "sources": [
+    {
+     "label": "ヒョーゴアーカイブス／国史跡 赤穂城跡",
+     "url": "https://web.pref.hyogo.lg.jp/archives/c474.html",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "湊川神社",
+   "lat": 34.68155,
+   "lng": 135.175533,
+   "units": [
+    "bushi",
+    "muromachi"
+   ],
+   "who": [
+    "history",
+    "life"
+   ],
+   "meaning": "楠木正成をまつる。正成は後醍醐天皇のために戦い、ここ湊川で足利尊氏に負けて死んだ。神社は明治に作られた",
+   "world": null,
+   "heritage": false,
+   "charm": "負けた人が、なぜ600年もうやまわれたのか。時代によって「えらい人」が変わることも分かる",
+   "see": "正成の墓には、水戸の徳川光圀がたてた碑がある",
+   "sources": [
+    {
+     "label": "湊川神社 観光スポット",
+     "url": "https://www.hyogo-tourism.jp/spot/result/106",
+     "opened": true
+    },
+    {
+     "label": "神戸市兵庫区：尊氏 正成と戦の時代",
+     "url": "https://www.city.kobe.lg.jp/e90232/kuyakusho/hyogoku/shoukai/rekishi/history_4.html",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "北野異人館街",
+   "lat": 34.7013,
+   "lng": 135.1897,
+   "units": [
+    "meiji"
+   ],
+   "who": [
+    "world",
+    "build",
+    "art"
+   ],
+   "meaning": "1868年に神戸の港が開き、外国の人が港を見わたせる山ぞいに家をたてた。明治の中ごろから異人館がならんだ",
+   "world": null,
+   "heritage": false,
+   "charm": "坂を上ると、国のちがう家がとなり合う。パン、洋服、ジャズなど、いまの生活の始まりが見える",
+   "see": "家の窓・だんろ・屋根を、自分の家とくらべる",
+   "sources": [
+    {
+     "label": "北野異人館街",
+     "url": "https://www.hyogo-tourism.jp/spot/detail_6680.html",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "孫文記念館(移情閣)",
+   "lat": 34.630137,
+   "lng": 135.034409,
+   "units": [
+    "kindai"
+   ],
+   "who": [
+    "world",
+    "history"
+   ],
+   "meaning": "中国の近代化をめざし、辛亥革命の中心になった孫文の記念館。建物は、神戸で成功した中国人の商人、呉錦堂の別荘",
+   "world": null,
+   "heritage": false,
+   "charm": "海の前の八角形の建物。日本と中国の人が助け合った時代があったと知る、大切な場所",
+   "see": "「天下為公」という字の意味を調べる",
+   "sources": [
+    {
+     "label": "孫文記念館(移情閣) モデルコース",
+     "url": "https://www.hyogo-tourism.jp/course/result/11",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "竹中大工道具館",
+   "lat": 34.70683,
+   "lng": 135.197416,
+   "units": [
+    "craft"
+   ],
+   "who": [
+    "craft",
+    "build",
+    "kids"
+   ],
+   "meaning": "かんな、のこぎり、のみ。法隆寺も姫路城も、こうした手の道具で作られた",
+   "world": "「伝統建築工匠の技」はユネスコ無形文化遺産",
+   "heritage": false,
+   "charm": "木のかおりがして、さわれる展示が多い。寺や城を見る前に来ると、柱の表面まで見るようになる",
+   "see": "かんなくずのうすさを見る。さわれる組み木を組んでみる",
+   "sources": [
+    {
+     "label": "神戸の魅力を探る: 多様なテーマで楽しむミュージアムガイド",
+     "url": "https://www.hyogo-tourism.jp/feature/detail_111.html",
+     "opened": true
+    },
+    {
+     "label": "文化庁 無形文化遺産",
+     "url": "https://www.bunka.go.jp/seisaku/bunkazai/shokai/mukei_bunka_isan/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "人と防災未来センター",
+   "lat": 34.698319,
+   "lng": 135.214977,
+   "units": [
+    "bosai",
+    "sengo"
+   ],
+   "who": [
+    "life",
+    "kids",
+    "science"
+   ],
+   "meaning": "1995年1月17日の阪神・淡路大震災を伝える。6400人をこえる人がなくなった。助け合いとボランティアの大切さが広く知られるようになった",
+   "world": null,
+   "heritage": false,
+   "charm": "こわい思いをするためではなく、大切な人を守るために行く場所。体験した人の声が聞ける",
+   "see": "帰ったら、家の家具と、家族の集まる場所を確かめる",
+   "sources": [
+    {
+     "label": "人と防災未来センター",
+     "url": "https://www.dri.ne.jp/",
+     "opened": true
+    },
+    {
+     "label": "人と防災未来センター 開館時間・休館日・入館料",
+     "url": "https://www.dri.ne.jp/guide/info/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "明石市立天文科学館",
+   "lat": 34.64939,
+   "lng": 135.001511,
+   "units": [
+    "hoshi",
+    "chiri"
+   ],
+   "who": [
+    "science",
+    "kids"
+   ],
+   "meaning": "日本の時刻を決める東経135度の線の上に建つ",
+   "world": null,
+   "heritage": false,
+   "charm": "「いま何時？」が、どこで決まるかが分かる。とても古くから動きつづけるプラネタリウムがある",
+   "see": "子午線の線の上に立って写真をとる",
+   "sources": [
+    {
+     "label": "トップページ - 明石市立天文科学館",
+     "url": "https://www.am12.jp/",
+     "opened": true
+    },
+    {
+     "label": "営業時間・料金・アクセス - 明石市立天文科学館",
+     "url": "https://www.am12.jp/guide/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "玄武洞",
+   "lat": 35.5881,
+   "lng": 134.805,
+   "units": [
+    "chiso"
+   ],
+   "who": [
+    "science",
+    "kids",
+    "world"
+   ],
+   "meaning": "約160万年前の火山の溶岩が冷えて、六角形の柱になった。京都大学の松山基範が、ここの石から「昔は地球の磁石の向きが逆だった」ことに気づいた",
+   "world": "世界の「地質遺産100選」に選ばれた。山陰海岸ユネスコ世界ジオパークの一部",
+   "heritage": false,
+   "charm": "六角形の石の柱がならぶ、ふしぎな景色。世界の科学を変える発見が、兵庫県の山で始まった",
+   "see": "方位磁石を持って行く。近くのミュージアムで石をさわる",
+   "sources": [
+    {
+     "label": "地球のパワーをジンジン感じる “ゼロ磁場”の玄武洞。奇石群の壮大な眺め！",
+     "url": "https://www.hyogo-tourism.jp/review/97",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "竹田城跡",
+   "lat": 35.3003,
+   "lng": 134.829,
+   "units": [
+    "sengoku"
+   ],
+   "who": [
+    "history",
+    "science"
+   ],
+   "meaning": "山の上に石垣だけが残る城あと。戦国時代から使われ、関ヶ原の戦いのあとに役目を終えた",
+   "world": null,
+   "heritage": false,
+   "charm": "建物がないから、想像できる。秋の朝の雲海は、気温と湿度がそろった時だけの自然のプレゼント",
+   "see": "石垣の石の積み方を見る。冬は閉まる",
+   "sources": [
+    {
+     "label": "竹田城の歴史 - 竹田城跡公式ホームページ - 朝来市公式ホームページ",
+     "url": "https://www.city.asago.hyogo.jp/site/takeda/3092.html",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "神戸市立博物館",
+   "lat": 34.687282,
+   "lng": 135.192926,
+   "units": [
+    "sengoku",
+    "edo",
+    "meiji"
+   ],
+   "who": [
+    "art",
+    "history",
+    "world"
+   ],
+   "meaning": "南蛮人や黒船など、日本と外国の出会いをえがいた美術が多い。学校でよく見る「ザビエルの絵」を持っている",
+   "world": null,
+   "heritage": false,
+   "charm": "教科書で見た顔の本物がある町。いつも出ているわけではないので、出る時期を調べて行く価値がある",
+   "see": "ザビエルの絵が出る日を、公式サイトで確かめる",
+   "sources": [
+    {
+     "label": "神戸市立博物館 公式サイト",
+     "url": "https://www.kobecitymuseum.jp/",
+     "opened": false
+    }
+   ]
+  },
+  {
+   "name": "明石海峡大橋",
+   "lat": 34.6178,
+   "lng": 135.0214,
+   "units": [
+    "sangyo"
+   ],
+   "who": [
+    "science",
+    "kids",
+    "build"
+   ],
+   "meaning": "1998年に開通した、長さ3911mのつり橋。工事中の阪神・淡路大震災で、橋が約1mのびた",
+   "world": "開通した時、世界でいちばん長いつり橋だった",
+   "heritage": false,
+   "charm": "海の上の大きなものを、人の手で作れる。将来ものづくりをしたい子に見せたい",
+   "see": "橋の科学館で、ケーブルの太さを見る。真ん中の長さが1991mになった理由をさがす",
+   "sources": [
+    {
+     "label": "明石海峡大橋",
+     "url": "https://www.hyogo-tourism.jp/spot/detail_1027.html",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "旧神子畑鉱山事務舎",
+   "lat": 35.244376,
+   "lng": 134.717876,
+   "units": [
+    "meiji"
+   ],
+   "who": [
+    "history",
+    "craft",
+    "build"
+   ],
+   "meaning": "明治に外国の技術で開かれた鉱山のあと。近くの神子畑鋳鉄橋は、日本に残るいちばん古い、全部が鋳鉄の橋",
+   "world": "鉱石の道は文化庁の「日本遺産」",
+   "heritage": false,
+   "charm": "山の中に、明治の「近代化」がそのまま残る。人があまり来ない、静かなほり出しもの",
+   "see": "山の斜面の大きな工場あとと、鋳鉄橋の両方を見る",
+   "sources": [
+    {
+     "label": "ヒョーゴアーカイブス／神子畑選鉱場跡",
+     "url": "https://web.pref.hyogo.lg.jp/archives/c199.html",
+     "opened": true
+    },
+    {
+     "label": "日本遺産ポータルサイト 神子畑鋳鉄橋",
+     "url": "https://japan-heritage.bunka.go.jp/ja/culturalproperties/result/3166/",
+     "opened": false
+    }
+   ]
+  },
+  {
+   "name": "彦根城",
+   "lat": 35.2764,
+   "lng": 136.2517,
+   "units": [
+    "edo",
+    "sengoku"
+   ],
+   "who": [
+    "build",
+    "history",
+    "kids"
+   ],
+   "meaning": "徳川四天王の井伊家の城。江戸時代から残る国宝の天守を持つ。幕末に開国を決めた井伊直弼も彦根藩主",
+   "world": "世界文化遺産の国内の推薦に内定している（2026年）。まだ登録はされていない",
+   "heritage": false,
+   "charm": "城だけでなく、堀、庭、殿様の家まで残る。「大名が国をおさめるしくみ」がまるごと見られる",
+   "see": "天守の中の、かくし部屋と急な階段をさがす",
+   "sources": [
+    {
+     "label": "「彦根城」が世界文化遺産の国内推薦に内定／彦根市",
+     "url": "https://www.city.hikone.lg.jp/kakuka/kanko_bunka/7/2_1/30825.html",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "安土城跡",
+   "lat": 35.156051,
+   "lng": 136.139558,
+   "units": [
+    "sengoku"
+   ],
+   "who": [
+    "history",
+    "kids"
+   ],
+   "meaning": "織田信長が1576年から作らせた、高い天主を持つ城。本能寺の変のあとに焼け、石垣が残った。のちの城のお手本になった",
+   "world": null,
+   "heritage": false,
+   "charm": "まっすぐで広い石段を上ると、信長が見た琵琶湖の方の景色がある。「天下」を考えた人の目の高さに立てる",
+   "see": "近くの「信長の館」で、もとの大きさで作った天主の上の部分を見る",
+   "sources": [
+    {
+     "label": "安土城跡",
+     "url": "https://www.biwako-visitors.jp/spot/detail/831/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "賤ヶ岳",
+   "lat": 35.502643,
+   "lng": 136.197147,
+   "units": [
+    "sengoku"
+   ],
+   "who": [
+    "history",
+    "science"
+   ],
+   "meaning": "1583年、豊臣秀吉が柴田勝家をやぶり、信長のあとをつぐ人になった戦いの山",
+   "world": null,
+   "heritage": false,
+   "charm": "てっぺんから、琵琶湖と余呉湖が両方見える。どこに兵をおくかを、地図を持って考えられる",
+   "see": "リフトか山道で上る。むかし兵が通った道を歩く",
+   "sources": [
+    {
+     "label": "賤ヶ岳",
+     "url": "https://www.biwako-visitors.jp/spot/detail/1648/",
+     "opened": true
+    },
+    {
+     "label": "賤ヶ岳 賤ケ岳の戦いの跡地をめぐる",
+     "url": "https://www.biwako-visitors.jp/course/detail/17/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "国友鉄砲ミュージアム",
+   "lat": 35.408956,
+   "lng": 136.282466,
+   "units": [
+    "sengoku"
+   ],
+   "who": [
+    "craft",
+    "science",
+    "history"
+   ],
+   "meaning": "戦国時代に鉄砲を多く作った村。ここの職人の国友一貫斎は、江戸時代に望遠鏡を作って太陽の黒点を観察した",
+   "world": null,
+   "heritage": false,
+   "charm": "戦いの道具を作った技術が、平和な時代に星を見る道具になった。技術をどう使うかを考えさせてくれる",
+   "see": "本物の火縄銃を持って、重さをたしかめる",
+   "sources": [
+    {
+     "label": "国友鉄砲ミュージアム",
+     "url": "https://kunitomo-teppo.jp/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "石山寺",
+   "lat": 34.96045,
+   "lng": 135.905642,
+   "units": [
+    "heian"
+   ],
+   "who": [
+    "history",
+    "art",
+    "build"
+   ],
+   "meaning": "紫式部が『源氏物語』を思いついたと伝わる寺。平安時代の貴族の女性が、よくお参りした",
+   "world": null,
+   "heritage": false,
+   "charm": "1000年前の一人の女性が、月を見ながら世界で読まれる物語を考えたという。書くことが好きな人に行ってほしい",
+   "see": "境内の大きな岩（硅灰石）も見る。寺の名前のもとになった",
+   "sources": [
+    {
+     "label": "大本山 石山寺 公式ホームページ",
+     "url": "https://www.ishiyamadera.or.jp/",
+     "opened": true
+    },
+    {
+     "label": "石山寺 参拝料金・時間",
+     "url": "https://www.ishiyamadera.or.jp/guide/fee",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "滋賀県立琵琶湖博物館",
+   "lat": 35.006,
+   "lng": 135.927,
+   "units": [
+    "chiso",
+    "kyodo"
+   ],
+   "who": [
+    "science",
+    "kids"
+   ],
+   "meaning": "400万年以上の歴史をもつ琵琶湖の、生き物・地面・人のくらしを学ぶ",
+   "world": "琵琶湖は世界でも数少ない「古代湖」の1つ",
+   "heritage": false,
+   "charm": "ここにしかいない魚が泳ぐ水そうがある。生き物好きの子は、半日では足りない",
+   "see": "ビワコオオナマズと、昔のゾウの骨格を見る",
+   "sources": [
+    {
+     "label": "滋賀県立琵琶湖博物館",
+     "url": "https://www.biwahaku.jp/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "近江八幡の水郷",
+   "lat": 35.158952,
+   "lng": 136.113566,
+   "units": [
+    "kyodo",
+    "sengoku"
+   ],
+   "who": [
+    "history",
+    "science"
+   ],
+   "meaning": "豊臣秀次が開いた城下町と、ヨシの原の中の水路。近江商人のふるさと",
+   "world": "「近江八幡の水郷」は、国の重要文化的景観の第1号",
+   "heritage": false,
+   "charm": "人が手入れをするから残る自然がある。小さな船でゆっくり進むと、鳥の声しか聞こえない",
+   "see": "水郷めぐりの船に乗り、ヨシが何に使われるかを聞く",
+   "sources": [
+    {
+     "label": "近江八幡の水郷 市内に点在するお城の紹介",
+     "url": "https://www.omi8.com/omihachiman/local-history/castle/",
+     "opened": true
+    },
+    {
+     "label": "水郷めぐり",
+     "url": "https://www.biwako-visitors.jp/spot/detail/2556/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "渡岸寺観音堂",
+   "lat": 35.475912,
+   "lng": 136.239304,
+   "units": [
+    "heian"
+   ],
+   "who": [
+    "art",
+    "life"
+   ],
+   "meaning": "平安時代の国宝の十一面観音。戦国時代、村の人が土にうめて戦の火から守ったと伝わる",
+   "world": null,
+   "heritage": false,
+   "charm": "りっぱな寺ではなく、村の人が守ってきた仏像。「大切なものを守るのはだれか」を考えさせられる",
+   "see": "うしろに回って、うしろ向きの「笑う顔」も見る",
+   "sources": [
+    {
+     "label": "渡岸寺観音堂（向源寺）",
+     "url": "https://www.biwako-visitors.jp/spot/detail/657/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "長浜鉄道スクエア",
+   "lat": 35.376731,
+   "lng": 136.266005,
+   "units": [
+    "meiji"
+   ],
+   "who": [
+    "kids",
+    "history",
+    "craft"
+   ],
+   "meaning": "1882年に開業した、日本に残るいちばん古い駅の建物。琵琶湖を船でわたって大津へつないだ",
+   "world": null,
+   "heritage": false,
+   "charm": "鉄道好きの子と、明治の歴史を一緒に楽しめる。大きな機関車の運転席にも入れる",
+   "see": "駅の待合室が等級で分かれていたことに気づく",
+   "sources": [
+    {
+     "label": "現存する日本最古の鉄道駅舎 長浜鉄道スクエア",
+     "url": "https://kitabiwako.jp/tetsudou/",
+     "opened": true
+    },
+    {
+     "label": "ご利用案内 長浜鉄道スクエア",
+     "url": "https://kitabiwako.jp/tetsudou/guidance.html",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "草津宿本陣",
+   "lat": 35.018171,
+   "lng": 135.960126,
+   "units": [
+    "edo"
+   ],
+   "who": [
+    "history",
+    "kids"
+   ],
+   "meaning": "参勤交代の大名がとまった宿。東海道と中山道が分かれる町にあり、いまも大きな建物が残る",
+   "world": null,
+   "heritage": false,
+   "charm": "泊まった人の名前を書いた帳面に、教科書の人がいる。大名のトイレやふろまで見られるのは、ここならでは",
+   "see": "家の前に出した「関札」と、宿帳の名前を見る",
+   "sources": [
+    {
+     "label": "草津市ホームページ",
+     "url": "https://www.city.kusatsu.shiga.jp/",
+     "opened": true
+    },
+    {
+     "label": "開館時間・入館料・周辺地図など",
+     "url": "https://www.city.kusatsu.shiga.jp/kusatsujuku/riyoannai/riyoannai.html",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "近江神宮",
+   "lat": 35.032284,
+   "lng": 135.851586,
+   "units": [
+    "asuka"
+   ],
+   "who": [
+    "history",
+    "kids"
+   ],
+   "meaning": "大津に都をうつした天智天皇（中大兄皇子）をまつる。天皇は、水時計で時刻を知らせたと伝わる",
+   "world": null,
+   "heritage": false,
+   "charm": "百人一首の1番の歌は天智天皇。競技かるたの大会の会場で、まんがが好きな人にも人気",
+   "see": "時計の博物館で、水時計のしくみを見る",
+   "sources": [
+    {
+     "label": "近江神宮公式ホームページ",
+     "url": "https://oumijingu.org/",
+     "opened": true
+    },
+    {
+     "label": "近江神宮 よくあるご質問（Ｑ＆Ａ）",
+     "url": "https://oumijingu.org/pages/26/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "高野山 金剛峯寺",
+   "lat": 34.213,
+   "lng": 135.585,
+   "units": [
+    "heian"
+   ],
+   "who": [
+    "life",
+    "history",
+    "world",
+    "build"
+   ],
+   "meaning": "816年に空海（弘法大師）がもらいうけた、真言宗の修行の山。山の上に100をこえる寺がある町",
+   "world": "世界文化遺産「紀伊山地の霊場と参詣道」の1つ（2004年登録）",
+   "heritage": true,
+   "charm": "標高800mに、お寺の町がある。泊まって、精進料理を食べて、朝のおつとめに出ると、1日の考え方が変わる",
+   "see": "大きな石の庭「蟠龍庭」と、豊臣秀次が死んだ部屋を見る",
+   "sources": [
+    {
+     "label": "高野山で体験",
+     "url": "https://www.koyasan.or.jp/experience/",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 紀伊山地の霊場と参詣道",
+     "url": "https://whc.unesco.org/en/list/1142",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "高野山 奥之院",
+   "lat": 34.223058,
+   "lng": 135.605723,
+   "units": [
+    "heian",
+    "sengoku"
+   ],
+   "who": [
+    "life",
+    "history"
+   ],
+   "meaning": "空海がいまも祈りつづけていると信じられる場所。20万をこえる墓や供養塔がならぶ",
+   "world": "世界文化遺産「紀伊山地の霊場と参詣道」の1つ（2004年登録）",
+   "heritage": true,
+   "charm": "織田信長も明智光秀も、敵と味方が同じ森にねむる。勝ち負けのむこうにあるものを考えさせる",
+   "see": "戦国武将の墓を3つさがす。朝早くか夕方がよい",
+   "sources": [
+    {
+     "label": "高野山真言宗 総本山金剛峯寺",
+     "url": "https://www.koyasan.or.jp/",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 紀伊山地の霊場と参詣道",
+     "url": "https://whc.unesco.org/en/list/1142",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "慈尊院",
+   "lat": 34.2945,
+   "lng": 135.549748,
+   "units": [
+    "heian"
+   ],
+   "who": [
+    "history",
+    "life"
+   ],
+   "meaning": "空海の母が住んだと伝わる寺。高野山へ登る道「町石道」の入り口",
+   "world": "世界文化遺産「紀伊山地の霊場と参詣道」の1つ（2004年登録）",
+   "heritage": true,
+   "charm": "女性が登れなかった高野山に、空海は母に会うために何度も下りてきたという。有名な人も、だれかの子どもだった",
+   "see": "ここから始まる町石（1町ごとの石の道しるべ）をさがす",
+   "sources": [
+    {
+     "label": "慈尊院",
+     "url": "https://www.wakayama-kanko.or.jp/spots/detail_419.html",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 紀伊山地の霊場と参詣道",
+     "url": "https://whc.unesco.org/en/list/1142",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "熊野本宮大社",
+   "lat": 33.840272,
+   "lng": 135.773616,
+   "units": [
+    "heian"
+   ],
+   "who": [
+    "history",
+    "life",
+    "world"
+   ],
+   "meaning": "熊野三山の中心。平安時代の上皇や貴族、のちにふつうの人も、長い山道を歩いてきた。身分や男女を問わず受け入れた",
+   "world": "世界文化遺産「紀伊山地の霊場と参詣道」の1つ（2004年登録）。歩く道は、スペインのサンティアゴの道と姉妹道",
+   "heritage": true,
+   "charm": "「よみがえりの地」。つかれた人、何かを変えたい人に向く。歩いて着くと、着いた時の気持ちがちがう",
+   "see": "もとの場所の大斎原まで歩く。明治の洪水で流された話を読む",
+   "sources": [
+    {
+     "label": "ユネスコ 紀伊山地の霊場と参詣道",
+     "url": "https://whc.unesco.org/en/list/1142",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "熊野速玉大社",
+   "lat": 33.732177,
+   "lng": 135.983673,
+   "units": [
+    "heian"
+   ],
+   "who": [
+    "history",
+    "science"
+   ],
+   "meaning": "熊野三山の1つ。平安時代の神様の像や、室町時代におさめられた宝物など、多くの国宝が伝わる",
+   "world": "世界文化遺産「紀伊山地の霊場と参詣道」の1つ（2004年登録）",
+   "heritage": true,
+   "charm": "大きなナギの木は、平重盛が植えたと伝わる。葉が切れにくいので、縁結びのお守りになった",
+   "see": "近くの神倉神社の、急な石段の上の大岩も見る",
+   "sources": [
+    {
+     "label": "熊野速玉大社【公式】",
+     "url": "https://kumanohayatama.jp/",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 紀伊山地の霊場と参詣道",
+     "url": "https://whc.unesco.org/en/list/1142",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "熊野那智大社",
+   "lat": 33.668678,
+   "lng": 135.890083,
+   "units": [
+    "heian"
+   ],
+   "who": [
+    "history",
+    "life"
+   ],
+   "meaning": "熊野三山の1つ。滝をおがむ信仰から始まった",
+   "world": "世界文化遺産「紀伊山地の霊場と参詣道」の1つ（2004年登録）",
+   "heritage": true,
+   "charm": "となりに寺の青岸渡寺がある。神様と仏様がならんでいた、昔の日本の姿が残る",
+   "see": "467段の石段を上る。八咫烏をさがす",
+   "sources": [
+    {
+     "label": "熊野那智大社 飛瀧神社 那智御瀧",
+     "url": "https://kumanonachitaisha.or.jp/",
+     "opened": true
+    },
+    {
+     "label": "熊野那智大社 宝物殿",
+     "url": "https://kumanonachitaisha.or.jp/pavilion/houmotsuden/",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 紀伊山地の霊場と参詣道",
+     "url": "https://whc.unesco.org/en/list/1142",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "那智の滝",
+   "lat": 33.6725,
+   "lng": 135.8903,
+   "units": [
+    "heian",
+    "chiso"
+   ],
+   "who": [
+    "science",
+    "life",
+    "kids"
+   ],
+   "meaning": "落ちる高さ133mの滝。滝そのものが神様",
+   "world": "世界文化遺産「紀伊山地の霊場と参詣道」の1つ（2004年登録）",
+   "heritage": true,
+   "charm": "建物がないのに、みんなが自然に手を合わせる。神社のいちばん古い形を見ている",
+   "see": "近くまで行くと、しぶきと風を感じる",
+   "sources": [
+    {
+     "label": "飛瀧神社(那智御瀧)",
+     "url": "https://kumanonachitaisha.or.jp/pavilion/waterfall/",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 紀伊山地の霊場と参詣道",
+     "url": "https://whc.unesco.org/en/list/1142",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "補陀洛山寺",
+   "lat": 33.644742,
+   "lng": 135.934415,
+   "units": [
+    "heian"
+   ],
+   "who": [
+    "life",
+    "history"
+   ],
+   "meaning": "観音の国をめざし、僧が小さな船で海へ出た「補陀落渡海」の寺",
+   "world": "世界文化遺産「紀伊山地の霊場と参詣道」の1つ（2004年登録）",
+   "heritage": true,
+   "charm": "帰らない船に乗った人の気持ちは、かんたんには分からない。「信じる」とは何かを、大人が静かに考える場所",
+   "see": "復元された渡海船の、窓のない小さな部屋を見る",
+   "sources": [
+    {
+     "label": "補陀洛山寺（別院） - 那智山青岸渡寺公式ホームページ",
+     "url": "https://seigantoji.or.jp/fudarakusanji/",
+     "opened": true
+    },
+    {
+     "label": "ユネスコ 紀伊山地の霊場と参詣道",
+     "url": "https://whc.unesco.org/en/list/1142",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "紀州東照宮",
+   "lat": 34.192643,
+   "lng": 135.165711,
+   "units": [
+    "edo"
+   ],
+   "who": [
+    "art",
+    "history"
+   ],
+   "meaning": "徳川家康の子で、紀州徳川家を始めた頼宣が1621年に作った。家康をまつる",
+   "world": null,
+   "heritage": false,
+   "charm": "「関西の日光」と呼ばれるはなやかな彫刻を、日光よりずっと近くで、すいた時間に見られる",
+   "see": "急な石段の上から和歌浦を見わたす",
+   "sources": [
+    {
+     "label": "寺社・名所旧跡（和歌浦周辺）",
+     "url": "http://www.city.wakayama.wakayama.jp/kankou/kankouspot/1001038/1000592.html",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "和歌山城",
+   "lat": 34.2275,
+   "lng": 135.1706,
+   "units": [
+    "sengoku",
+    "edo"
+   ],
+   "who": [
+    "history",
+    "kids"
+   ],
+   "meaning": "1585年に、豊臣秀吉が弟の秀長に作らせた。のちに徳川御三家の紀州藩の城になり、8代将軍吉宗が出た",
+   "world": null,
+   "heritage": false,
+   "charm": "石垣の石の色と積み方が、時代ごとに3つある。城を「地層」のように読める",
+   "see": "石にきざまれた印をさがす。忍者がむかえてくれる日もある",
+   "sources": [
+    {
+     "label": "史跡 和歌山城",
+     "url": "http://wakayamajo.jp/index.html",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "和歌浦",
+   "lat": 34.187,
+   "lng": 135.168,
+   "units": [
+    "nara"
+   ],
+   "who": [
+    "art",
+    "history"
+   ],
+   "meaning": "聖武天皇が724年に来て、景色を守るように言ったと伝わる海。山部赤人などが『万葉集』でよんだ",
+   "world": null,
+   "heritage": false,
+   "charm": "1300年前の歌と、いまの景色を見くらべられる。「景色を守る」という考えは、ここから始まったともいえる",
+   "see": "不老橋から玉津島神社のあたりを歩き、歌の石碑をさがす",
+   "sources": [
+    {
+     "label": "万葉の風景が息づく海辺 和歌の浦〜日本遺産「絶景の宝庫」を歩く旅〜",
+     "url": "https://www.wakayama-kanko.or.jp/features/detail_629.html",
+     "opened": true
+    },
+    {
+     "label": "和歌浦 玉津島神社",
+     "url": "https://www.wakayama-kanko.or.jp/spots/detail_1054.html",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "稲むらの火の館",
+   "lat": 34.025948,
+   "lng": 135.173104,
+   "units": [
+    "bosai"
+   ],
+   "who": [
+    "life",
+    "kids",
+    "science"
+   ],
+   "meaning": "1854年の津波の夜、濱口梧陵が稲の束に火をつけ、暗やみの中の村の人を高い所へみちびいた。そのあと、自分のお金で堤防を作った",
+   "world": "国連が決めた「世界津波の日」（11月5日）は、この日がもとになった",
+   "heritage": false,
+   "charm": "勇気とは、あわてずに人のことを考えることだと教えてくれる。作った堤防は、約90年後の津波から村を守った",
+   "see": "堤防「広村堤防」まで歩き、高さと長さを体で知る",
+   "sources": [
+    {
+     "label": "世界津波の日の制定 ―はじまりは「稲むらの火」―",
+     "url": "https://www.town.hirogawa.wakayama.jp/inamuranohi/info/tsunami-no-hi.html",
+     "opened": true
+    },
+    {
+     "label": "和歌山県 広川町役場 ～ 稲むらの火と笑顔のあるいきいきとしたまち 広川",
+     "url": "https://www.town.hirogawa.wakayama.jp/",
+     "opened": true
+    },
+    {
+     "label": "稲むらの火の館 開館情報・入館料",
+     "url": "https://www.town.hirogawa.wakayama.jp/inamuranohi/kaikan.html",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "トルコ記念館とトルコ軍艦遭難慰霊碑",
+   "lat": 33.470426,
+   "lng": 135.863433,
+   "units": [
+    "meiji",
+    "sekai"
+   ],
+   "who": [
+    "world",
+    "life"
+   ],
+   "meaning": "1890年、トルコの軍艦エルトゥールル号がしずみ、587人がなくなった。大島の人たちが、少ない食べ物を分けて69人を助けた",
+   "world": "日本とトルコが仲のよい国になった始まりとされる",
+   "heritage": false,
+   "charm": "1985年、戦争中のイランに取り残された日本人を、トルコの飛行機が助けた。100年前の親切が返ってきた",
+   "see": "慰霊碑の前で海を見る。となりの灯台にも上る",
+   "sources": [
+    {
+     "label": "トルコ記念館",
+     "url": "https://www.town.kushimoto.wakayama.jp/kanko/oshima/torukokinenkan.html",
+     "opened": true
+    },
+    {
+     "label": "トルコ軍艦遭難慰霊碑",
+     "url": "https://www.town.kushimoto.wakayama.jp/kanko/oshima/torucogunkan.html",
+     "opened": true
+    },
+    {
+     "label": "トルコ記念館とトルコ軍艦遭難慰霊碑 日米修交記念館",
+     "url": "https://www.town.kushimoto.wakayama.jp/kanko/oshima/nitibei.html",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "橋杭岩",
+   "lat": 33.487581,
+   "lng": 135.795597,
+   "units": [
+    "chiso"
+   ],
+   "who": [
+    "science",
+    "kids"
+   ],
+   "meaning": "約1500万年前のマグマが固まってできたかたい岩が、波にけずられて、橋の杭のように残った",
+   "world": "南紀熊野ジオパーク（日本ジオパーク）の見どころ",
+   "heritage": false,
+   "charm": "まわりに転がる大きな岩は、大きな津波が運んだと考えられている。きれいな景色が、地震の記録にもなっている",
+   "see": "潮が引いた時に歩く。日の出の時間がとくに美しい",
+   "sources": [
+    {
+     "label": "橋杭岩",
+     "url": "https://www.wakayama-kanko.or.jp/spots/detail_514.html",
+     "opened": true
+    },
+    {
+     "label": "南紀熊野ジオパークとは？見どころや魅力を徹底解説！",
+     "url": "https://www.wakayama-kanko.or.jp/features/detail_334.html",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "高池の虫喰岩",
+   "lat": 33.539736,
+   "lng": 135.826095,
+   "units": [
+    "chiso"
+   ],
+   "who": [
+    "science",
+    "kids"
+   ],
+   "meaning": "火山の石が風と雨でけずられ、ハチの巣のように穴だらけになった岩。国の天然記念物",
+   "world": "南紀熊野ジオパーク（日本ジオパーク）の見どころ",
+   "heritage": false,
+   "charm": "固い石でも、長い時間で形が変わる。写真より本物のほうがずっと奇妙で、子どもがよろこぶ",
+   "see": "穴の大きさと深さをくらべる。すぐ近くで見られる",
+   "sources": [
+    {
+     "label": "高池の虫喰岩",
+     "url": "https://www.wakayama-kanko.or.jp/spots/detail_4461.html",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "南方熊楠記念館",
+   "lat": 33.693448,
+   "lng": 135.336621,
+   "units": [
+    "meiji"
+   ],
+   "who": [
+    "science",
+    "life"
+   ],
+   "meaning": "世界の科学の雑誌『ネイチャー』に多くの文章をのせた学者。大学を出ずに、自分で学びつづけた。神社の森を守る運動もした",
+   "world": "イギリスの雑誌『ネイチャー』に、約50本の文章がのった",
+   "heritage": false,
+   "charm": "好きなことを一生つづけると、こうなる。学校になじめない子や、学び直したい大人の力になる",
+   "see": "屋上から、熊楠が守ろうとした神島を見る",
+   "sources": [
+    {
+     "label": "南方熊楠記念館 – Minakata Kumagusu Museum",
+     "url": "https://www.minakatakumagusu-kinenkan.jp/",
+     "opened": true
+    },
+    {
+     "label": "開館日・料金・団体でのご利用 – 南方熊楠記念館",
+     "url": "https://www.minakatakumagusu-kinenkan.jp/how_to_use/open",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "くじらの博物館",
+   "lat": 33.602989,
+   "lng": 135.944885,
+   "units": [
+    "sangyo"
+   ],
+   "who": [
+    "kids",
+    "science",
+    "history"
+   ],
+   "meaning": "太地は、400年前から組を作ってクジラをとった町。取り方、くらし、祈りが伝わる",
+   "world": "「鯨とともに生きる」は文化庁の「日本遺産」",
+   "heritage": false,
+   "charm": "クジラをとることには、世界でいろいろな意見がある。まず本物の大きさとくらしの歴史を知ってから、自分で考えられる",
+   "see": "大きな骨格の下に立ち、自分の体の大きさとくらべる",
+   "sources": [
+    {
+     "label": "認定10周年‼ 日本遺産「鯨とともに生きる」スポット10選",
+     "url": "https://www.wakayama-kanko.or.jp/features/detail_664.html",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "道成寺",
+   "lat": 33.914495,
+   "lng": 135.17455,
+   "units": [
+    "nara",
+    "chonin"
+   ],
+   "who": [
+    "art",
+    "history",
+    "kids"
+   ],
+   "meaning": "和歌山県でいちばん古い寺。安珍と清姫の話は、能や歌舞伎の有名な作品になった",
+   "world": "能と歌舞伎は、どちらもユネスコ無形文化遺産",
+   "heritage": false,
+   "charm": "お坊さんが絵巻を広げて話してくれる「絵とき」は、笑いながら聞ける。絵で物語を伝える昔の方法が生きている",
+   "see": "絵ときの時間を確かめて行く",
+   "sources": [
+    {
+     "label": "道成寺 – 「安珍清姫」伝説で知られる、和歌山県最古のお寺。",
+     "url": "https://dojoji.com/",
+     "opened": true
+    },
+    {
+     "label": "文化庁 無形文化遺産",
+     "url": "https://www.bunka.go.jp/seisaku/bunkazai/shokai/mukei_bunka_isan/",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "根来寺",
+   "lat": 34.287141,
+   "lng": 135.316104,
+   "units": [
+    "sengoku"
+   ],
+   "who": [
+    "build",
+    "history"
+   ],
+   "meaning": "中世に大きな力を持ち、鉄砲を使う僧の兵で知られた。1585年に豊臣秀吉にせめられて焼けた。国宝の大塔が残る",
+   "world": null,
+   "heritage": false,
+   "charm": "日本でいちばん大きな木の多宝塔。柱に、秀吉の軍の鉄砲のあとが残る。歴史が「きず」で見える",
+   "see": "大塔の柱の、たまのあとをさがす",
+   "sources": [
+    {
+     "label": "新義真言宗 総本山 根來寺(根来寺） 公式ホームページ",
+     "url": "https://www.negoroji.org/",
+     "opened": true
+    },
+    {
+     "label": "根来寺 境内のご案内",
+     "url": "https://www.negoroji.org/keidai-annai.html",
+     "opened": true
+    }
+   ]
+  },
+  {
+   "name": "潮岬灯台",
+   "lat": 33.437583,
+   "lng": 135.754334,
+   "units": [
+    "meiji"
+   ],
+   "who": [
+    "history",
+    "science",
+    "build"
+   ],
+   "meaning": "幕末に外国との約束で作ることが決まった灯台の1つ。明治のはじめ、イギリス人技師ブラントンが設計した",
+   "world": null,
+   "heritage": false,
+   "charm": "西洋の船が安全に来られるように作った、近代日本の入り口。本州のいちばん南で、地球が丸いと感じる",
+   "see": "上って、太平洋の水平線を見る",
+   "sources": [
+    {
+     "label": "潮岬灯台 公式サイト",
+     "url": "https://www.tokokai.org/",
+     "opened": false
+    }
+   ]
+  },
+  {
+   "name": "友ヶ島",
+   "lat": 34.281,
+   "lng": 135.005,
+   "units": [
+    "meiji",
+    "kindai"
+   ],
+   "who": [
+    "history",
+    "build",
+    "kids"
+   ],
+   "meaning": "明治に、外国の船から大阪を守るために作ったれんがの砲台のあと。戦いには使われなかった",
+   "world": null,
+   "heritage": false,
+   "charm": "ジブリの世界のようだと人気だが、もとは戦争のための島。両方を知って歩くと、見え方が変わる",
+   "see": "懐中電灯を持ち、暗い弾薬庫あとを歩く",
+   "sources": [
+    {
+     "label": "友ヶ島～TOMOGASHIMA ISLAND～",
+     "url": "http://www.city.wakayama.wakayama.jp/kankou/kankouspot/1027585/index.html",
+     "opened": true
+    }
+   ]
+  }
+ ]
+}

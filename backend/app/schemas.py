@@ -67,6 +67,47 @@ class GuideOut(BaseModel):
     as_of: date
 
 
+class LessonUnit(BaseModel):
+    """A part of the national course of study."""
+
+    id: str
+    kind: str       # "era" or "topic"
+    label: str
+    grade: str      # "小学6年 社会"
+    text: str
+    url: str
+
+
+class LessonReader(BaseModel):
+    id: str
+    label: str
+
+
+class LessonOut(BaseModel):
+    """What a place means in history, at school and in the world, and for whom it is worth a visit."""
+
+    meaning: str
+    world: str | None = None    # None: no world heritage and nothing else worth saying
+    heritage: bool = False      # on the World Heritage List
+    charm: str
+    see: str
+    units: list[LessonUnit]
+    who: list[LessonReader]
+    sources: list[GuideSource] = []
+    as_of: date
+
+
+class LessonListItem(BaseModel):
+    id: uuid.UUID
+    name: str
+    prefecture_code: str | None = None
+    prefecture: str | None = None
+    heritage: bool = False
+    charm: str
+    units: list[LessonUnit]
+    who: list[LessonReader]
+
+
 class RideStop(BaseModel):
     name: str
     lat: float | None = None
@@ -172,6 +213,7 @@ class SpotDetailOut(SpotOut):
     # Where collected values came from: {"price": {"source", "url", "as_of"}, ...}
     facts: dict[str, dict] = {}
     guide: GuideOut | None = None
+    lesson: LessonOut | None = None
 
 
 class SpotPin(BaseModel):

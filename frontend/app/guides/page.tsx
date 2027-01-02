@@ -26,6 +26,12 @@ export default async function GuidesPage() {
               </Link>
             </li>
           ))}
+            <li key="learn">
+              <Link href="/learn" className="guide-row">
+                <h2 className="name">勉強になる場所</h2>
+                <p className="place-text">歴史や世界の中での意味、学校で習う内容とのつながり、その場所のよさ。時代や興味から選べます。</p>
+              </Link>
+            </li>
             <li key="rides">
               <Link href="/rides" className="guide-row">
                 <h2 className="name">自転車で旅する</h2>
