@@ -10,6 +10,7 @@ const BY_SUBCATEGORY: Record<string, Kind> = {
   "art-museum": "museum", gallery: "museum", architecture: "museum", onsen: "onsen", hotspring: "onsen", hot_spring: "onsen",
   viewpoint: "tower", tower: "tower", ferriswheel: "wheel", theme_park: "wheel", themepark: "wheel", aquarium: "aquarium",
   zoo: "park", market: "street", street: "street", scenery: "garden",
+  camp: "park", sports: "park", ski: "mountain", worship: "museum", workshop: "museum",
 };
 // Collected places often come with nothing but a name.
 const BY_NAME: [RegExp, Kind][] = [
