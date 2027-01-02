@@ -6,6 +6,7 @@ import { api, priceRange, type FactSource } from "../../../lib/api";
 import { RouteMap } from "../../../components/AreaMap";
 import { DistanceList, PlaceRow, Tags, placeKind } from "../../../components/Place";
 import { Credits } from "../../../components/Credits";
+import { hasShopSearch } from "../../../lib/hotpepper";
 import { FoodRow } from "../../../components/FoodRow";
 import { prefectureAt } from "../../../lib/kansai";
 import { seasonLabel } from "../../../lib/labels";
@@ -138,9 +139,10 @@ export default async function SpotDetail({
 
         <div>
           {at && <Suspense fallback={null}><Weather lat={at.lat} lng={at.lng} /></Suspense>}
-          {(nearbyFood ?? []).length > 0 && (
+          {((nearbyFood ?? []).length > 0 || (hasShopSearch && at)) && (
             <section>
               <h2>近くで食べる</h2>
+              {hasShopSearch && at && <p><Link className="link-inline tap" href={`/food/search?${new URLSearchParams({ near: `${at.lat},${at.lng}`, place: spot.name })}`}>食べ放題・駐車場ありのお店を探す</Link></p>}
               <ul className="list">{(nearbyFood ?? []).slice(0, 5).map((r) => <li key={r.id}><FoodRow restaurant={r} /></li>)}</ul>
               <Credits of={(nearbyFood ?? []).slice(0, 5)} />
             </section>

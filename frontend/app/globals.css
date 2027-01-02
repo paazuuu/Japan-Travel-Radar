@@ -305,6 +305,8 @@ table.admin a { color: var(--blue); }
 .edit textarea { height: auto; min-height: 7rem; }
 .edit-label { font-size: var(--text-sm); }
 .check { display: inline-flex; gap: 0.4rem; align-items: center; margin-right: 0.9rem; }
+.check input { width: 20px; height: 20px; }
+.shop-search { margin-bottom: 1.5rem; }
 .edit-bar { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 0.7rem; align-items: center; background: var(--bg); border-top: 1px solid var(--line); padding: 0.85rem 0; }
 .draft { margin: 0.5rem 0; font-size: var(--text-sm); }
 .draft dt { color: var(--muted); }

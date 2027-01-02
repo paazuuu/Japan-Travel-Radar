@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import sys
 
+import car_parks
 import db as dbmod
 import deduplicator as dedup
 from facts import Fact, apply
@@ -206,6 +207,7 @@ def main(everything: bool = False) -> int:
         known = dbmod.load_known_keys(conn)
         # First of all, so that a new site has places to eat at once and without a network.
         print(f"[collector] bundled restaurants added: {load_presets(conn, pref_map)}", flush=True)
+        print(f"[collector] car parks: {car_parks.load(conn)}", flush=True)
         results = []
         facts: list[Fact] = checked.facts(checked.read())    # first: they come before equals
         for source in build_sources():

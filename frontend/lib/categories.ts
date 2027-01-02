@@ -27,6 +27,7 @@ export const FOODS: Record<string, string> = {
   local: "郷土料理・名物",
   vegetarian: "ベジタリアン",
   vegan: "ヴィーガン",
+  buffet: "食べ放題",
 };
 
 export const TRANSPORTS: Record<string, string> = {

@@ -115,6 +115,22 @@ export interface RankingItem {
   score_date: string;
 }
 
+/** Within ten minutes on foot of a restaurant. */
+export interface CarPark {
+  name: string;
+  kind: "public" | "mall";
+  capacity?: number | null;
+  fee?: string | null;
+  free?: string | null;
+  hours?: string | null;
+  note?: string | null;
+  url?: string | null;
+  source_url: string;
+  license_note: string;
+  as_of: string;
+  distance_m: number;
+}
+
 export interface Restaurant {
   id: string;
   name: string;
@@ -126,6 +142,8 @@ export interface Restaurant {
   vegetarian: boolean;
   vegan: boolean;
   local_specialty: boolean;
+  buffet: boolean;
+  car_park?: CarPark | null;
   prefecture?: string | null;
   description?: string | null;
   access_text?: string | null;
@@ -225,6 +243,9 @@ export const api = {
     getPublic<Restaurant[]>(`restaurants/nearby?lat=${lat}&lng=${lng}&limit=6${extra}`),
   pins: () => getPublic<SpotPin[]>("spots/pins?limit=5000"),
   restaurants: (params = "") => getPublic<Restaurant[]>(`restaurants?${params}`),
+  /** The nearest car park to each of these places, in the same order. */
+  carParksAt: (places: { lat: number; lng: number }[]) =>
+    getPublic<(CarPark | null)[]>(`restaurants/car-parks?${new URLSearchParams(places.map((p) => ["at", `${p.lat},${p.lng}`]))}`),
   restaurantFacets: () => getPublic<RestaurantFacets>("restaurants/facets"),
   events: (params = "") => getPublic<EventItem[]>(`events?${params}`),
   admin: getAdmin,

@@ -6,6 +6,7 @@ import { FoodRow } from "../../components/FoodRow";
 import { Empty } from "../../components/Place";
 import { api } from "../../lib/api";
 import { foodHref, foodQuery } from "../../lib/food";
+import { hasShopSearch } from "../../lib/hotpepper";
 
 export const metadata: Metadata = {
   title: "グルメ", description: "関西の飲食店を、自治体の公開情報などから集めています。料金、営業時間、行き方が分かります。",
@@ -19,7 +20,7 @@ export default async function FoodPage({
 }) {
   const sp = await searchParams;
   const one = (key: string) => (typeof sp[key] === "string" ? sp[key] : "");
-  const values = { prefecture: one("prefecture"), kind: one("kind"), price: one("price") };
+  const values = { prefecture: one("prefecture"), kind: one("kind"), price: one("price"), car: one("car") };
   const page = Math.min(Math.max(1, Math.trunc(Number(one("page"))) || 1), 200);
   const query = foodQuery(values);
   query.set("limit", String(PAGE + 1)); // one more tells whether there is another page
@@ -32,7 +33,8 @@ export default async function FoodPage({
     <main>
       <h1>グルメ</h1>
       <FoodFilters values={values} facets={facets} />
-      <p className="note">料金と営業時間は、書いてある時点のものです。変わっていることがあるので、行く前にお店へ確認してください。</p>
+      {hasShopSearch && <p><Link className="link-inline tap" href="/food/search">食べ放題・飲み放題・駐車場ありのお店を、ホットペッパーグルメで探す</Link></p>}
+      <p className="note">料金と営業時間は、書いてある時点のものです。お店に駐車場があるかどうかは、集めている情報に書かれていないため、歩いて10分以内の公営駐車場と商業施設の駐車場を載せています。商業施設の無料時間は、その施設で買い物をした場合のものです。行く前にお店と駐車場へ確認してください。</p>
       {restaurants.length > 0 && (
         <>
           <ul className="list two">{restaurants.map((r) => <li key={r.id}><FoodRow restaurant={r} details level="h2" /></li>)}</ul>
@@ -43,7 +45,7 @@ export default async function FoodPage({
               {more && <Link className="tap" href={foodHref(values, page + 1)}>次の{PAGE}件</Link>}
             </nav>
           )}
-          <Credits of={restaurants} />
+          <Credits of={[...restaurants, ...restaurants.flatMap((r) => r.car_park ?? [])]} />
         </>
       )}
       {found === null && <p className="muted">お店を読み込めませんでした。時間をおいて再度お試しください。</p>}

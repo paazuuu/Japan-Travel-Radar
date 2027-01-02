@@ -241,6 +241,23 @@ class RankingItem(BaseModel):
     score_date: str
 
 
+class CarParkOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    name: str
+    kind: str                           # public, mall
+    capacity: int | None = None
+    fee: str | None = None
+    free: str | None = None             # what makes it free, such as shopping there
+    hours: str | None = None
+    note: str | None = None
+    url: str | None = None
+    source_url: str
+    license_note: str
+    as_of: date
+    distance_m: float
+
+
 class RestaurantOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -254,6 +271,8 @@ class RestaurantOut(BaseModel):
     vegetarian: bool = False
     vegan: bool = False
     local_specialty: bool = False
+    buffet: bool = False
+    car_park: CarParkOut | None = None  # the nearest one within walking distance
     prefecture: str | None = None
     description: str | None = None
     price_text: str | None = None
