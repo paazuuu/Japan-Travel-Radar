@@ -103,7 +103,7 @@ def test_lunch_keeps_to_its_budget(client):  # noqa: F811
 
 
 def test_lunch_is_planned_where_no_restaurant_is_known(client):  # noqa: F811
-    plan, meals = _lunch(client, origin="和歌山", max_spots=1, transport="walk", party_size=2, purpose=None)
+    plan, meals = _lunch(client, origin="高野山", origin_lat=34.213, origin_lng=135.586, max_spots=1, transport="walk", party_size=2, purpose=None)
     assert [(m["restaurant_id"], m["cost_assumed"], m["estimated_cost"]) for m in meals] == [(None, True, 3000)]
     assert "の近くで" in meals[0]["label"] and "昼食の時間と予算だけ" in plan["summary"]
 

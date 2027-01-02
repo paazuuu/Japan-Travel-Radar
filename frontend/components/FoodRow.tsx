@@ -10,7 +10,8 @@ export function FoodRow({ restaurant: r, details = false, level: Name = "h3" }: 
 }) {
   const price = priceRange(r.price_min, r.price_max);
   const where = r.distance_m != null ? `${(r.distance_m / 1000).toFixed(1)}km` : r.prefecture;
-  const looked = r.license_note?.endsWith("のページを確認");   // its page is about this very place, and access_text is an address
+  const looked = r.license_note?.endsWith("を確認");   // its page is about this very place, and access_text is an address
+  const guide = r.license_note?.endsWith("のページを確認") ? "観光サイトの案内" : "お店のページ";
   const place = r.lat != null && r.lng != null ? `${r.lat},${r.lng}` : looked && r.access_text && `${r.name} ${r.access_text}`;
   return (
     <div className="food">
@@ -28,7 +29,7 @@ export function FoodRow({ restaurant: r, details = false, level: Name = "h3" }: 
           {r.car_park && r.parking !== "own" && <CarParkLine park={r.car_park} />}
           <p className="facts-line">
             {r.official_url && <a className="link-inline tap" href={r.official_url} target="_blank" rel="noreferrer">公式サイト</a>}
-            {looked && <a className="link-inline tap" href={r.source_url!} target="_blank" rel="noreferrer">観光サイトの案内</a>}
+            {looked && r.source_url && r.source_url !== r.official_url && <a className="link-inline tap" href={r.source_url} target="_blank" rel="noreferrer">{guide}</a>}
             {place && (
               <a className="link-inline tap" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place)}`} target="_blank" rel="noreferrer">経路</a>
             )}
