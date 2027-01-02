@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { Logo } from "./Logo";
 
 const MENU: [string, string][] = [
-  ["/ranking", "ランキング"], ["/map", "地図"], ["/planner", "旅プラン"], ["/events", "イベント"], ["/food", "グルメ"],
+  ["/ranking", "ランキング"], ["/map", "地図"], ["/planner", "旅プラン"], ["/events", "イベント"], ["/food", "グルメ"], ["/guides", "体験・見どころ"],
 ];
 
 const current = (path: string, href: string) =>

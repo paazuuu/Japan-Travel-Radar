@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import sys
 
+import car_parks
 import db as dbmod
 import deduplicator as dedup
+import guides
 from facts import Fact, apply
 from normalizer import normalize, normalize_name
 from pages import watch
@@ -206,6 +208,7 @@ def main(everything: bool = False) -> int:
         known = dbmod.load_known_keys(conn)
         # First of all, so that a new site has places to eat at once and without a network.
         print(f"[collector] bundled restaurants added: {load_presets(conn, pref_map)}", flush=True)
+        print(f"[collector] car parks: {car_parks.load(conn)}", flush=True)
         results = []
         facts: list[Fact] = checked.facts(checked.read())    # first: they come before equals
         for source in build_sources():
@@ -216,9 +219,11 @@ def main(everything: bool = False) -> int:
             # At once, so that they are there even if the network is slow or down.
             if bundled := getattr(source, "bundled_facts", []):
                 print(f"[collector] {add_facts(conn, bundled, 'bundled_facts')}", flush=True)
+                print(f"[collector] guides: {guides.load(conn)}", flush=True)
         # Last, so that spots found today get theirs today.
         if facts:
             print(f"[collector] {add_facts(conn, facts)}", flush=True)
+        print(f"[collector] guides: {guides.load(conn)}", flush=True)
         print(f"[collector] {watch_pages(conn, everything)}", flush=True)
         total_inserted = sum(r.get("inserted", 0) for r in results)
         total_updated = sum(r.get("updated", 0) for r in results)

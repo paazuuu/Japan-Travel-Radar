@@ -17,6 +17,7 @@ _MEAT = ["yakiniku", "steak", "barbecue", "bbq", "burger", "meat", "sukiyaki", "
 # A claim people rely on: vegetable dishes (湯葉, おばんざい) are often made with fish stock.
 _VEG = ["vegetarian", "ベジタリアン", "精進料理", "普茶料理"]
 _VEGAN = ["vegan", "ヴィーガン", "ビーガン"]
+_BUFFET = ["buffet", "食べ放題", "バイキング", "ビュッフェ", "ブッフェ"]
 # "japanese" alone says nothing about the region.
 _LOCAL = ["regional", "ramen", "udon", "soba", "okonomiyaki", "takoyaki", "kushikatsu", "kushiage", "kaiseki", "kyoto-cuisine", "tofu", "shojin",
           "郷土", "名物", "元祖", "ラーメン", "うどん", "そば", "お好み焼", "たこ焼", "串カツ", "京料理", "ゆば", "湯葉", "湯豆腐", "明石焼", "柿の葉", "ぼたん鍋"]
@@ -76,5 +77,5 @@ def infer_food(cuisine: str | None, name: str | None = None, about: str | None =
     return {
         "category": category or "restaurant",
         "fish": fish, "meat": meat, "vegetarian": veg, "vegan": vegan,
-        "local_specialty": local, "tags": sorted(set(tags)),
+        "local_specialty": local, "buffet": _hit(text, _BUFFET), "tags": sorted(set(tags)),
     }

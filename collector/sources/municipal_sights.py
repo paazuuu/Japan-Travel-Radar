@@ -32,9 +32,10 @@ KINDS = {
     "temple": "sightseeing", "shrine": "sightseeing", "castle": "sightseeing", "castle-ruins": "sightseeing", "ruins": "sightseeing",
     "museum": "culture", "art-museum": "culture", "architecture": "culture",
     "park": "nature", "garden": "nature", "scenery": "nature", "waterfall": "nature", "mountain": "nature", "lake": "nature",
-    "beach": "nature", "island": "nature",
+    "beach": "nature", "island": "nature", "camp": "nature", "ski": "nature",
     "viewpoint": "sightseeing", "tower": "sightseeing", "street": "sightseeing", "waterfront": "sightseeing", "market": "gourmet",
     "zoo": "sightseeing", "aquarium": "sightseeing", "theme_park": "sightseeing", "hotspring": "onsen",
+    "worship": "culture", "workshop": "culture", "sports": "sightseeing",
 }
 _FACTS = ("price", "price_text", "opening_hours", "hours_note", "access_text", "description", "official_url")
 

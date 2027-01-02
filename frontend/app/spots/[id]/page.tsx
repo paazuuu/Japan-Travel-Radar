@@ -6,11 +6,13 @@ import { api, priceRange, type FactSource } from "../../../lib/api";
 import { RouteMap } from "../../../components/AreaMap";
 import { DistanceList, PlaceRow, Tags, placeKind } from "../../../components/Place";
 import { Credits } from "../../../components/Credits";
+import { hasShopSearch } from "../../../lib/hotpepper";
 import { FoodRow } from "../../../components/FoodRow";
 import { prefectureAt } from "../../../lib/kansai";
 import { seasonLabel } from "../../../lib/labels";
 import { SpotActions } from "../../../components/SpotActions";
 import { Weather } from "../../../components/Weather";
+import { GuideText } from "../../../components/GuideText";
 
 const FACT_LABELS: Record<string, string> = {
   about: "説明", price: "料金", price_text: "料金", hours: "営業時間", access: "アクセス", website: "公式サイト",
@@ -105,7 +107,7 @@ export default async function SpotDetail({
           )}
           <h1>{spot.name}</h1>
           <p className="muted">{[at && prefectureAt(at), placeKind(spot), season && season !== "一年中" && `${season}がおすすめ`].filter(Boolean).join("　")}</p>
-          {spot.description && <p className="spot-text">{spot.description}</p>}
+          {(spot.description ?? spot.guide?.lead) && <p className="spot-text">{spot.description ?? spot.guide?.lead}</p>}
           {summary && <p className="spot-text">{summary}<br /><span className="small muted">（AIによる要約{spot.ai_confidence != null && `・信頼度 ${(spot.ai_confidence * 100).toFixed(0)}%`}）</span></p>}
           <Tags tags={spot.tags} />
           <div style={{ marginTop: "1.25rem" }}><SpotActions id={spot.id} name={spot.name} /></div>
@@ -137,10 +139,12 @@ export default async function SpotDetail({
         </aside>
 
         <div>
+          {spot.guide && <GuideText guide={spot.guide} />}
           {at && <Suspense fallback={null}><Weather lat={at.lat} lng={at.lng} /></Suspense>}
-          {(nearbyFood ?? []).length > 0 && (
+          {((nearbyFood ?? []).length > 0 || (hasShopSearch && at)) && (
             <section>
               <h2>近くで食べる</h2>
+              {hasShopSearch && at && <p><Link className="link-inline tap" href={`/food/search?${new URLSearchParams({ near: `${at.lat},${at.lng}`, place: spot.name })}`}>食べ放題・駐車場ありのお店を探す</Link></p>}
               <ul className="list">{(nearbyFood ?? []).slice(0, 5).map((r) => <li key={r.id}><FoodRow restaurant={r} /></li>)}</ul>
               <Credits of={(nearbyFood ?? []).slice(0, 5)} />
             </section>

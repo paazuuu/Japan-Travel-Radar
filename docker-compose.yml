@@ -73,6 +73,7 @@ services:
       # exempts page rendering from the per-visitor API rate limit
       INTERNAL_API_KEY: ${INTERNAL_API_KEY:-}
       WEATHER_API_URL: ${WEATHER_API_URL:-}
+      HOTPEPPER_API_KEY: ${HOTPEPPER_API_KEY:-}
     depends_on:
       - backend
     ports:

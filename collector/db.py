@@ -361,11 +361,11 @@ def upsert_restaurant(conn: psycopg.Connection, rec, *, source_id: str, tier: in
                if rec.lat is not None and rec.lng is not None else "NULL")
         cur.execute(
             f"""
-            INSERT INTO restaurants (name, prefecture_id, location, category, fish, meat, vegetarian, vegan, local_specialty,
+            INSERT INTO restaurants (name, prefecture_id, location, category, fish, meat, vegetarian, vegan, local_specialty, buffet,
                                      description, price_min, price_max, price_text, access_text, opening_hours, hours_note, as_of,
                                      official_url, image_url, source_id, source_url, content_hash, collected_at,
                                      license_note, data_class, source_key, external_id)
-            VALUES (%(name)s, %(pref_id)s, {geo}, %(category)s, %(fish)s, %(meat)s, %(vegetarian)s, %(vegan)s, %(local)s,
+            VALUES (%(name)s, %(pref_id)s, {geo}, %(category)s, %(fish)s, %(meat)s, %(vegetarian)s, %(vegan)s, %(local)s, %(buffet)s,
                     %(description)s, %(price_min)s, %(price_max)s, %(price_text)s, %(access)s, %(hours)s, %(hours_note)s, %(as_of)s,
                     %(official_url)s, %(image_url)s, %(source_id)s, %(source_url)s, %(content_hash)s, now(),
                     %(license)s, %(data_class)s, %(source_key)s, %(external_id)s)
@@ -374,7 +374,7 @@ def upsert_restaurant(conn: psycopg.Connection, rec, *, source_id: str, tier: in
             DO UPDATE SET
                 name = EXCLUDED.name, prefecture_id = EXCLUDED.prefecture_id, location = EXCLUDED.location,
                 category = EXCLUDED.category, fish = EXCLUDED.fish, meat = EXCLUDED.meat, vegetarian = EXCLUDED.vegetarian,
-                vegan = EXCLUDED.vegan, local_specialty = EXCLUDED.local_specialty, description = EXCLUDED.description,
+                vegan = EXCLUDED.vegan, local_specialty = EXCLUDED.local_specialty, buffet = EXCLUDED.buffet, description = EXCLUDED.description,
                 price_min = EXCLUDED.price_min, price_max = EXCLUDED.price_max, price_text = EXCLUDED.price_text,
                 access_text = EXCLUDED.access_text, hours_note = EXCLUDED.hours_note, as_of = EXCLUDED.as_of,
                 official_url = COALESCE(EXCLUDED.official_url, restaurants.official_url),
@@ -388,7 +388,7 @@ def upsert_restaurant(conn: psycopg.Connection, rec, *, source_id: str, tier: in
             {
                 "name": rec.name, "pref_id": pref_map.get(rec.prefecture_code or ""), "lat": rec.lat, "lng": rec.lng,
                 "category": f["category"], "fish": f["fish"], "meat": f["meat"],
-                "vegetarian": f["vegetarian"], "vegan": f["vegan"], "local": f["local_specialty"],
+                "vegetarian": f["vegetarian"], "vegan": f["vegan"], "local": f["local_specialty"], "buffet": f["buffet"],
                 "description": rec.description, "price_min": price[0], "price_max": price[1],
                 "price_text": rec.extra.get("price_text"), "access": rec.extra.get("access_text"),
                 "hours": hours, "hours_note": rec.extra.get("hours_note"), "as_of": rec.extra.get("as_of"),

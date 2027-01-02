@@ -129,6 +129,7 @@ class Restaurant(Base):
     vegetarian: Mapped[bool] = mapped_column(Boolean, server_default="false")
     vegan: Mapped[bool] = mapped_column(Boolean, server_default="false")
     local_specialty: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    buffet: Mapped[bool] = mapped_column(Boolean, server_default="false")
     reservation_url: Mapped[str | None] = mapped_column(Text)
     official_url: Mapped[str | None] = mapped_column(Text)
     image_url: Mapped[str | None] = mapped_column(Text)
@@ -146,6 +147,37 @@ class Restaurant(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     food_tags: Mapped[list[FoodTag]] = relationship(back_populates="restaurant", cascade="all, delete-orphan")
+
+
+class CarPark(Base):
+    __tablename__ = "car_parks"
+
+    name: Mapped[str] = mapped_column(Text, primary_key=True)
+    kind: Mapped[str] = mapped_column(Text)
+    location: Mapped[object] = mapped_column(Geography(geometry_type="POINT", srid=4326))
+    capacity: Mapped[int | None] = mapped_column(Integer)
+    fee: Mapped[str | None] = mapped_column(Text)
+    free: Mapped[str | None] = mapped_column(Text)
+    hours: Mapped[str | None] = mapped_column(Text)
+    note: Mapped[str | None] = mapped_column(Text)
+    url: Mapped[str | None] = mapped_column(Text)
+    source_url: Mapped[str] = mapped_column(Text)
+    license_note: Mapped[str] = mapped_column(Text)
+    as_of: Mapped[date] = mapped_column(Date)
+
+
+class Guide(Base):
+    __tablename__ = "guides"
+
+    spot_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("spots.id"), primary_key=True)
+    topics: Mapped[list] = mapped_column(ARRAY(Text))
+    lead: Mapped[str] = mapped_column(Text)
+    highlights: Mapped[list] = mapped_column(JSONB)
+    activities: Mapped[list] = mapped_column(JSONB)
+    story: Mapped[str | None] = mapped_column(Text)
+    story_en: Mapped[str | None] = mapped_column(Text)
+    sources: Mapped[list] = mapped_column(JSONB)
+    as_of: Mapped[date] = mapped_column(Date)
 
 
 class Event(Base):
